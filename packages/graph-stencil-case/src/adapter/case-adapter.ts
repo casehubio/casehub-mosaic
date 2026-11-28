@@ -92,6 +92,54 @@ export function toGraph(yaml: string): AdapterResult {
     bindingIndex++;
   }
 
+  const producedKeyToBinding = new Map<string, { nodeId: string; keys: string[]; capability: string }>();
+  for (const binding of def.spec.bindings ?? []) {
+    if (!binding.producedKeys?.length) continue;
+    const nodeId = binding.name
+      ? `binding:${binding.name}`
+      : `binding:_${(def.spec.bindings ?? []).indexOf(binding)}`;
+    const cap = typeof binding.capability === 'string'
+      ? binding.capability
+      : (binding.capability as { name?: string } | undefined)?.name ?? '';
+    producedKeyToBinding.set(nodeId, { nodeId, keys: binding.producedKeys, capability: cap });
+  }
+
+  for (const binding of def.spec.bindings ?? []) {
+    const trigger = binding.on;
+    const ctxChange = trigger?.contextChange;
+    if (!ctxChange) continue;
+    const filter = typeof ctxChange === 'string' ? ctxChange : ctxChange.filter;
+    if (!filter) continue;
+
+    const consumerNodeId = binding.name
+      ? `binding:${binding.name}`
+      : `binding:_${(def.spec.bindings ?? []).indexOf(binding)}`;
+    const consumerCap = typeof binding.capability === 'string'
+      ? binding.capability
+      : (binding.capability as { name?: string } | undefined)?.name ?? '';
+
+    for (const [producerNodeId, producer] of producedKeyToBinding) {
+      if (producerNodeId === consumerNodeId) continue;
+      for (const key of producer.keys) {
+        if (filter.includes(key)) {
+          edges.push({
+            id: `${producerNodeId}--data-flow--${consumerNodeId}`,
+            type: 'data-flow',
+            source: producerNodeId,
+            target: consumerNodeId,
+            properties: {
+              producedKeys: producer.keys,
+              triggerFilter: filter,
+              producerCapability: producer.capability,
+              consumerCapability: consumerCap,
+            },
+          });
+          break;
+        }
+      }
+    }
+  }
+
   const bindingNames = new Set((def.spec.bindings ?? []).map(b => b.name).filter((n): n is string => Boolean(n)));
 
   let milestoneIndex = 0;

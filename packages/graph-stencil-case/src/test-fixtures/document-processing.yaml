@@ -125,24 +125,28 @@ spec:
   bindings:
     - name: validate-on-upload
       capability: validate-format
+      producedKeys: ["document"]
       on:
         contextChange:
           filter: '.document != null and .document.validated == null'
 
     - name: extract-text
       capability: ocr
+      producedKeys: ["ocrResult"]
       on:
         contextChange:
           filter: '.document.validated == true and .ocrResult == null'
 
     - name: classify-document
       capability: document-classification
+      producedKeys: ["classification"]
       on:
         contextChange:
           filter: '.ocrResult != null and .classification == null'
 
     - name: notify-ready-for-review
       capability: notify
+      producedKeys: ["notified"]
       on:
         contextChange:
           filter: '.classification != null and .notified == null'

@@ -1,4 +1,4 @@
-import { registerStencil } from '@casehubio/graph-renderer';
+import { registerStencil, registerEdgeType } from '@casehubio/graph-renderer';
 import { registerPropertySchema } from '@casehubio/pages-diagram-core';
 import { bindingGrammar, renderBinding } from './binding.js';
 import { workerGrammar, renderWorker } from './worker.js';
@@ -33,4 +33,19 @@ export function registerCaseStencils(): void {
   registerPropertySchema('subcase', subcaseSchema);
   registerPropertySchema('binding', bindingSchema);
   registerPropertySchema('worker', workerSchema);
+
+  registerEdgeType({
+    type: 'data-flow',
+    label: 'Data Flow',
+    defaultStyle: `
+      @keyframes data-flow-march { to { stroke-dashoffset: -20; } }
+      .react-flow__edge.data-flow path {
+        stroke: var(--pages-accent-9, #3b82f6);
+        stroke-width: 2;
+        stroke-dasharray: 6 4;
+        animation: data-flow-march 0.6s linear infinite;
+      }
+    `,
+    markerEnd: { type: 'arrowclosed', color: '#3b82f6' },
+  });
 }
