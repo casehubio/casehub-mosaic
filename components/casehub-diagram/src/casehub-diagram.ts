@@ -911,7 +911,20 @@ export class CasehubDiagram extends DiagramBaseMixin(LitElement) {
     else if (topic === 'graph:pane:click') this._showPickerAtPaneClick();
     else if (topic === 'graph:connect:end-on-empty') this._showPickerAtConnectEnd(e.detail?.payload);
     else if (topic === 'diagram:drill-down') this._handleDrillDown(e.detail?.payload);
+    else if (topic === 'graph:edge:click') this._handleEdgeClick(e);
   };
+
+  protected override _handleEdgeClick(e: CustomEvent): void {
+    const payload = e.detail?.payload;
+    if (!payload || payload.edgeType !== 'data-flow') return;
+    const edge = this._edges.find(ed => ed.id === payload.edgeId);
+    if (!edge?.data) return;
+    emitPagesEvent(this, 'diagram:edge-inspect', {
+      edgeId: payload.edgeId,
+      edgeType: 'data-flow',
+      ...edge.data,
+    });
+  }
 
   private _renderDockHeader(title: string, side: 'left' | 'right') {
     const close = () => {

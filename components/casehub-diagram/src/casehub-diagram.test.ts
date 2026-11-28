@@ -195,3 +195,40 @@ describe('getNodeProperties contract', () => {
     expect(props1).toEqual(props2);
   });
 });
+
+describe('edge click', () => {
+  it('data-flow edge properties are preserved through ReactFlow mapping', () => {
+    const yaml = `dsl: "1.0.0"
+namespace: test
+name: edge-click-test
+version: "1.0.0"
+spec:
+  workers:
+    - name: w1
+      capabilities: [cap1]
+    - name: w2
+      capabilities: [cap2]
+  bindings:
+    - name: producer
+      capability: cap1
+      producedKeys: ["resultKey"]
+      on:
+        contextChange:
+          filter: '.start == true'
+    - name: consumer
+      capability: cap2
+      on:
+        contextChange:
+          filter: '.resultKey != null'
+`;
+    const { model } = toGraph(yaml);
+    const { edges } = toReactFlowGraph(model);
+    const dfEdge = edges.find(e => e.id?.includes('data-flow'));
+    expect(dfEdge).toBeDefined();
+    expect(dfEdge!.data).toBeDefined();
+    expect(dfEdge!.data!['producedKeys']).toEqual(['resultKey']);
+    expect(dfEdge!.data!['triggerFilter']).toContain('.resultKey');
+    expect(dfEdge!.data!['producerCapability']).toBe('cap1');
+    expect(dfEdge!.data!['consumerCapability']).toBe('cap2');
+  });
+});

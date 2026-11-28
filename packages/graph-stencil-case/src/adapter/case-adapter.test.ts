@@ -125,7 +125,7 @@ describe('data-flow edges', () => {
     const { model } = toGraph(EXAMPLE_YAML);
     const dfEdges = model.edges.filter(e => e.type === 'data-flow');
 
-    expect(dfEdges.length).toBeGreaterThanOrEqual(3);
+    expect(dfEdges).toHaveLength(3);
 
     const docEdge = dfEdges.find(e =>
       e.source === 'binding:validate-on-upload' && e.target === 'binding:extract-text',
