@@ -914,7 +914,8 @@ export class CasehubDiagram extends DiagramBaseMixin(LitElement) {
     else if (topic === 'graph:edge:click') this._handleEdgeClick(e);
   };
 
-  protected override _handleEdgeClick(e: CustomEvent): void {
+  // Public: DiagramBaseInterface (pages-diagram-core) declares this hook public
+  override _handleEdgeClick(e: CustomEvent): void {
     const payload = e.detail?.payload;
     if (!payload || payload.edgeType !== 'data-flow') return;
     const edge = this._edges.find(ed => ed.id === payload.edgeId);
