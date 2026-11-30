@@ -21,6 +21,7 @@
     "@casehubio/mosaic-graph-stencil-case": "workspace:*",
     "@casehubio/mosaic-htn-diagram": "workspace:*",
     "@casehubio/mosaic-swf-diagram": "workspace:*",
+    "@casehubio/pages-data": "*",
     "@casehubio/pages-ui-components": "*",
     "lit": "^3.1.0"
   },
