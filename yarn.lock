@@ -626,6 +626,7 @@ __metadata:
     "@casehubio/mosaic-graph-stencil-case": "workspace:*"
     "@casehubio/mosaic-htn-diagram": "workspace:*"
     "@casehubio/mosaic-swf-diagram": "workspace:*"
+    "@casehubio/pages-data": "npm:*"
     "@casehubio/pages-ui-components": "npm:*"
     lit: "npm:^3.1.0"
     typescript: "npm:~5.8.0"
