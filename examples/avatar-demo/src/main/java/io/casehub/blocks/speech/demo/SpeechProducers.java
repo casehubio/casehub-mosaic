@@ -11,7 +11,6 @@ public class SpeechProducers {
 
     private static final System.Logger LOG           = System.getLogger("speech-demo");
     private static final String        DEFAULT_MODEL = "claude-haiku-4-5@20251001";
-    private volatile boolean whisperActive;
 
     @Produces
     @ApplicationScoped
@@ -216,7 +215,6 @@ public class SpeechProducers {
         try {
             io.casehub.connectors.voice.sherpa.WhisperLibrary.load();
             LOG.log(System.Logger.Level.INFO, "Using WhisperSpeechToText");
-            whisperActive = true;
             var whisper = io.casehub.connectors.voice.sherpa.WhisperSpeechToText.withDefaults();
             if (denoiserFactory != null) { whisper.withStreamingDenoiser(denoiserFactory, denoisingEnabled::get); }
             if (vadFactory != null) { whisper.withVoiceActivityFilter(vadFactory, vadEnabled::get); }
@@ -258,6 +256,13 @@ public class SpeechProducers {
         }
         return CleanupConfig.of(filters.toArray(io.casehub.connectors.voice.spi.TextFilter[]::new));}
 
+    /** The demo configures text cleanup via {@link CleanupConfig}; no YAML-defined filter pipeline. */
+    @Produces
+    @jakarta.inject.Singleton
+    io.casehub.agency.core.yaml.compiler.CompiledSpeechPipeline speechPipeline() {
+        return io.casehub.agency.core.yaml.compiler.CompiledSpeechPipeline.EMPTY;
+    }
+
     @Produces
     @jakarta.inject.Singleton
     io.casehub.connectors.voice.sherpa.correction.ConversationVocabulary conversationVocabulary() {
@@ -294,7 +299,6 @@ public class SpeechProducers {
             io.casehub.connectors.voice.sherpa.correction.TranscriptCorrector corrector,
             io.casehub.connectors.voice.sherpa.correction.ConversationVocabulary vocabulary) {
         return new io.casehub.agency.speech.CorrectionHooks(
-                whisperActive ? text -> text : corrector::correct,
                 response -> {
                     vocabulary.addFromText(response);
                     corrector.addVocabulary(vocabulary.terms().toArray(String[]::new));
