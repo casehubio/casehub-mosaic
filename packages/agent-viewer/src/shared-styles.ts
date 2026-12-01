@@ -21,24 +21,24 @@ declare abstract class PatternView extends LitElement {
 export const patternViewStyles: CSSResult = css`
   :host {
     display: block;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--pages-surface-1);
+    border: 1px solid var(--pages-surface-2);
     border-radius: 8px;
     overflow: hidden;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    color: #cdd6f4;
+    color: var(--pages-neutral-12, #cdd6f4);
   }
 
   .empty-state {
     padding: 32px;
     text-align: center;
-    color: #7f849c;
+    color: var(--pages-neutral-8, #7f849c);
     font-size: 13px;
   }
 
   .header {
     padding: 10px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--pages-surface-2);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -46,14 +46,14 @@ export const patternViewStyles: CSSResult = css`
   .header-label {
     font-size: 12px;
     font-weight: 600;
-    color: #7f849c;
+    color: var(--pages-neutral-8, #7f849c);
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
   .header-name {
     font-size: 13px;
     font-weight: 500;
-    color: #f0f4ff;
+    color: var(--pages-neutral-11, #f0f4ff);
   }
   .type-badge {
     padding: 1px 7px;
@@ -66,7 +66,7 @@ export const patternViewStyles: CSSResult = css`
   .header-desc {
     margin-left: auto;
     font-size: 11px;
-    color: #7f849c;
+    color: var(--pages-neutral-8, #7f849c);
     max-width: 400px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -75,7 +75,7 @@ export const patternViewStyles: CSSResult = css`
 
   .tab-bar {
     display: flex;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--pages-surface-2);
     padding: 0 16px;
   }
   .tab-button {
@@ -85,18 +85,18 @@ export const patternViewStyles: CSSResult = css`
     padding: 8px 16px;
     font-size: 12px;
     font-weight: 500;
-    color: #7f849c;
+    color: var(--pages-neutral-8, #7f849c);
     cursor: pointer;
     font-family: inherit;
     transition: color 0.15s, border-color 0.15s;
   }
-  .tab-button:hover { color: #cdd6f4; }
+  .tab-button:hover { color: var(--pages-neutral-12, #cdd6f4); }
   .tab-button[aria-selected="true"] {
-    color: #cdd6f4;
-    border-bottom-color: #89b4fa;
+    color: var(--pages-neutral-12, #cdd6f4);
+    border-bottom-color: var(--pages-accent-9, #89b4fa);
   }
   .tab-button:focus-visible {
-    outline: 2px solid #89b4fa;
+    outline: 2px solid var(--pages-accent-8, #89b4fa);
     outline-offset: -2px;
     border-radius: 2px;
   }
