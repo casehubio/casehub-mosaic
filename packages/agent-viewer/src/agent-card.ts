@@ -13,26 +13,26 @@ export class AgentCard extends LitElement {
       align-items: center;
       gap: 6px;
       text-align: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--pages-surface-1);
+      border: 1px solid var(--pages-surface-2);
       border-radius: 8px;
       padding: 10px 16px;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       min-width: 200px;
       box-sizing: border-box;
       cursor: pointer;
       transition: background 0.15s;
     }
     :host(:hover) {
-      background: rgba(255, 255, 255, 0.07);
+      background: var(--pages-surface-2);
     }
     .icon {
       width: 24px;
       height: 24px;
       border-radius: 4px;
-      background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      background: var(--pages-warning-3);
+      color: var(--pages-warning-9, #fab387);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -48,11 +48,11 @@ export class AgentCard extends LitElement {
     .name {
       font-size: 12px;
       font-weight: 500;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .description {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       line-height: 1.4;
     }
     .badges {
