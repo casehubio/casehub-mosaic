@@ -24,23 +24,23 @@ export class CoordinationDiffView extends LitElement {
     :host {
       display: block;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      color: #cdd6f4;
-      background: #282a3a;
-      border: 1px solid #3b3d52;
+      color: var(--pages-neutral-12, #cdd6f4);
+      background: var(--pages-neutral-2, #282a3a);
+      border: 1px solid var(--pages-neutral-4, #3b3d52);
       border-radius: 8px;
       overflow: hidden;
     }
 
     .diff-summary {
       padding: 12px 16px;
-      border-bottom: 1px solid #3b3d52;
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
     .diff-summary .title {
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       font-size: 13px;
     }
     .diff-stat {
@@ -48,7 +48,7 @@ export class CoordinationDiffView extends LitElement {
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .dot {
       width: 8px;
@@ -56,13 +56,13 @@ export class CoordinationDiffView extends LitElement {
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .dot.green { background: #a6e3a1; }
-    .dot.red { background: #f38ba8; }
-    .dot.amber { background: #f9e2af; }
+    .dot.green { background: var(--pages-success-9, #a6e3a1); }
+    .dot.red { background: var(--pages-error-9, #f38ba8); }
+    .dot.amber { background: var(--pages-warning-9, #f9e2af); }
 
     .graph-header {
       padding: 10px 16px;
-      border-bottom: 1px solid #3b3d52;
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
       display: flex;
       align-items: center;
       gap: 12px;
@@ -70,7 +70,7 @@ export class CoordinationDiffView extends LitElement {
     .graph-header .label {
       font-size: 12px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -85,15 +85,15 @@ export class CoordinationDiffView extends LitElement {
     }
     .diff-marker.added {
       background: rgba(166, 227, 161, 0.2);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .diff-marker.removed {
       background: rgba(243, 139, 168, 0.2);
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .diff-marker.modified {
       background: rgba(249, 226, 175, 0.2);
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
 
     .graph-view {
@@ -119,7 +119,7 @@ export class CoordinationDiffView extends LitElement {
     }
     .connector-chevron {
       font-size: 10px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .fan-out-labels {
       display: flex;
@@ -128,7 +128,7 @@ export class CoordinationDiffView extends LitElement {
     }
     .edge-label {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       padding: 2px 8px;
       background: rgba(255, 255, 255, 0.04);
       border-radius: 3px;
@@ -156,12 +156,12 @@ export class CoordinationDiffView extends LitElement {
       flex-shrink: 0;
       font-weight: 600;
     }
-    .step-icon.agent   { background: rgba(250, 179, 135, 0.15); color: #fab387; }
-    .step-icon.rest    { background: rgba(137, 180, 250, 0.15); color: #89b4fa; }
-    .step-icon.graphql { background: rgba(245, 194, 231, 0.15); color: #f5c2e7; }
-    .step-icon.mcp     { background: rgba(203, 166, 247, 0.15); color: #cba6f7; }
-    .step-action { font-weight: 500; color: #cdd6f4; }
-    .step-target { color: #7f849c; font-size: 12px; }
+    .step-icon.agent   { background: rgba(250, 179, 135, 0.15); color: var(--pages-warning-11, #fab387); }
+    .step-icon.rest    { background: rgba(137, 180, 250, 0.15); color: var(--pages-accent-9, #89b4fa); }
+    .step-icon.graphql { background: rgba(245, 194, 231, 0.15); color: var(--pages-accent-8, #f5c2e7); }
+    .step-icon.mcp     { background: rgba(203, 166, 247, 0.15); color: var(--pages-accent-11, #cba6f7); }
+    .step-action { font-weight: 500; color: var(--pages-neutral-12, #cdd6f4); }
+    .step-target { color: var(--pages-neutral-8, #7f849c); font-size: 12px; }
     .step-badges {
       margin-left: auto;
       display: flex;
@@ -173,25 +173,25 @@ export class CoordinationDiffView extends LitElement {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.2);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
 
     .diff-unchanged { opacity: 0.5; }
     .diff-added .step-card {
       background: rgba(166, 227, 161, 0.08);
-      border: 1px solid #a6e3a1;
+      border: 1px solid var(--pages-success-9, #a6e3a1);
     }
     .diff-removed .step-card {
       background: rgba(243, 139, 168, 0.08);
-      border: 1px solid #f38ba8;
+      border: 1px solid var(--pages-error-9, #f38ba8);
     }
     .diff-removed .step-action {
       text-decoration: line-through;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .diff-modified .step-card {
-      border: 2px solid #f9e2af;
+      border: 2px solid var(--pages-warning-9, #f9e2af);
     }
 
     .graph-quorum {
@@ -200,12 +200,12 @@ export class CoordinationDiffView extends LitElement {
       gap: 8px;
       padding: 6px 16px;
       background: rgba(137, 180, 250, 0.06);
-      border: 1px dashed #89b4fa;
+      border: 1px dashed var(--pages-accent-9, #89b4fa);
       border-radius: 4px;
     }
     .graph-quorum.diff-modified {
       background: rgba(249, 226, 175, 0.06);
-      border-color: #f9e2af;
+      border-color: var(--pages-warning-9, #f9e2af);
     }
     .quorum-label {
       font-size: 11px;
@@ -213,19 +213,19 @@ export class CoordinationDiffView extends LitElement {
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    .graph-quorum:not(.diff-modified) .quorum-label { color: #89b4fa; }
-    .graph-quorum.diff-modified .quorum-label { color: #f9e2af; }
+    .graph-quorum:not(.diff-modified) .quorum-label { color: var(--pages-accent-9, #89b4fa); }
+    .graph-quorum.diff-modified .quorum-label { color: var(--pages-warning-9, #f9e2af); }
     .quorum-detail {
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .old-value {
       text-decoration: line-through;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-right: 4px;
     }
     .new-value {
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
       font-weight: 500;
     }
 
@@ -238,23 +238,23 @@ export class CoordinationDiffView extends LitElement {
     .signal-label {
       font-size: 11px;
       font-weight: 600;
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .signal-desc {
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
 
     .param-changes {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-align: center;
       padding-top: 4px;
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
-    .param-added { color: #a6e3a1; }
-    .param-removed { color: #f38ba8; text-decoration: line-through; }
-    .param-changed .expr { color: #fab387; }
+    .param-added { color: var(--pages-success-9, #a6e3a1); }
+    .param-removed { color: var(--pages-error-9, #f38ba8); text-decoration: line-through; }
+    .param-changed .expr { color: var(--pages-warning-11, #fab387); }
   `;
 
   override connectedCallback() {

@@ -35,7 +35,7 @@ export class CasehubDiagramToolbar extends LitElement {
     .diagram-type-badge.warning { background: var(--pages-warning-3); color: var(--pages-warning-11); }
     .diagram-type-badge.success { background: var(--pages-success-3); color: var(--pages-success-11); }
     .diagram-type-badge.danger { background: var(--pages-danger-3); color: var(--pages-danger-11); }
-    .diagram-type-badge.neutral { background: var(--pages-neutral-4); color: var(--pages-neutral-11); }
+    .diagram-type-badge.neutral { background: var(--pages-neutral-4, #3b3d52); color: var(--pages-neutral-11, #f0f4ff); }
   `;
 
   override render() {

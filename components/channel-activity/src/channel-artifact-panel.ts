@@ -30,21 +30,21 @@ export class ChannelArtifactPanelElement extends LitElement {
       font-size: var(--pages-font-size-sm);
       font-weight: var(--pages-font-weight-semibold);
       padding: var(--pages-space-3) var(--pages-space-4);
-      border-bottom: 1px solid var(--pages-neutral-4);
-      color: var(--pages-neutral-12);
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .header-bar {
       display: flex;
       align-items: center;
       gap: var(--pages-space-2);
       padding: var(--pages-space-2) var(--pages-space-4);
-      border-bottom: 1px solid var(--pages-neutral-4);
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
       flex-shrink: 0;
     }
     .artifact-label {
       font-size: var(--pages-font-size-sm);
       font-weight: var(--pages-font-weight-semibold);
-      color: var(--pages-neutral-12);
+      color: var(--pages-neutral-12, #cdd6f4);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -56,13 +56,13 @@ export class ChannelArtifactPanelElement extends LitElement {
       padding: 1px 6px;
       border-radius: var(--pages-radius-sm);
       background: var(--pages-neutral-3);
-      color: var(--pages-neutral-9);
+      color: var(--pages-neutral-9, #a6adc8);
       text-transform: uppercase;
       flex-shrink: 0;
     }
     .artifact-uri {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
       padding: 0 var(--pages-space-4);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -76,14 +76,14 @@ export class ChannelArtifactPanelElement extends LitElement {
     .nav-back, .nav-forward, .copy-btn {
       width: 24px; height: 24px;
       display: flex; align-items: center; justify-content: center;
-      background: none; border: 1px solid var(--pages-neutral-4);
+      background: none; border: 1px solid var(--pages-neutral-4, #3b3d52);
       border-radius: var(--pages-radius-sm);
       cursor: pointer; font-size: 12px;
-      color: var(--pages-neutral-9);
+      color: var(--pages-neutral-9, #a6adc8);
     }
     .nav-back:hover, .nav-forward:hover, .copy-btn:hover {
       background: var(--pages-neutral-3);
-      color: var(--pages-neutral-11);
+      color: var(--pages-neutral-11, #f0f4ff);
     }
     .nav-back:disabled, .nav-forward:disabled {
       opacity: 0.3; cursor: default;
@@ -96,7 +96,7 @@ export class ChannelArtifactPanelElement extends LitElement {
     .content-text {
       font-size: var(--pages-font-size-sm);
       line-height: var(--pages-line-height-base);
-      color: var(--pages-neutral-11);
+      color: var(--pages-neutral-11, #f0f4ff);
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -105,7 +105,7 @@ export class ChannelArtifactPanelElement extends LitElement {
       align-items: center;
       gap: var(--pages-space-3);
       padding: var(--pages-space-3);
-      border: 1px solid var(--pages-neutral-4);
+      border: 1px solid var(--pages-neutral-4, #3b3d52);
       border-radius: var(--pages-radius-sm);
     }
     .card-icon { font-size: 24px; }
@@ -113,11 +113,11 @@ export class ChannelArtifactPanelElement extends LitElement {
     .card-label {
       font-size: var(--pages-font-size-sm);
       font-weight: var(--pages-font-weight-semibold);
-      color: var(--pages-neutral-12);
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .card-uri {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-accent-9);
+      color: var(--pages-accent-9, #89b4fa);
     }
     .scope-highlight {
       background: var(--pages-warning-3);
@@ -125,14 +125,14 @@ export class ChannelArtifactPanelElement extends LitElement {
       border-radius: var(--pages-radius-sm);
       margin-bottom: var(--pages-space-2);
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-warning-11);
+      color: var(--pages-warning-11, #fab387);
     }
     .empty {
       display: flex;
       align-items: center;
       justify-content: center;
       height: 100%;
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
       font-size: var(--pages-font-size-sm);
     }
   `;

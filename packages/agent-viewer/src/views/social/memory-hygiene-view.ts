@@ -9,7 +9,7 @@ export class MemoryHygieneView extends PatternViewMixin(LitElement) {
   static override styles = [patternViewStyles, css`
     :host {
       --pattern-badge-color: rgba(245, 194, 231, 0.2);
-      --pattern-badge-text: #f5c2e7;
+      --pattern-badge-text: var(--pages-accent-8, #f5c2e7);
     }
     .body { padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
     .threshold-section {
@@ -21,19 +21,19 @@ export class MemoryHygieneView extends PatternViewMixin(LitElement) {
     .threshold-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .threshold-value {
       font-size: 28px;
       font-weight: 700;
-      color: #f5c2e7;
+      color: var(--pages-accent-8, #f5c2e7);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .threshold-desc {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
     }
     .weights-section {
@@ -43,7 +43,7 @@ export class MemoryHygieneView extends PatternViewMixin(LitElement) {
     .section-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 10px;
@@ -62,7 +62,7 @@ export class MemoryHygieneView extends PatternViewMixin(LitElement) {
     .weight-name {
       font-size: 11px;
       font-weight: 500;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       width: 90px;
       text-align: right;
       flex-shrink: 0;
@@ -86,13 +86,13 @@ export class MemoryHygieneView extends PatternViewMixin(LitElement) {
     .weight-value {
       font-size: 11px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       width: 36px;
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .no-retention {
       text-align: center;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
       font-style: italic;
       padding: 24px;

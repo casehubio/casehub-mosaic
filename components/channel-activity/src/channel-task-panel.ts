@@ -32,13 +32,13 @@ export class ChannelTaskPanelElement extends LitElement {
       font-size: var(--pages-font-size-sm);
       font-weight: var(--pages-font-weight-semibold);
       padding: var(--pages-space-3) var(--pages-space-4);
-      border-bottom: 1px solid var(--pages-neutral-4);
-      color: var(--pages-neutral-12);
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .group-label {
       font-size: var(--pages-font-size-xs);
       font-weight: var(--pages-font-weight-medium);
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       padding: var(--pages-space-2) var(--pages-space-4) var(--pages-space-1);
@@ -53,7 +53,7 @@ export class ChannelTaskPanelElement extends LitElement {
     }
     .task-row:hover { background: var(--pages-neutral-2); }
     .task-row.selected { background: var(--pages-accent-2); }
-    .task-row.overdue { border-left: 3px solid var(--pages-danger-9); }
+    .task-row.overdue { border-left: 3px solid var(--pages-danger-9, #f38ba8); }
     .task-header {
       display: flex;
       align-items: center;
@@ -62,22 +62,22 @@ export class ChannelTaskPanelElement extends LitElement {
 
     .sender-target {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-neutral-9);
+      color: var(--pages-neutral-9, #a6adc8);
     }
     .content-preview {
       font-size: var(--pages-font-size-sm);
-      color: var(--pages-neutral-11);
+      color: var(--pages-neutral-11, #f0f4ff);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .timestamp {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
     }
     .deadline-indicator {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-danger-9);
+      color: var(--pages-danger-9, #f38ba8);
       font-weight: var(--pages-font-weight-medium);
     }
     .terminal-group { opacity: 0.7; }
@@ -86,7 +86,7 @@ export class ChannelTaskPanelElement extends LitElement {
       align-items: center;
       justify-content: center;
       height: 100%;
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
       font-size: var(--pages-font-size-sm);
     }
   `;

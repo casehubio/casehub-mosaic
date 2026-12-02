@@ -24,7 +24,7 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .type-badge {
       font-size: 10px;
@@ -34,18 +34,18 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .body { padding: 24px 16px; }
@@ -57,7 +57,7 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     }
     .supervisor-node {
       background: rgba(250, 179, 135, 0.08);
-      border: 2px solid #fab387;
+      border: 2px solid var(--pages-warning-11, #fab387);
       border-radius: 12px;
       padding: 12px 24px;
       display: flex;
@@ -68,11 +68,11 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     .supervisor-label {
       font-size: 14px;
       font-weight: 600;
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .supervisor-detail {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .spokes {
       display: flex;
@@ -83,11 +83,11 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     .spoke-line {
       width: 1px;
       height: 20px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .spoke-arrow {
       font-size: 10px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       line-height: 1;
     }
     .workers-grid {
@@ -98,7 +98,7 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     }
     .aggregation-card {
       background: rgba(137, 180, 250, 0.08);
-      border: 2px solid #89b4fa;
+      border: 2px solid var(--pages-accent-9, #89b4fa);
       border-radius: 8px;
       padding: 10px 24px;
       display: flex;
@@ -109,7 +109,7 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     .agg-strategy {
       font-size: 12px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .metadata {
       display: flex;
@@ -128,7 +128,7 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -136,11 +136,11 @@ export class SupervisorView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

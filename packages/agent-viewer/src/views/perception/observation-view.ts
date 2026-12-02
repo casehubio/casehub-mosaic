@@ -9,13 +9,13 @@ export class ObservationView extends PatternViewMixin(LitElement) {
   static override styles = [patternViewStyles, css`
     :host {
       --pattern-badge-color: rgba(148, 226, 213, 0.2);
-      --pattern-badge-text: #94e2d5;
+      --pattern-badge-text: var(--pages-info-9, #94e2d5);
     }
     .body { padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
     .section-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 8px;
@@ -31,7 +31,7 @@ export class ObservationView extends PatternViewMixin(LitElement) {
       padding: 3px 10px;
       border-radius: 4px;
       background: rgba(148, 226, 213, 0.12);
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
     }
     .sections-list {
       display: flex;
@@ -50,7 +50,7 @@ export class ObservationView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       margin-right: 8px;
     }
     .section-tags {
@@ -64,7 +64,7 @@ export class ObservationView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(203, 166, 247, 0.12);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .threshold-bar-container {
       padding: 12px 16px;
@@ -95,17 +95,17 @@ export class ObservationView extends PatternViewMixin(LitElement) {
     .zone-verbatim {
       left: 0;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
       border-right: 2px solid rgba(166, 227, 161, 0.4);
     }
     .zone-grouped {
       background: rgba(249, 226, 175, 0.15);
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
       border-right: 2px solid rgba(249, 226, 175, 0.4);
     }
     .zone-summarised {
       background: rgba(243, 139, 168, 0.1);
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .threshold-labels {
       display: flex;
@@ -114,7 +114,7 @@ export class ObservationView extends PatternViewMixin(LitElement) {
     }
     .threshold-label {
       font-size: 9px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .pipeline-list {
@@ -128,11 +128,11 @@ export class ObservationView extends PatternViewMixin(LitElement) {
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .no-world {
       text-align: center;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
       font-style: italic;
       padding: 24px;

@@ -24,7 +24,7 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .type-badge {
       font-size: 10px;
@@ -34,18 +34,18 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .body { padding: 24px 16px; }
@@ -57,7 +57,7 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
     }
     .blackboard {
       background: rgba(249, 226, 175, 0.06);
-      border: 2px dashed #f9e2af;
+      border: 2px dashed var(--pages-warning-9, #f9e2af);
       border-radius: 12px;
       padding: 14px 28px;
       display: flex;
@@ -69,11 +69,11 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
     .blackboard-label {
       font-size: 13px;
       font-weight: 600;
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
     .blackboard-detail {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .activation-badge {
       font-size: 10px;
@@ -83,23 +83,23 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(148, 226, 213, 0.15);
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
     }
     .react-arrows {
       display: flex;
       align-items: center;
       gap: 20px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       font-size: 10px;
     }
     .react-line {
       width: 1px;
       height: 16px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .react-label {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
     }
     .agents-grid {
@@ -125,7 +125,7 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -133,11 +133,11 @@ export class ChoreographyView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

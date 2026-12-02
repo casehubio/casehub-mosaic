@@ -18,14 +18,14 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     .header-label {
       font-size: 12px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .header-name {
       font-size: 13px;
       font-weight: 500;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
     }
     .type-badge {
       padding: 1px 7px;
@@ -33,12 +33,12 @@ export class NormativeView extends PatternViewMixin(LitElement) {
       font-size: 11px;
       font-weight: 500;
       background: rgba(203, 166, 247, 0.2);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .header-desc {
       margin-left: auto;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       max-width: 400px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -48,7 +48,7 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     .section-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 8px;
@@ -64,19 +64,19 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     }
     .conflict-icon {
       font-size: 20px;
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .flow-indicator {
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 4px 0;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .flow-line {
       width: 1px;
       height: 16px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .flow-arrow {
       font-size: 10px;
@@ -89,7 +89,7 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     }
     .arbiter-card {
       background: rgba(249, 226, 175, 0.08);
-      border: 2px solid #f9e2af;
+      border: 2px solid var(--pages-warning-9, #f9e2af);
       border-radius: 8px;
       padding: 10px 20px;
       display: flex;
@@ -100,18 +100,18 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     .arbiter-label {
       font-size: 12px;
       font-weight: 600;
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
     .arbiter-detail {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .arbiter-model {
       font-size: 9px;
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .ruling {
@@ -121,11 +121,11 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     }
     .ruling-box {
       padding: 8px 20px;
-      border: 1px solid #a6e3a1;
+      border: 1px solid var(--pages-success-9, #a6e3a1);
       background: rgba(166, 227, 161, 0.08);
       border-radius: 6px;
       font-size: 12px;
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .metadata {
       display: flex;
@@ -144,7 +144,7 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -152,11 +152,11 @@ export class NormativeView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

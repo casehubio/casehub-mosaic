@@ -87,7 +87,7 @@ function renderRoundRobin(
 ): TemplateResult {
   return html`
     <div data-rotation-indicator style="text-align: center; margin-bottom: 12px;">
-      <span style="font-size: 20px; color: #fab387;">⟳</span>
+      <span style="font-size: 20px; color: var(--pages-warning-11, #fab387);">⟳</span>
       <span style="font-size: 11px; color: #7f849c; margin-left: 6px;">cycling assignment</span>
     </div>
     <div class="candidate-list" role="list" aria-label="round-robin cycle">
@@ -130,10 +130,10 @@ function renderSelectAll(
 ): TemplateResult {
   return html`
     <div data-fanout-hub style="text-align: center; margin-bottom: 12px;">
-      <span style="display: inline-block; padding: 6px 16px; border: 2px solid #fab387; border-radius: 8px; font-size: 12px; font-weight: 600; color: #fab387;">dispatch all</span>
+      <span style="display: inline-block; padding: 6px 16px; border: 2px solid var(--pages-warning-11, #fab387); border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--pages-warning-11, #fab387);">dispatch all</span>
     </div>
     <div style="display: flex; justify-content: center; margin-bottom: 8px;">
-      ${agents.map(() => html`<span style="color: #585b70; margin: 0 4px;">↓</span>`)}
+      ${agents.map(() => html`<span style="color: var(--pages-neutral-5, #585b70); margin: 0 4px;">↓</span>`)}
     </div>
     <div class="agents-grid">
       ${agents.map(a => renderAgentWithStatus(a, statuses))}
@@ -163,7 +163,7 @@ function renderLlmSelected(
       <div style="font-size: 11px; font-style: italic; color: #a6adc8; padding: 6px 10px; background: rgba(255,255,255,0.02); border-radius: 4px; margin-bottom: 12px;">${r.prompt}</div>
     ` : nothing}
     <div style="display: flex; justify-content: center; margin-bottom: 8px;">
-      <span style="color: #585b70;">↓</span>
+      <span style="color: var(--pages-neutral-5, #585b70);">↓</span>
     </div>
     <div class="agents-grid">
       ${agents.map(a => renderAgentWithStatus(a, statuses))}
@@ -182,12 +182,12 @@ function renderCbrAgent(
     <div data-cbr-node style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(148, 226, 213, 0.08); border: 1px solid rgba(148, 226, 213, 0.3); border-radius: 8px; margin-bottom: 12px;">
       <span style="font-size: 18px;">📋</span>
       <div>
-        <div style="font-size: 12px; font-weight: 600; color: #94e2d5;">Case-Based Reasoning</div>
+        <div style="font-size: 12px; font-weight: 600; color: var(--pages-info-9, #94e2d5);">Case-Based Reasoning</div>
         ${threshPct != null ? html`<div style="font-size: 10px; color: #7f849c;">similarity ≥ ${threshPct}%</div>` : nothing}
       </div>
     </div>
     <div style="display: flex; justify-content: center; margin-bottom: 8px;">
-      <span style="color: #585b70;">↓</span>
+      <span style="color: var(--pages-neutral-5, #585b70);">↓</span>
     </div>
     <div class="agents-grid">
       ${agents.map(a => renderAgentWithStatus(a, statuses))}
@@ -256,7 +256,7 @@ export class RoutingStrategyView extends LitElement {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .body { padding: 16px; }
     .agents-grid {
@@ -279,7 +279,7 @@ export class RoutingStrategyView extends LitElement {
     .guard-code {
       font-size: 11px;
       font-family: 'JetBrains Mono', monospace;
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
     }
     .candidate-list { display: flex; flex-direction: column; gap: 8px; }
     .candidate-row {
@@ -292,7 +292,7 @@ export class RoutingStrategyView extends LitElement {
       height: 20px;
       border-radius: 50%;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
       font-size: 11px;
       font-weight: 600;
       display: flex;
@@ -301,7 +301,7 @@ export class RoutingStrategyView extends LitElement {
       flex-shrink: 0;
     }
     .candidate-arrow {
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       font-size: 12px;
       flex-shrink: 0;
     }

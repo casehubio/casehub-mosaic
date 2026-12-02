@@ -47,7 +47,7 @@ export class HumanWorkItemCard extends LitElement {
     :host {
       display: block;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .card {
       display: flex;
@@ -55,7 +55,7 @@ export class HumanWorkItemCard extends LitElement {
       gap: 6px;
       background: rgba(148, 226, 213, 0.06);
       border: 1px solid rgba(148, 226, 213, 0.2);
-      border-left: 3px solid #94e2d5;
+      border-left: 3px solid var(--pages-info-9, #94e2d5);
       border-radius: 8px;
       padding: 10px 12px;
       cursor: pointer;
@@ -79,7 +79,7 @@ export class HumanWorkItemCard extends LitElement {
       height: 24px;
       border-radius: 4px;
       background: rgba(148, 226, 213, 0.15);
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -89,7 +89,7 @@ export class HumanWorkItemCard extends LitElement {
     .title {
       font-size: 12px;
       font-weight: 500;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -105,7 +105,7 @@ export class HumanWorkItemCard extends LitElement {
     }
     .assignee {
       font-size: 11px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -132,15 +132,15 @@ export class HumanWorkItemCard extends LitElement {
     .progress-fill {
       height: 100%;
       border-radius: 2px;
-      background: #94e2d5;
+      background: var(--pages-info-9, #94e2d5);
       transition: width 0.3s;
     }
     :host([data-sla-breached]) .card {
-      border-left-color: #f38ba8;
+      border-left-color: var(--pages-error-9, #f38ba8);
       animation: breach-pulse 2s ease-in-out infinite;
     }
     @keyframes breach-pulse {
-      0%, 100% { border-left-color: #f38ba8; }
+      0%, 100% { border-left-color: var(--pages-error-9, #f38ba8); }
       50% { border-left-color: #eba0ac; }
     }
     @media (prefers-reduced-motion: reduce) {

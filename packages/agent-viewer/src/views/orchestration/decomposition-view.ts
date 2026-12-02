@@ -24,7 +24,7 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .type-badge {
       font-size: 10px;
@@ -34,18 +34,18 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .body { padding: 24px 16px; }
@@ -57,7 +57,7 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
     }
     .decomposition-node {
       background: rgba(203, 166, 247, 0.08);
-      border: 2px solid #cba6f7;
+      border: 2px solid var(--pages-accent-11, #cba6f7);
       border-radius: 12px;
       padding: 12px 24px;
       display: flex;
@@ -68,11 +68,11 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
     .decomposition-label {
       font-size: 14px;
       font-weight: 600;
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .decomposition-detail {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .decomposition-badge {
       font-size: 10px;
@@ -82,18 +82,18 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(148, 226, 213, 0.15);
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
     }
     .tree-connector {
       display: flex;
       flex-direction: column;
       align-items: center;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .tree-line {
       width: 1px;
       height: 16px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .tree-branches {
       display: flex;
@@ -103,7 +103,7 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
     .tree-branch-line {
       height: 1px;
       width: 40px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .tree-arrow {
       font-size: 8px;
@@ -132,7 +132,7 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -140,11 +140,11 @@ export class DecompositionView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

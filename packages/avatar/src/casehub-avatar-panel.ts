@@ -43,7 +43,7 @@ export class CasehubAvatarPanel extends LitElement {
     .timing:empty { display: none; }
     casehub-transcript { flex: 1; overflow-y: auto; }
     .input-bar { display: flex; gap: 0.5rem; padding: 1rem; border-top: 1px solid var(--pages-neutral-3); }
-    .input-bar input { flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--pages-neutral-5); background: var(--pages-surface); color: var(--pages-on-surface); font-size: 1rem; }
+    .input-bar input { flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--pages-neutral-5, #585b70); background: var(--pages-surface); color: var(--pages-on-surface); font-size: 1rem; }
     .input-bar input:focus { outline: none; border-color: var(--pages-primary); }
     .input-bar button { padding: 0.75rem 1.5rem; border-radius: 8px; border: none; background: var(--pages-primary); color: var(--pages-on-primary); font-size: 1rem; cursor: pointer; }
     .input-bar button:disabled { opacity: 0.5; cursor: default; }

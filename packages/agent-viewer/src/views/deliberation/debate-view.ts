@@ -18,14 +18,14 @@ export class DebateView extends PatternViewMixin(LitElement) {
     .header-label {
       font-size: 12px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .header-name {
       font-size: 13px;
       font-weight: 500;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
     }
     .type-badge {
       padding: 1px 7px;
@@ -33,12 +33,12 @@ export class DebateView extends PatternViewMixin(LitElement) {
       font-size: 11px;
       font-weight: 500;
       background: rgba(203, 166, 247, 0.2);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .header-desc {
       margin-left: auto;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       max-width: 400px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -48,7 +48,7 @@ export class DebateView extends PatternViewMixin(LitElement) {
     .section-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 6px;
@@ -72,7 +72,7 @@ export class DebateView extends PatternViewMixin(LitElement) {
       height: 24px;
       border-radius: 4px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -82,12 +82,12 @@ export class DebateView extends PatternViewMixin(LitElement) {
     .debater-name {
       font-size: 12px;
       font-weight: 500;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .debater-role { font-size: 10px; }
     .versus {
       font-size: 20px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .rounds {
       display: grid;
@@ -107,7 +107,7 @@ export class DebateView extends PatternViewMixin(LitElement) {
     .round-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       min-width: 50px;
     }
     .round-speaker {
@@ -116,13 +116,13 @@ export class DebateView extends PatternViewMixin(LitElement) {
     }
     .round-capability {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
     }
     .rounds-ellipsis {
       text-align: center;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       padding: 4px;
     }
     .flow-indicator {
@@ -130,12 +130,12 @@ export class DebateView extends PatternViewMixin(LitElement) {
       flex-direction: column;
       align-items: center;
       padding: 4px 0;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .flow-line {
       width: 1px;
       height: 16px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .flow-arrow {
       font-size: 10px;
@@ -148,7 +148,7 @@ export class DebateView extends PatternViewMixin(LitElement) {
     }
     .judge-card {
       background: rgba(249, 226, 175, 0.08);
-      border: 2px solid #f9e2af;
+      border: 2px solid var(--pages-warning-9, #f9e2af);
       border-radius: 8px;
       padding: 10px 20px;
       display: flex;
@@ -159,18 +159,18 @@ export class DebateView extends PatternViewMixin(LitElement) {
     .judge-label {
       font-size: 12px;
       font-weight: 600;
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
     .judge-detail {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .judge-model {
       font-size: 9px;
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .metadata {
@@ -190,11 +190,11 @@ export class DebateView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

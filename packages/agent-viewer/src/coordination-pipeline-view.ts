@@ -27,17 +27,6 @@ const PATTERN_STYLES: Record<string, { icon: string; cssClass: string }> = {
   reject: { icon: '✕', cssClass: 'reject' },
 };
 
-const COLOR_MAP: Record<string, string> = {
-  green: '#a6e3a1',
-  amber: '#f9e2af',
-  red: '#f38ba8',
-  blue: '#89b4fa',
-  purple: '#cba6f7',
-  peach: '#fab387',
-  teal: '#94e2d5',
-  pink: '#f5c2e7',
-};
-
 @customElement('coordination-pipeline-view')
 export class CoordinationPipelineView extends LitElement {
   @property({ attribute: false }) pipeline!: CoordinationPipeline;
@@ -48,9 +37,9 @@ export class CoordinationPipelineView extends LitElement {
     :host {
       display: block;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      color: #cdd6f4;
-      background: #282a3a;
-      border: 1px solid #3b3d52;
+      color: var(--pages-neutral-12, #cdd6f4);
+      background: var(--pages-neutral-2, #282a3a);
+      border: 1px solid var(--pages-neutral-4, #3b3d52);
       border-radius: 8px;
       overflow: hidden;
     }
@@ -62,23 +51,23 @@ export class CoordinationPipelineView extends LitElement {
       gap: 8px;
       padding: 10px 16px;
       background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid #3b3d52;
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
     }
     .pipeline-header .icon {
       font-size: 14px;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .pipeline-header .title {
       font-size: 12px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .pipeline-header .meta {
       margin-left: auto;
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
 
     /* ─── View Toggle ─── */
@@ -94,17 +83,17 @@ export class CoordinationPipelineView extends LitElement {
       font-weight: 500;
       border-radius: 4px;
       cursor: pointer;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       background: rgba(255, 255, 255, 0.04);
       user-select: none;
     }
     .toggle-btn.active {
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       background: rgba(137, 180, 250, 0.12);
       font-weight: 600;
     }
     .toggle-btn:hover:not(.active) {
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
 
     /* ─── Step Card ─── */
@@ -124,7 +113,7 @@ export class CoordinationPipelineView extends LitElement {
     }
     .step-card.drillable {
       cursor: pointer;
-      border-left: 3px solid #fab387;
+      border-left: 3px solid var(--pages-warning-11, #fab387);
     }
     .step-icon {
       width: 22px;
@@ -137,19 +126,19 @@ export class CoordinationPipelineView extends LitElement {
       flex-shrink: 0;
       font-weight: 600;
     }
-    .step-icon.agent   { background: rgba(250, 179, 135, 0.15); color: #fab387; }
-    .step-icon.rest    { background: rgba(137, 180, 250, 0.15); color: #89b4fa; }
-    .step-icon.graphql { background: rgba(245, 194, 231, 0.15); color: #f5c2e7; }
-    .step-icon.mcp     { background: rgba(203, 166, 247, 0.15); color: #cba6f7; }
-    .step-icon.approve { background: rgba(166, 227, 161, 0.15); color: #a6e3a1; }
-    .step-icon.reject  { background: rgba(243, 139, 168, 0.15); color: #f38ba8; }
-    .step-icon.warn    { background: rgba(249, 226, 175, 0.15); color: #f9e2af; }
+    .step-icon.agent   { background: rgba(250, 179, 135, 0.15); color: var(--pages-warning-11, #fab387); }
+    .step-icon.rest    { background: rgba(137, 180, 250, 0.15); color: var(--pages-accent-9, #89b4fa); }
+    .step-icon.graphql { background: rgba(245, 194, 231, 0.15); color: var(--pages-accent-8, #f5c2e7); }
+    .step-icon.mcp     { background: rgba(203, 166, 247, 0.15); color: var(--pages-accent-11, #cba6f7); }
+    .step-icon.approve { background: rgba(166, 227, 161, 0.15); color: var(--pages-success-9, #a6e3a1); }
+    .step-icon.reject  { background: rgba(243, 139, 168, 0.15); color: var(--pages-error-9, #f38ba8); }
+    .step-icon.warn    { background: rgba(249, 226, 175, 0.15); color: var(--pages-warning-9, #f9e2af); }
     .step-action {
       font-weight: 500;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .step-target {
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
     }
     .step-badges {
@@ -163,7 +152,7 @@ export class CoordinationPipelineView extends LitElement {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.2);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .badge-format {
@@ -171,7 +160,7 @@ export class CoordinationPipelineView extends LitElement {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(166, 227, 161, 0.2);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .badge-channel {
@@ -179,12 +168,12 @@ export class CoordinationPipelineView extends LitElement {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(203, 166, 247, 0.2);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .drill-hint {
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
 
     /* ─── Params / Invoke Body ─── */
@@ -195,10 +184,10 @@ export class CoordinationPipelineView extends LitElement {
       line-height: 1.6;
     }
     .invoke-body .key {
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .invoke-body .value {
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .expr {
       font-size: 11px;
@@ -208,14 +197,14 @@ export class CoordinationPipelineView extends LitElement {
     }
     .expr.from {
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .expr.param {
       background: rgba(203, 166, 247, 0.15);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .expr.literal {
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
 
     /* ─── Focus Mode ─── */
@@ -229,7 +218,7 @@ export class CoordinationPipelineView extends LitElement {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       font-weight: 600;
     }
 
@@ -239,12 +228,12 @@ export class CoordinationPipelineView extends LitElement {
       align-items: center;
       gap: 12px;
       padding: 8px 16px;
-      border-top: 1px dashed #585b70;
-      border-bottom: 1px dashed #585b70;
+      border-top: 1px dashed var(--pages-neutral-5, #585b70);
+      border-bottom: 1px dashed var(--pages-neutral-5, #585b70);
       background: rgba(255, 255, 255, 0.02);
     }
     .barrier-bar.signal {
-      border-color: #cba6f7;
+      border-color: var(--pages-accent-11, #cba6f7);
       background: rgba(203, 166, 247, 0.06);
     }
     .barrier-label {
@@ -255,26 +244,26 @@ export class CoordinationPipelineView extends LitElement {
       flex-shrink: 0;
     }
     .barrier-bar.signal .barrier-label {
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .barrier-bar.quorum .barrier-label {
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .barrier-name {
       font-size: 12px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .barrier-line {
       flex: 1;
-      border-top: 1px dashed #585b70;
+      border-top: 1px dashed var(--pages-neutral-5, #585b70);
     }
     .barrier-bar.signal .barrier-line {
-      border-color: #cba6f7;
+      border-color: var(--pages-accent-11, #cba6f7);
     }
     .barrier-detail {
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
 
     /* ─── Swim Lanes ─── */
@@ -293,10 +282,10 @@ export class CoordinationPipelineView extends LitElement {
     .lane-name {
       font-size: 13px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       margin-bottom: 12px;
       padding-bottom: 4px;
-      border-bottom: 2px solid #89b4fa;
+      border-bottom: 2px solid var(--pages-accent-9, #89b4fa);
       display: inline-block;
     }
     .lane-step {
@@ -345,25 +334,25 @@ export class CoordinationPipelineView extends LitElement {
       position: relative;
     }
     .graph-node-wrapper.decision-node .step-card {
-      border: 2px solid #f9e2af;
+      border: 2px solid var(--pages-warning-9, #f9e2af);
     }
     .graph-node-wrapper.outcome-node.green .step-card {
-      border-left: 3px solid #a6e3a1;
+      border-left: 3px solid var(--pages-success-9, #a6e3a1);
       background: rgba(166, 227, 161, 0.08);
     }
     .graph-node-wrapper.outcome-node.amber .step-card {
-      border-left: 3px solid #f9e2af;
+      border-left: 3px solid var(--pages-warning-9, #f9e2af);
       background: rgba(249, 226, 175, 0.08);
     }
     .graph-node-wrapper.outcome-node.red .step-card {
-      border-left: 3px solid #f38ba8;
+      border-left: 3px solid var(--pages-error-9, #f38ba8);
       background: rgba(243, 139, 168, 0.08);
     }
     .extra-steps {
       display: block;
       text-align: center;
       font-size: 10px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       margin-top: 4px;
     }
     .graph-connector {
@@ -375,7 +364,7 @@ export class CoordinationPipelineView extends LitElement {
     }
     .connector-chevron {
       font-size: 10px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .fan-out-labels {
       display: flex;
@@ -384,7 +373,7 @@ export class CoordinationPipelineView extends LitElement {
     }
     .edge-label {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       padding: 2px 8px;
       background: rgba(255, 255, 255, 0.04);
       border-radius: 3px;
@@ -396,19 +385,19 @@ export class CoordinationPipelineView extends LitElement {
       gap: 8px;
       padding: 6px 16px;
       background: rgba(137, 180, 250, 0.06);
-      border: 1px dashed #89b4fa;
+      border: 1px dashed var(--pages-accent-9, #89b4fa);
       border-radius: 4px;
     }
     .quorum-label {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .quorum-detail {
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .graph-signal {
       display: inline-flex;
@@ -419,11 +408,11 @@ export class CoordinationPipelineView extends LitElement {
     .signal-label {
       font-size: 11px;
       font-weight: 600;
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .signal-desc {
       font-size: 11px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
 
     /* ─── Phase wrapper ─── */
@@ -447,11 +436,11 @@ export class CoordinationPipelineView extends LitElement {
     }
     .keyword {
       font-weight: 600;
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .condition {
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
       font-size: 11px;
     }
@@ -474,11 +463,11 @@ export class CoordinationPipelineView extends LitElement {
     .match-pattern {
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
       font-size: 12px;
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
       min-width: 80px;
     }
     .match-arrow {
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .match-case .step-card {
       flex: 1;

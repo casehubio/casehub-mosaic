@@ -9,7 +9,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
   static override styles = [patternViewStyles, css`
     :host {
       --pattern-badge-color: rgba(249, 226, 175, 0.2);
-      --pattern-badge-text: #f9e2af;
+      --pattern-badge-text: var(--pages-warning-9, #f9e2af);
     }
     .body { padding: 24px 16px; }
     .pipelines-grid {
@@ -33,7 +33,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
     .pipeline-name {
       font-size: 13px;
       font-weight: 600;
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
     .optimiser-badge {
       font-size: 10px;
@@ -41,7 +41,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .diversity-badge {
       font-size: 10px;
@@ -49,7 +49,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(203, 166, 247, 0.12);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .pipeline-body {
       padding: 12px 16px;
@@ -66,12 +66,12 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
     .signature-id {
       font-size: 11px;
       font-weight: 600;
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .signature-prompt {
       font-size: 11px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       margin-top: 4px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -91,7 +91,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
     .config-label {
       font-size: 9px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -99,7 +99,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
     .config-value {
       font-size: 12px;
       font-weight: 600;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .safety-section {
@@ -118,7 +118,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
     .safety-label {
       font-size: 9px;
       font-weight: 600;
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -126,7 +126,7 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
     .safety-value {
       font-size: 12px;
       font-weight: 600;
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .scorer-badge {
@@ -135,24 +135,24 @@ export class PromptOptimisationView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .section-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 6px;
     }
     .examples-count {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
     }
     .no-pipelines {
       text-align: center;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
       font-style: italic;
       padding: 24px;

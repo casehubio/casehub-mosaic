@@ -45,7 +45,7 @@ export class NotificationBell extends PushMixin(KeyboardShortcutMixin(FocusTrapM
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--pages-neutral-12);
+      color: var(--pages-neutral-12, #cdd6f4);
       transition: background 0.2s;
     }
 
@@ -68,7 +68,7 @@ export class NotificationBell extends PushMixin(KeyboardShortcutMixin(FocusTrapM
       position: absolute;
       top: -4px;
       right: -4px;
-      background: var(--pages-danger-9);
+      background: var(--pages-danger-9, #f38ba8);
       color: white;
       border-radius: 10px;
       padding: 2px 6px;

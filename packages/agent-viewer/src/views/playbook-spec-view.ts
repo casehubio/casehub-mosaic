@@ -20,7 +20,7 @@ export class PlaybookSpecView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(203, 166, 247, 0.15);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .type-badge {
       font-size: 10px;
@@ -30,23 +30,23 @@ export class PlaybookSpecView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
     }
     .note {
       padding: 12px 16px;
       font-size: 12px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
     }
   `];

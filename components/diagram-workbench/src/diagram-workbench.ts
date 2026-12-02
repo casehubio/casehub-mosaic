@@ -48,12 +48,12 @@ export class DiagramWorkbench extends LitElement {
       width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
       margin-bottom: 8px;
     }
-    .type-dot.info { background: var(--pages-info-9); }
-    .type-dot.accent { background: var(--pages-accent-9); }
-    .type-dot.warning { background: var(--pages-warning-9); }
-    .type-dot.success { background: var(--pages-success-9); }
-    .type-dot.danger { background: var(--pages-danger-9); }
-    .type-dot.neutral { background: var(--pages-neutral-8); }
+    .type-dot.info { background: var(--pages-info-9, #94e2d5); }
+    .type-dot.accent { background: var(--pages-accent-9, #89b4fa); }
+    .type-dot.warning { background: var(--pages-warning-9, #f9e2af); }
+    .type-dot.success { background: var(--pages-success-9, #a6e3a1); }
+    .type-dot.danger { background: var(--pages-danger-9, #f38ba8); }
+    .type-dot.neutral { background: var(--pages-neutral-8, #7f849c); }
     .strip-label {
       writing-mode: vertical-rl; text-orientation: mixed;
       transform: rotate(180deg);

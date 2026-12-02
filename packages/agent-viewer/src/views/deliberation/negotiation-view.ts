@@ -18,14 +18,14 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
     .header-label {
       font-size: 12px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .header-name {
       font-size: 13px;
       font-weight: 500;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
     }
     .type-badge {
       padding: 1px 7px;
@@ -33,12 +33,12 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
       font-size: 11px;
       font-weight: 500;
       background: rgba(203, 166, 247, 0.2);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .header-desc {
       margin-left: auto;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       max-width: 400px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -64,7 +64,7 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
     .party-name {
       font-size: 13px;
       font-weight: 600;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .party-role {
       font-size: 10px;
@@ -72,13 +72,13 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(203, 166, 247, 0.12);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
       margin-top: 4px;
       display: inline-block;
     }
     .exchange-icon {
       font-size: 20px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .acceptance-section {
       display: flex;
@@ -97,18 +97,18 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
     .acceptance-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .acceptance-type {
       font-size: 12px;
       font-weight: 600;
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .acceptance-threshold {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .flow-indicator {
@@ -116,12 +116,12 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
       flex-direction: column;
       align-items: center;
       padding: 4px 0;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .flow-line {
       width: 1px;
       height: 16px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .flow-arrow {
       font-size: 10px;
@@ -143,22 +143,22 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
       font-size: 10px;
       font-weight: 600;
     }
-    .outcome-label.accepted { color: #a6e3a1; }
-    .outcome-label.deadlocked { color: #f38ba8; }
+    .outcome-label.accepted { color: var(--pages-success-9, #a6e3a1); }
+    .outcome-label.deadlocked { color: var(--pages-error-9, #f38ba8); }
     .outcome-box {
       padding: 6px 16px;
       border-radius: 6px;
       font-size: 12px;
     }
     .outcome-box.accepted {
-      border: 1px solid #a6e3a1;
+      border: 1px solid var(--pages-success-9, #a6e3a1);
       background: rgba(166, 227, 161, 0.08);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .outcome-box.deadlocked {
-      border: 1px solid #f38ba8;
+      border: 1px solid var(--pages-error-9, #f38ba8);
       background: rgba(243, 139, 168, 0.08);
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .metadata {
       display: flex;
@@ -177,7 +177,7 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -185,11 +185,11 @@ export class NegotiationView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

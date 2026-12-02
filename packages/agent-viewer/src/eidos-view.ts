@@ -57,7 +57,7 @@ export class EidosView extends LitElement {
     :host {
       display: block;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       font-size: 13px;
     }
 
@@ -77,7 +77,7 @@ export class EidosView extends LitElement {
       height: 40px;
       border-radius: 8px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -93,7 +93,7 @@ export class EidosView extends LitElement {
     .agent-name {
       font-size: 15px;
       font-weight: 600;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .agent-meta {
       display: flex;
@@ -112,11 +112,11 @@ export class EidosView extends LitElement {
     }
     .badge-slot {
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .badge-archetype {
       background: rgba(203, 166, 247, 0.15);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .badge-model {
       background: rgba(127, 132, 156, 0.15);
@@ -126,7 +126,7 @@ export class EidosView extends LitElement {
     }
     .badge-vocab {
       background: rgba(127, 132, 156, 0.12);
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       font-size: 10px;
     }
 
@@ -139,7 +139,7 @@ export class EidosView extends LitElement {
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-bottom: 8px;
     }
 
@@ -153,7 +153,7 @@ export class EidosView extends LitElement {
     .disp-label {
       text-align: right;
       font-size: 12px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .disp-bar-track {
       height: 6px;
@@ -186,7 +186,7 @@ export class EidosView extends LitElement {
     .cap-name {
       width: 140px;
       font-size: 12px;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       flex-shrink: 0;
     }
     .cap-bar-track {
@@ -199,13 +199,13 @@ export class EidosView extends LitElement {
     }
     .cap-bar-fill {
       height: 100%;
-      background: #89b4fa;
+      background: var(--pages-accent-9, #89b4fa);
       border-radius: 2px;
     }
     .cap-score {
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       width: 32px;
       text-align: right;
       flex-shrink: 0;
@@ -226,7 +226,7 @@ export class EidosView extends LitElement {
       padding: 1px 5px;
       border-radius: 3px;
       background: rgba(127, 132, 156, 0.12);
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
 
     /* --- Goals & Constraints --- */
@@ -259,11 +259,11 @@ export class EidosView extends LitElement {
     }
     .priority-PRIMARY {
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .priority-SECONDARY {
       background: rgba(127, 132, 156, 0.12);
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .severity-badge {
       font-size: 10px;
@@ -274,11 +274,11 @@ export class EidosView extends LitElement {
     }
     .severity-HARD {
       background: rgba(243, 139, 168, 0.15);
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .severity-SOFT {
       background: rgba(249, 226, 175, 0.15);
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
 
     /* --- Briefing --- */
@@ -288,7 +288,7 @@ export class EidosView extends LitElement {
       background: rgba(255, 255, 255, 0.02);
       border-radius: 0 6px 6px 0;
       font-size: 12px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       line-height: 1.6;
       white-space: pre-wrap;
     }

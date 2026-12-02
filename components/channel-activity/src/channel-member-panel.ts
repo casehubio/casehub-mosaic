@@ -14,23 +14,23 @@ export class ChannelMemberPanelElement extends LitElement {
     :host {
       display: block;
       font-family: var(--pages-font-family);
-      color: var(--pages-neutral-12);
+      color: var(--pages-neutral-12, #cdd6f4);
       background: var(--pages-neutral-1);
     }
     .empty-state {
       padding: var(--pages-space-4);
       text-align: center;
-      color: var(--pages-neutral-9);
+      color: var(--pages-neutral-9, #a6adc8);
       font-size: var(--pages-font-size-sm);
     }
     .section-header {
       padding: var(--pages-space-2) var(--pages-space-3);
       font-size: var(--pages-font-size-xs);
       font-weight: var(--pages-font-weight-semibold);
-      color: var(--pages-neutral-11);
+      color: var(--pages-neutral-11, #f0f4ff);
       text-transform: uppercase;
       background: var(--pages-neutral-2);
-      border-bottom: 1px solid var(--pages-neutral-4);
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
     }
     .member-item {
       display: flex;
@@ -60,7 +60,7 @@ export class ChannelMemberPanelElement extends LitElement {
     }
     .status-message {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-neutral-9);
+      color: var(--pages-neutral-9, #a6adc8);
       margin-top: var(--pages-space-1);
       white-space: nowrap;
       overflow: hidden;

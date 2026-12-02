@@ -18,14 +18,14 @@ export class CoalitionView extends PatternViewMixin(LitElement) {
     .header-label {
       font-size: 12px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .header-name {
       font-size: 13px;
       font-weight: 500;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
     }
     .type-badge {
       padding: 1px 7px;
@@ -33,12 +33,12 @@ export class CoalitionView extends PatternViewMixin(LitElement) {
       font-size: 11px;
       font-weight: 500;
       background: rgba(203, 166, 247, 0.2);
-      color: #cba6f7;
+      color: var(--pages-accent-11, #cba6f7);
     }
     .header-desc {
       margin-left: auto;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       max-width: 400px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -54,7 +54,7 @@ export class CoalitionView extends PatternViewMixin(LitElement) {
     .coalition-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -84,12 +84,12 @@ export class CoalitionView extends PatternViewMixin(LitElement) {
       padding: 3px 10px;
       border-radius: 4px;
       background: rgba(148, 226, 213, 0.12);
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
     }
     .coverage-label {
       text-align: center;
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
       margin-top: 6px;
     }
@@ -110,7 +110,7 @@ export class CoalitionView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -118,11 +118,11 @@ export class CoalitionView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

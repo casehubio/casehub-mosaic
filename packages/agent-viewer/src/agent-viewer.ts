@@ -46,7 +46,7 @@ export class AgentViewer extends LitElement {
     :host {
       display: block;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
 
     .breadcrumb {
@@ -55,23 +55,23 @@ export class AgentViewer extends LitElement {
       gap: 6px;
       padding: 8px 0;
       font-size: 12px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-bottom: 8px;
     }
     .breadcrumb-segment {
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       cursor: pointer;
       transition: color 0.15s;
     }
     .breadcrumb-segment:hover {
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .breadcrumb-current {
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       font-weight: 500;
     }
     .breadcrumb-sep {
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       font-size: 10px;
     }
 
@@ -85,7 +85,7 @@ export class AgentViewer extends LitElement {
       padding: 8px 16px;
       font-size: 12px;
       font-weight: 500;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       cursor: pointer;
       border-bottom: 2px solid transparent;
       transition: color 0.15s, border-color 0.15s;
@@ -95,11 +95,11 @@ export class AgentViewer extends LitElement {
       color: #bac2de;
     }
     .tab.active {
-      color: #89b4fa;
-      border-bottom-color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
+      border-bottom-color: var(--pages-accent-9, #89b4fa);
     }
     .tab.disabled {
-      color: #45475a;
+      color: var(--pages-neutral-4, #45475a);
       cursor: not-allowed;
     }
 
@@ -112,7 +112,7 @@ export class AgentViewer extends LitElement {
       align-items: center;
       justify-content: center;
       height: 120px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       font-size: 12px;
       font-style: italic;
     }
@@ -138,29 +138,29 @@ export class AgentViewer extends LitElement {
       display: flex; align-items: center; justify-content: center;
       font-size: 11px; flex-shrink: 0; font-weight: 600;
     }
-    .step-icon.agent   { background: rgba(250, 179, 135, 0.15); color: #fab387; }
-    .step-icon.rest    { background: rgba(137, 180, 250, 0.15); color: #89b4fa; }
-    .step-icon.graphql { background: rgba(245, 194, 231, 0.15); color: #f5c2e7; }
-    .step-icon.mcp     { background: rgba(203, 166, 247, 0.15); color: #cba6f7; }
-    .step-icon.approve { background: rgba(166, 227, 161, 0.15); color: #a6e3a1; }
-    .step-icon.reject  { background: rgba(243, 139, 168, 0.15); color: #f38ba8; }
-    .step-icon.warn    { background: rgba(249, 226, 175, 0.15); color: #f9e2af; }
-    .step-action { font-weight: 500; color: #cdd6f4; }
-    .step-target { color: #7f849c; font-size: 12px; }
+    .step-icon.agent   { background: rgba(250, 179, 135, 0.15); color: var(--pages-warning-11, #fab387); }
+    .step-icon.rest    { background: rgba(137, 180, 250, 0.15); color: var(--pages-accent-9, #89b4fa); }
+    .step-icon.graphql { background: rgba(245, 194, 231, 0.15); color: var(--pages-accent-8, #f5c2e7); }
+    .step-icon.mcp     { background: rgba(203, 166, 247, 0.15); color: var(--pages-accent-11, #cba6f7); }
+    .step-icon.approve { background: rgba(166, 227, 161, 0.15); color: var(--pages-success-9, #a6e3a1); }
+    .step-icon.reject  { background: rgba(243, 139, 168, 0.15); color: var(--pages-error-9, #f38ba8); }
+    .step-icon.warn    { background: rgba(249, 226, 175, 0.15); color: var(--pages-warning-9, #f9e2af); }
+    .step-action { font-weight: 500; color: var(--pages-neutral-12, #cdd6f4); }
+    .step-target { color: var(--pages-neutral-8, #7f849c); font-size: 12px; }
     .step-badges { margin-left: auto; display: flex; gap: 6px; align-items: center; }
     .badge-model {
       font-size: 9px; padding: 1px 6px; border-radius: 3px;
-      background: rgba(137, 180, 250, 0.2); color: #89b4fa;
+      background: rgba(137, 180, 250, 0.2); color: var(--pages-accent-9, #89b4fa);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .badge-format {
       font-size: 9px; padding: 1px 6px; border-radius: 3px;
-      background: rgba(166, 227, 161, 0.2); color: #a6e3a1;
+      background: rgba(166, 227, 161, 0.2); color: var(--pages-success-9, #a6e3a1);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .badge-channel {
       font-size: 9px; padding: 1px 6px; border-radius: 3px;
-      background: rgba(203, 166, 247, 0.2); color: #cba6f7;
+      background: rgba(203, 166, 247, 0.2); color: var(--pages-accent-11, #cba6f7);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
   `;

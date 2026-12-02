@@ -9,13 +9,13 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
   static override styles = [patternViewStyles, css`
     :host {
       --pattern-badge-color: rgba(148, 226, 213, 0.2);
-      --pattern-badge-text: #94e2d5;
+      --pattern-badge-text: var(--pages-info-9, #94e2d5);
     }
     .body { padding: 24px 16px; }
     .narrative-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       text-align: center;
@@ -32,7 +32,7 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
       align-items: center;
       gap: 10px;
       padding: 10px 20px;
-      border: 2px solid #94e2d5;
+      border: 2px solid var(--pages-info-9, #94e2d5);
       border-radius: 8px;
       background: rgba(148, 226, 213, 0.06);
     }
@@ -40,14 +40,14 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
     .source-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .source-event {
       font-size: 12px;
       font-weight: 500;
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .connector {
@@ -59,11 +59,11 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
     .connector-line {
       width: 2px;
       height: 20px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .connector-arrow {
       font-size: 10px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       line-height: 1;
     }
     .stage-card {
@@ -90,20 +90,20 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
     }
     .stage-l0 {
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .stage-l1 {
       background: rgba(249, 226, 175, 0.15);
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
     .stage-l2 {
       background: rgba(245, 194, 231, 0.15);
-      color: #f5c2e7;
+      color: var(--pages-accent-8, #f5c2e7);
     }
     .stage-title {
       font-size: 12px;
       font-weight: 600;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .stage-detail {
       display: flex;
@@ -118,13 +118,13 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
     .detail-label {
       font-size: 9px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .detail-value {
       font-size: 11px;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .narrative-output {
@@ -140,17 +140,17 @@ export class NarrativeView extends PatternViewMixin(LitElement) {
     .output-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .output-desc {
       font-size: 11px;
-      color: #f5c2e7;
+      color: var(--pages-accent-8, #f5c2e7);
     }
     .no-pipeline {
       text-align: center;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
       font-style: italic;
       padding: 24px;

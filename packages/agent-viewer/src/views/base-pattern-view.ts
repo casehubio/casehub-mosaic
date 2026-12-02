@@ -21,7 +21,7 @@ export class BasePatternView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .type-badge {
       font-size: 10px;
@@ -31,18 +31,18 @@ export class BasePatternView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .agents-grid {

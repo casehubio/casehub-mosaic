@@ -23,7 +23,7 @@ export class SagaView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(250, 179, 135, 0.15);
-      color: #fab387;
+      color: var(--pages-warning-11, #fab387);
     }
     .type-badge {
       font-size: 10px;
@@ -33,18 +33,18 @@ export class SagaView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .body { padding: 24px 16px; }
@@ -81,24 +81,24 @@ export class SagaView extends PatternViewMixin(LitElement) {
       font-size: 11px;
       font-weight: 600;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
       flex-shrink: 0;
     }
     .step-name {
       font-size: 13px;
       font-weight: 500;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .step-desc {
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
     }
     .compensation-arrow {
       display: flex;
       align-items: center;
       gap: 4px;
       font-size: 10px;
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
       white-space: nowrap;
     }
     .compensation-arrow .arrow-line {
@@ -111,19 +111,19 @@ export class SagaView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(243, 139, 168, 0.1);
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .step-connector {
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 2px 0;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .connector-line {
       width: 1px;
       height: 12px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .connector-arrow {
       font-size: 8px;
@@ -146,7 +146,7 @@ export class SagaView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
@@ -154,11 +154,11 @@ export class SagaView extends PatternViewMixin(LitElement) {
     .meta-type {
       font-size: 11px;
       font-weight: 600;
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];

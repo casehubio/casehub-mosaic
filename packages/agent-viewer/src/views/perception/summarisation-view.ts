@@ -9,7 +9,7 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
   static override styles = [patternViewStyles, css`
     :host {
       --pattern-badge-color: rgba(148, 226, 213, 0.2);
-      --pattern-badge-text: #94e2d5;
+      --pattern-badge-text: var(--pages-info-9, #94e2d5);
     }
     .body { padding: 24px 16px; }
     .pipeline {
@@ -23,7 +23,7 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
       align-items: center;
       gap: 10px;
       padding: 10px 20px;
-      border: 2px solid #94e2d5;
+      border: 2px solid var(--pages-info-9, #94e2d5);
       border-radius: 8px;
       background: rgba(148, 226, 213, 0.06);
     }
@@ -31,14 +31,14 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
     .source-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .source-event {
       font-size: 12px;
       font-weight: 500;
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .connector {
@@ -50,11 +50,11 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
     .connector-line {
       width: 2px;
       height: 20px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .connector-arrow {
       font-size: 10px;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
       line-height: 1;
     }
     .level-card {
@@ -81,13 +81,13 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
       font-size: 11px;
       font-weight: 600;
       background: rgba(148, 226, 213, 0.15);
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
       flex-shrink: 0;
     }
     .level-title {
       font-size: 12px;
       font-weight: 600;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .level-detail {
       display: flex;
@@ -102,13 +102,13 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
     .detail-label {
       font-size: 9px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .detail-value {
       font-size: 11px;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .grouping-badge {
@@ -117,7 +117,7 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
       padding: 1px 6px;
       border-radius: 3px;
       background: rgba(137, 180, 250, 0.15);
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .emit-node {
       display: flex;
@@ -131,18 +131,18 @@ export class SummarisationView extends PatternViewMixin(LitElement) {
     .emit-label {
       font-size: 9px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .emit-event {
       font-size: 11px;
-      color: #94e2d5;
+      color: var(--pages-info-9, #94e2d5);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .no-pipeline {
       text-align: center;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
       font-style: italic;
       padding: 24px;

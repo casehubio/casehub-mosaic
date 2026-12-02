@@ -31,8 +31,8 @@ export class ChannelCorrelationPanelElement extends LitElement {
       font-size: var(--pages-font-size-sm);
       font-weight: var(--pages-font-weight-semibold);
       padding: var(--pages-space-3) var(--pages-space-4);
-      border-bottom: 1px solid var(--pages-neutral-4);
-      color: var(--pages-neutral-12);
+      border-bottom: 1px solid var(--pages-neutral-4, #3b3d52);
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .flow-container {
       padding: var(--pages-space-3) var(--pages-space-4);
@@ -42,13 +42,13 @@ export class ChannelCorrelationPanelElement extends LitElement {
       flex-direction: column;
       gap: var(--pages-space-1);
       padding: var(--pages-space-2) var(--pages-space-3);
-      border: 1px solid var(--pages-neutral-4);
+      border: 1px solid var(--pages-neutral-4, #3b3d52);
       border-radius: var(--pages-radius-sm);
       cursor: pointer;
       background: var(--pages-neutral-1);
     }
     .flow-node:hover { background: var(--pages-neutral-2); }
-    .flow-node.selected { border-color: var(--pages-accent-9); border-width: 2px; }
+    .flow-node.selected { border-color: var(--pages-accent-9, #89b4fa); border-width: 2px; }
     .flow-node-header {
       display: flex;
       align-items: center;
@@ -56,7 +56,7 @@ export class ChannelCorrelationPanelElement extends LitElement {
       font-size: var(--pages-font-size-xs);
     }
     .actor-icon { font-size: var(--pages-font-size-sm); }
-    .sender { font-weight: var(--pages-font-weight-semibold); color: var(--pages-neutral-12); }
+    .sender { font-weight: var(--pages-font-weight-semibold); color: var(--pages-neutral-12, #cdd6f4); }
     .speech-act-badge {
       font-size: 10px;
       font-weight: var(--pages-font-weight-medium);
@@ -70,22 +70,22 @@ export class ChannelCorrelationPanelElement extends LitElement {
     .badge-danger { background: var(--pages-danger-3); color: var(--pages-danger-11); }
     .badge-warning { background: var(--pages-warning-3); color: var(--pages-warning-11); }
     .badge-transfer { background: var(--pages-info-3); color: var(--pages-info-11); }
-    .badge-telemetry { background: var(--pages-neutral-3); color: var(--pages-neutral-9); }
+    .badge-telemetry { background: var(--pages-neutral-3); color: var(--pages-neutral-9, #a6adc8); }
 
     .node-content {
       font-size: var(--pages-font-size-sm);
-      color: var(--pages-neutral-11);
+      color: var(--pages-neutral-11, #f0f4ff);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .node-time {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
     }
     .delegation-indicator {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-info-9);
+      color: var(--pages-info-9, #94e2d5);
     }
     .flow-connector {
       display: flex;
@@ -96,18 +96,18 @@ export class ChannelCorrelationPanelElement extends LitElement {
     .connector-line {
       width: 2px;
       height: 16px;
-      background: var(--pages-neutral-5);
+      background: var(--pages-neutral-5, #585b70);
     }
     .flow-duration {
       font-size: var(--pages-font-size-xs);
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
     }
     .empty {
       display: flex;
       align-items: center;
       justify-content: center;
       height: 100%;
-      color: var(--pages-neutral-8);
+      color: var(--pages-neutral-8, #7f849c);
       font-size: var(--pages-font-size-sm);
     }
   `;

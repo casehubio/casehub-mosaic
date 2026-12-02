@@ -32,7 +32,7 @@ export class CognitionView extends PatternViewMixin(LitElement) {
   static override styles = [patternViewStyles, css`
     :host {
       --pattern-badge-color: rgba(245, 194, 231, 0.2);
-      --pattern-badge-text: #f5c2e7;
+      --pattern-badge-text: var(--pages-accent-8, #f5c2e7);
     }
     .body { padding: 24px 16px; }
     .sections-grid {
@@ -62,7 +62,7 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     .section-name {
       font-size: 12px;
       font-weight: 600;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
     }
     .section-status {
       margin-left: auto;
@@ -75,11 +75,11 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     }
     .status-active {
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .status-inactive {
       background: rgba(255, 255, 255, 0.05);
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .config-fields {
       display: flex;
@@ -95,17 +95,17 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     }
     .field-label {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
     .field-value {
       font-size: 10px;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
       text-align: right;
     }
     .field-value.duration {
-      color: #89b4fa;
+      color: var(--pages-accent-9, #89b4fa);
     }
     .axis-weights {
       display: flex;
@@ -120,7 +120,7 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     }
     .axis-name {
       font-size: 9px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       min-width: 60px;
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
@@ -133,12 +133,12 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     }
     .axis-fill {
       height: 100%;
-      background: #f5c2e7;
+      background: var(--pages-accent-8, #f5c2e7);
       border-radius: 2px;
     }
     .axis-value {
       font-size: 9px;
-      color: #cdd6f4;
+      color: var(--pages-neutral-12, #cdd6f4);
       min-width: 24px;
       text-align: right;
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
@@ -152,7 +152,7 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     .sub-section-label {
       font-size: 9px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.3px;
       margin-bottom: 4px;
@@ -160,12 +160,12 @@ export class CognitionView extends PatternViewMixin(LitElement) {
     .summary {
       text-align: center;
       font-size: 11px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 12px;
     }
     .no-cognition {
       text-align: center;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-size: 12px;
       font-style: italic;
       padding: 24px;

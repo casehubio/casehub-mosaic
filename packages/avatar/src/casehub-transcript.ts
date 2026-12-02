@@ -93,7 +93,7 @@ export class CasehubTranscript extends LitElement {
       max-width: 85%;
       background: var(--pages-surface-variant);
       color: var(--pages-on-surface);
-      border: 1px solid var(--pages-neutral-5);
+      border: 1px solid var(--pages-neutral-5, #585b70);
     }
     .confirmation-action {
       font-weight: 600;

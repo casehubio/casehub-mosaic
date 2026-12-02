@@ -23,7 +23,7 @@ export class JudgmentView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(243, 139, 168, 0.15);
-      color: #f38ba8;
+      color: var(--pages-error-9, #f38ba8);
     }
     .type-badge {
       font-size: 10px;
@@ -33,18 +33,18 @@ export class JudgmentView extends PatternViewMixin(LitElement) {
       padding: 2px 8px;
       border-radius: 4px;
       background: rgba(166, 227, 161, 0.15);
-      color: #a6e3a1;
+      color: var(--pages-success-9, #a6e3a1);
     }
     .header-name {
       font-size: 14px;
       font-weight: 600;
-      color: #f0f4ff;
+      color: var(--pages-neutral-11, #f0f4ff);
       margin-left: auto;
     }
     .description {
       padding: 12px 16px;
       font-size: 13px;
-      color: #a6adc8;
+      color: var(--pages-neutral-9, #a6adc8);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .body { padding: 24px 16px; }
@@ -59,12 +59,12 @@ export class JudgmentView extends PatternViewMixin(LitElement) {
       flex-direction: column;
       align-items: center;
       padding: 2px 0;
-      color: #585b70;
+      color: var(--pages-neutral-5, #585b70);
     }
     .arrow-line {
       width: 1px;
       height: 14px;
-      background: #585b70;
+      background: var(--pages-neutral-5, #585b70);
     }
     .arrow-icon {
       font-size: 8px;
@@ -72,7 +72,7 @@ export class JudgmentView extends PatternViewMixin(LitElement) {
     }
     .arrow-label {
       font-size: 9px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       font-style: italic;
     }
     .chain-step {
@@ -89,11 +89,11 @@ export class JudgmentView extends PatternViewMixin(LitElement) {
       gap: 6px;
       padding: 6px 16px;
       background: rgba(249, 226, 175, 0.08);
-      border: 2px solid #f9e2af;
+      border: 2px solid var(--pages-warning-9, #f9e2af);
       border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
-      color: #f9e2af;
+      color: var(--pages-warning-9, #f9e2af);
     }
     .gate-icon { font-size: 16px; }
     .metadata {
@@ -113,14 +113,14 @@ export class JudgmentView extends PatternViewMixin(LitElement) {
     .meta-label {
       font-size: 10px;
       font-weight: 600;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
     }
     .meta-detail {
       font-size: 10px;
-      color: #7f849c;
+      color: var(--pages-neutral-8, #7f849c);
       margin-top: 2px;
     }
   `];
