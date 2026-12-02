@@ -66,7 +66,7 @@ export class HumanWorkItemCard extends LitElement {
       background: rgba(148, 226, 213, 0.10);
     }
     .card:focus-visible {
-      box-shadow: 0 0 0 2px #94e2d5;
+      box-shadow: 0 0 0 2px var(--pages-info-9, #94e2d5);
     }
     .row {
       display: flex;
