@@ -92,7 +92,7 @@ export class AgentViewer extends LitElement {
       user-select: none;
     }
     .tab:hover {
-      color: #bac2de;
+      color: var(--pages-neutral-10, #bac2de);
     }
     .tab.active {
       color: var(--pages-accent-9, #89b4fa);

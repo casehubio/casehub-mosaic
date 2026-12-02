@@ -120,7 +120,7 @@ export class EidosView extends LitElement {
     }
     .badge-model {
       background: rgba(127, 132, 156, 0.15);
-      color: #bac2de;
+      color: var(--pages-neutral-10, #bac2de);
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
       font-size: 10px;
     }
