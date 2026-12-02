@@ -65,10 +65,10 @@ export class ChannelCorrelationPanelElement extends LitElement {
       text-transform: uppercase;
     }
     .badge-info { background: var(--pages-info-3); color: var(--pages-info-11); }
-    .badge-obligation { background: var(--pages-accent-3); color: var(--pages-accent-11); }
+    .badge-obligation { background: var(--pages-accent-3); color: var(--pages-accent-11, #cba6f7); }
     .badge-success { background: var(--pages-success-3); color: var(--pages-success-11); }
     .badge-danger { background: var(--pages-danger-3); color: var(--pages-danger-11); }
-    .badge-warning { background: var(--pages-warning-3); color: var(--pages-warning-11); }
+    .badge-warning { background: var(--pages-warning-3); color: var(--pages-warning-11, #fab387); }
     .badge-transfer { background: var(--pages-info-3); color: var(--pages-info-11); }
     .badge-telemetry { background: var(--pages-neutral-3); color: var(--pages-neutral-9, #a6adc8); }
 

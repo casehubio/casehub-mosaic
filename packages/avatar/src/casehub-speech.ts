@@ -29,7 +29,7 @@ export class CasehubSpeech extends LitElement {
     button {
       padding: var(--pages-space-3, 12px) var(--pages-space-4, 16px);
       border-radius: 8px;
-      border: 2px solid var(--pages-neutral-5);
+      border: 2px solid var(--pages-neutral-5, #585b70);
       background: var(--pages-surface);
       color: var(--pages-on-surface);
       font-size: 1rem;

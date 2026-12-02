@@ -353,7 +353,7 @@ export class SelectionThreads extends LitElement {
       <div class="detail-header">
         <button class="back-btn" @click=${this._goBack}>&larr;</button>
         <span class="status-badge status-${thread.status.toLowerCase()}">${thread.status}</span>
-        <span style="font-size:11px;color:var(--pages-neutral-8)">
+        <span style="font-size:11px;color:var(--pages-neutral-8, #7f849c)">
           Side ${thread.anchor.side}, L${thread.anchor.startLine}–${thread.anchor.endLine}
         </span>
         ${thread.status === 'OPEN' ? html`

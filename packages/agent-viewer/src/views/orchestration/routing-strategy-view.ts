@@ -88,7 +88,7 @@ function renderRoundRobin(
   return html`
     <div data-rotation-indicator style="text-align: center; margin-bottom: 12px;">
       <span style="font-size: 20px; color: var(--pages-warning-11, #fab387);">⟳</span>
-      <span style="font-size: 11px; color: #7f849c; margin-left: 6px;">cycling assignment</span>
+      <span style="font-size: 11px; color: var(--pages-neutral-8, #7f849c); margin-left: 6px;">cycling assignment</span>
     </div>
     <div class="candidate-list" role="list" aria-label="round-robin cycle">
       ${agents.map((a, i) => html`
@@ -109,7 +109,7 @@ function renderSequential(
 ): TemplateResult {
   return html`
     <div style="margin-bottom: 8px;">
-      <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 4px; background: rgba(137, 180, 250, 0.15); color: #89b4fa;">one-shot</span>
+      <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 4px; background: rgba(137, 180, 250, 0.15); color: var(--pages-accent-9, #89b4fa);">one-shot</span>
     </div>
     <div class="candidate-list" role="list" aria-label="sequential chain">
       ${agents.map((a, i) => html`
@@ -155,12 +155,12 @@ function renderLlmSelected(
     <div data-llm-node style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(203, 166, 247, 0.08); border: 1px solid rgba(203, 166, 247, 0.3); border-radius: 8px; margin-bottom: 12px;">
       <span style="font-size: 18px;">🧠</span>
       <div>
-        <div style="font-size: 12px; font-weight: 600; color: #cba6f7;">LLM Selection</div>
-        ${r.model ? html`<div style="font-size: 10px; color: #7f849c;">${r.model}</div>` : nothing}
+        <div style="font-size: 12px; font-weight: 600; color: var(--pages-accent-11, #cba6f7);">LLM Selection</div>
+        ${r.model ? html`<div style="font-size: 10px; color: var(--pages-neutral-8, #7f849c);">${r.model}</div>` : nothing}
       </div>
     </div>
     ${r.prompt ? html`
-      <div style="font-size: 11px; font-style: italic; color: #a6adc8; padding: 6px 10px; background: rgba(255,255,255,0.02); border-radius: 4px; margin-bottom: 12px;">${r.prompt}</div>
+      <div style="font-size: 11px; font-style: italic; color: var(--pages-neutral-9, #a6adc8); padding: 6px 10px; background: rgba(255,255,255,0.02); border-radius: 4px; margin-bottom: 12px;">${r.prompt}</div>
     ` : nothing}
     <div style="display: flex; justify-content: center; margin-bottom: 8px;">
       <span style="color: var(--pages-neutral-5, #585b70);">↓</span>
@@ -183,7 +183,7 @@ function renderCbrAgent(
       <span style="font-size: 18px;">📋</span>
       <div>
         <div style="font-size: 12px; font-weight: 600; color: var(--pages-info-9, #94e2d5);">Case-Based Reasoning</div>
-        ${threshPct != null ? html`<div style="font-size: 10px; color: #7f849c;">similarity ≥ ${threshPct}%</div>` : nothing}
+        ${threshPct != null ? html`<div style="font-size: 10px; color: var(--pages-neutral-8, #7f849c);">similarity ≥ ${threshPct}%</div>` : nothing}
       </div>
     </div>
     <div style="display: flex; justify-content: center; margin-bottom: 8px;">
@@ -205,16 +205,16 @@ function renderDispositionAware(
   return html`
     ${axes.length > 0 ? html`
       <div style="margin-bottom: 12px;">
-        <div style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #7f849c; margin-bottom: 6px;">Disposition Axes</div>
+        <div style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--pages-neutral-8, #7f849c); margin-bottom: 6px;">Disposition Axes</div>
         ${axes.map(a => {
           const pct = Math.round(a.weight * 100);
           return html`
             <div data-axis-bar style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-              <span style="font-size: 11px; color: #a6adc8; min-width: 120px;">${a.axis}</span>
+              <span style="font-size: 11px; color: var(--pages-neutral-9, #a6adc8); min-width: 120px;">${a.axis}</span>
               <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden;">
-                <div style="height: 100%; width: ${pct}%; background: #f5c2e7; border-radius: 3px;"></div>
+                <div style="height: 100%; width: ${pct}%; background: var(--pages-accent-8, #f5c2e7); border-radius: 3px;"></div>
               </div>
-              <span style="font-size: 10px; font-weight: 600; color: #f5c2e7; min-width: 30px;">${pct}%</span>
+              <span style="font-size: 10px; font-weight: 600; color: var(--pages-accent-8, #f5c2e7); min-width: 30px;">${pct}%</span>
             </div>
           `;
         })}
@@ -345,7 +345,7 @@ export class RoutingStrategyView extends LitElement {
     if (!this.governance?.trustRouting && !this.governance?.cbrRouting) return nothing;
     return html`
       <div class="policy-section" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
-        <div style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #7f849c; margin-bottom: 8px;">Routing Policy</div>
+        <div style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--pages-neutral-8, #7f849c); margin-bottom: 8px;">Routing Policy</div>
         ${this._renderTrustRouting()}
         ${this._renderCbrRouting()}
       </div>
@@ -359,7 +359,7 @@ export class RoutingStrategyView extends LitElement {
     const marginPct = tr.borderlineMargin != null ? Math.round(tr.borderlineMargin * 100) : null;
     const blendPct = tr.blendFactor != null ? Math.round(tr.blendFactor * 100) : null;
     return html`
-      <div class="trust-policy" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #a6adc8; margin-bottom: 6px;">
+      <div class="trust-policy" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--pages-neutral-9, #a6adc8); margin-bottom: 6px;">
         ${threshPct != null ? html`<span>Threshold: ${threshPct}%</span>` : nothing}
         ${marginPct != null ? html`<span>Margin: ±${marginPct}%</span>` : nothing}
         ${blendPct != null ? html`<span>Blend: ${blendPct}% trust + ${100 - blendPct}% workload</span>` : nothing}
@@ -379,7 +379,7 @@ export class RoutingStrategyView extends LitElement {
     ].filter(w => w.value != null);
     if (weights.length === 0) return nothing;
     return html`
-      <div class="cbr-policy" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #a6adc8;">
+      <div class="cbr-policy" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--pages-neutral-9, #a6adc8);">
         ${weights.map(w => html`<span>${w.label}: ${w.value!.toFixed(2)}</span>`)}
       </div>
     `;

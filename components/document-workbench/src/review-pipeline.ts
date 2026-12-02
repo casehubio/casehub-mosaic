@@ -196,7 +196,7 @@ export class ReviewPipeline extends LitElement {
     .phase-segment { padding: 2px 8px; border-radius: 3px; font-size: 11px; }
     .phase-arrow { color: var(--pages-neutral-7, #9399b2); font-size: 10px; }
     .phase-done { background: var(--pages-success-3); color: var(--pages-success-11); }
-    .phase-active { background: var(--pages-accent-3); color: var(--pages-accent-11); font-weight: 600; }
+    .phase-active { background: var(--pages-accent-3); color: var(--pages-accent-11, #cba6f7); font-weight: 600; }
     .phase-pending { background: var(--pages-neutral-3, #1f2937); color: var(--pages-neutral-8, #7f849c); }
     .checkpoint-badge { color: var(--pages-warning-9, #f59e0b); margin-left: 3px; }
     .dimension-cards { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
@@ -207,7 +207,7 @@ export class ReviewPipeline extends LitElement {
     .dim-name { font-weight: 500; text-transform: capitalize; }
     .badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; }
     .badge.pending { background: var(--pages-neutral-4, #3b3d52); color: var(--pages-neutral-9, #a6adc8); }
-    .badge.running { background: var(--pages-accent-3); color: var(--pages-accent-11); }
+    .badge.running { background: var(--pages-accent-3); color: var(--pages-accent-11, #cba6f7); }
     .badge.done { background: var(--pages-success-3); color: var(--pages-success-11); }
     .badge.killed { background: var(--pages-error-3); color: var(--pages-error-11); text-decoration: line-through; }
     .badge.failed { background: var(--pages-error-3); color: var(--pages-error-11); }
@@ -219,7 +219,7 @@ export class ReviewPipeline extends LitElement {
     .issue-pills { display: flex; gap: 3px; }
     .pill { font-size: 10px; padding: 0 4px; border-radius: 2px; }
     .pill.high { background: var(--pages-error-3); color: var(--pages-error-11); }
-    .pill.medium { background: var(--pages-warning-3); color: var(--pages-warning-11); }
+    .pill.medium { background: var(--pages-warning-3); color: var(--pages-warning-11, #fab387); }
     .pill.low { background: var(--pages-neutral-4, #3b3d52); color: var(--pages-neutral-9, #a6adc8); }
     .cost { color: var(--pages-neutral-8, #7f849c); }
     .elapsed { color: var(--pages-neutral-8, #7f849c); font-variant-numeric: tabular-nums; }

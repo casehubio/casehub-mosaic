@@ -31,8 +31,8 @@ export class CasehubDiagramToolbar extends LitElement {
     .stale-badge { font-size: 11px; color: var(--pages-warning-color, #f59e0b); }
     .diagram-type-badge { font-size: 11px; padding: 1px 8px; border-radius: 10px; text-transform: lowercase; letter-spacing: 0.3px; white-space: nowrap; }
     .diagram-type-badge.info { background: var(--pages-info-3); color: var(--pages-info-11); }
-    .diagram-type-badge.accent { background: var(--pages-accent-3); color: var(--pages-accent-11); }
-    .diagram-type-badge.warning { background: var(--pages-warning-3); color: var(--pages-warning-11); }
+    .diagram-type-badge.accent { background: var(--pages-accent-3); color: var(--pages-accent-11, #cba6f7); }
+    .diagram-type-badge.warning { background: var(--pages-warning-3); color: var(--pages-warning-11, #fab387); }
     .diagram-type-badge.success { background: var(--pages-success-3); color: var(--pages-success-11); }
     .diagram-type-badge.danger { background: var(--pages-danger-3); color: var(--pages-danger-11); }
     .diagram-type-badge.neutral { background: var(--pages-neutral-4, #3b3d52); color: var(--pages-neutral-11, #f0f4ff); }

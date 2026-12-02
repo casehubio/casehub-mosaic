@@ -84,7 +84,7 @@ export class NotificationBell extends PushMixin(KeyboardShortcutMixin(FocusTrapM
       top: calc(100% + 4px);
       right: 0;
       background: var(--pages-neutral-1);
-      border: 1px solid var(--pages-neutral-6);
+      border: 1px solid var(--pages-neutral-6, #6c7086);
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       z-index: 1000;
