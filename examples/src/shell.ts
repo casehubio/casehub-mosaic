@@ -55,6 +55,7 @@ const NAV: NavCategory[] = [
       nav('compliance-summary', 'Compliance Summary', 'trust', 'agency-example-compliance-summary'),
       nav('similarity-panel', 'Similarity Panel', 'trust', 'agency-example-similarity-panel'),
       nav('approval-gate', 'Approval Gate', 'trust', 'agency-example-approval-gate'),
+      nav('routing-rationale', 'Routing Rationale', 'trust', 'agency-example-routing-rationale'),
     ],
   },
   {
@@ -75,6 +76,9 @@ const NAV: NavCategory[] = [
       nav('org-diagram', 'Org Diagram', 'case', 'agency-example-org-diagram'),
       nav('diagram-workbench', 'Diagram Workbench', 'case', 'agency-example-diagram-workbench'),
       nav('diagram-export', 'Diagram Export', 'case', 'agency-example-diagram-export'),
+      nav('case-flow-viewer', 'Case Flow Viewer', 'case', 'agency-example-case-flow-viewer'),
+      nav('desired-state-graph', 'Desired State Graph', 'case', 'agency-example-desired-state-graph'),
+      nav('htn-diagram', 'HTN Diagram', 'case', 'agency-example-htn-diagram'),
     ],
   },
   {
@@ -106,6 +110,27 @@ const NAV: NavCategory[] = [
       nav('timeline-events', 'Timeline (Events)', 'audit', 'agency-example-timeline-events'),
       nav('timeline-commitment', 'Timeline (Commitment)', 'audit', 'agency-example-timeline-commitment'),
       nav('timeline-custom', 'Timeline (Custom)', 'audit', 'agency-example-timeline-custom'),
+      nav('event-trail', 'Event Trail', 'audit', 'agency-example-event-trail'),
+      nav('narrative-timeline', 'Narrative Timeline', 'audit', 'agency-example-narrative-timeline'),
+    ],
+  },
+  {
+    label: 'Evolution',
+    items: [
+      nav('evolution-config', 'Evolution Config', 'evolution', 'agency-example-evolution-config'),
+      nav('evolution-workbench', 'Evolution Workbench', 'evolution', 'agency-example-evolution-workbench'),
+    ],
+  },
+  {
+    label: 'Infra & Ops',
+    items: [
+      nav('service-card', 'Service Card', 'infra', 'agency-example-service-card'),
+      nav('cluster-panel', 'Cluster Panel', 'infra', 'agency-example-cluster-panel'),
+      nav('reconciliation-status', 'Reconciliation Status', 'infra', 'agency-example-reconciliation-status'),
+      nav('dimension-dashboard', 'Dimension Dashboard', 'infra', 'agency-example-dimension-dashboard'),
+      nav('topology-viewer', 'Topology Viewer', 'infra', 'agency-example-topology-viewer'),
+      nav('project-dashboard', 'Project Dashboard', 'infra', 'agency-example-project-dashboard'),
+      nav('completeness-matrix', 'Completeness Matrix', 'infra', 'agency-example-completeness-matrix'),
     ],
   },
   {
@@ -120,6 +145,9 @@ const NAV: NavCategory[] = [
     items: [
       nav('session-workbench', 'Session Workbench', 'sessions', 'agency-example-session-workbench'),
       nav('preferences-editor', 'Preferences Editor', 'sessions', 'agency-example-preferences-editor'),
+      nav('session-detail', 'Session Detail', 'sessions', 'agency-example-session-detail'),
+      nav('login-page', 'Login Page', 'sessions', 'agency-example-login-page'),
+      nav('connection-manager', 'Connection Manager', 'sessions', 'agency-example-connection-manager'),
     ],
   },
   {
