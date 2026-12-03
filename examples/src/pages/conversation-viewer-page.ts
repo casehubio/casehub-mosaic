@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { MOCK_CONVERSATION_STATE } from '../mock/conversation-state.js';
-import '../../../components/conversation-viewer/src/agency-conversation-workbench.js';
+import '@casehubio/mosaic-conversation-viewer';
 
 @customElement('agency-example-conversation-viewer')
 export class ConversationViewerPage extends LitElement {

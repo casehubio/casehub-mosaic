@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import type { Manifest } from '../../../packages/mosaic-core/src/index.js';
-import '../../../components/agent-manifest-editor/src/agent-manifest-editor.js';
+import '@casehubio/mosaic-agent-manifest-editor';
 
 const SAMPLE_DATA: Manifest = {
   providers: [

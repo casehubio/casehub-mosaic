@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '../../../components/compliance-summary/src/compliance-summary.js';
+import '@casehubio/mosaic-compliance-summary';
 import type { RequirementDefinition } from '@casehubio/mosaic-compliance-summary/types.js';
 import complianceData from '../../mock-data/compliance.json';
 

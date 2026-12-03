@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '../../../components/gdpr-erasure-action/src/gdpr-erasure-action.js';
+import '@casehubio/mosaic-gdpr-erasure-action';
 
 @customElement('agency-example-gdpr-erasure')
 export class GdprErasurePage extends LitElement {

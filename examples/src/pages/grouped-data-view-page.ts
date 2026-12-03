@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '../../../components/grouped-data-view/src/grouped-data-view.js';
+import '@casehubio/mosaic-grouped-data-view';
 import '@casehubio/pages-viz/components/grouped-view/PagesGroupedView.js';
 import type { GroupStyleConfig } from '@casehubio/mosaic-grouped-data-view/types.js';
 import itemData from '../../mock-data/grouped-items.json';

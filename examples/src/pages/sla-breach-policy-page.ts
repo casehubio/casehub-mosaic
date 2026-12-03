@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '../../../components/sla-breach-policy/src/sla-breach-policy.js';
+import '@casehubio/mosaic-sla-breach-policy';
 import type { TierDefinition } from '@casehubio/mosaic-sla-breach-policy/types.js';
 
 const CLINICAL_TIERS: TierDefinition[] = [

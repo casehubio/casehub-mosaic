@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '../../../components/trust-workbench/src/trust-workbench.js';
+import '@casehubio/mosaic-trust-workbench';
 
 @customElement('agency-example-trust-workbench')
 export class TrustWorkbenchPage extends LitElement {

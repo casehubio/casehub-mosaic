@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { registerRelationshipType, lookupRelationshipType } from '@casehubio/mosaic-core';
-import '../../../components/case-dependency-graph/src/agency-case-dependency-graph.js';
+import '@casehubio/mosaic-case-dependency-graph';
 import type { GraphModel, GraphNode } from '@casehubio/graph-core';
 
 registerRelationshipType('blocks', {

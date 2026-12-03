@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '../../../components/agency-timeline/src/agency-timeline.js';
+import '@casehubio/mosaic-agency-timeline';
 import { commitmentLifecycleStrategy } from '@casehubio/mosaic-agency-timeline/strategies/commitment-lifecycle.js';
 import type { CommitmentLifecycleData } from '@casehubio/mosaic-agency-timeline/strategies/commitment-lifecycle.js';
 import type { StageConfig } from '@casehubio/mosaic-agency-timeline/types.js';

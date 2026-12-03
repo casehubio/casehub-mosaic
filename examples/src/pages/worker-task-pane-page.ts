@@ -1,6 +1,6 @@
 import { LitElement, html, css, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import '../../../components/worker-task-pane/src/worker-task-pane.js';
+import '@casehubio/mosaic-worker-task-pane';
 import type { WorkerTaskResponse, WorkspaceDefinition } from '@casehubio/mosaic-worker-task-pane/types.js';
 import type { TabDefinition } from '@casehubio/mosaic-detail-pane/types.js';
 

@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { registerCollection, mythicCollection, chibiCollection, neonCollection } from '../../../packages/agent-avatar-2d/src/index.js';
-import '../../../components/avatar-step/src/avatar-step.js';
+import '@casehubio/mosaic-avatar-step';
 
 @customElement('agency-example-avatar-step')
 export class AvatarStepPage extends LitElement {
