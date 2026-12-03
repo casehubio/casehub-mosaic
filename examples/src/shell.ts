@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { customElement, state } from 'lit/decorators.js';
 import '@casehubio/pages-ui-tokens/dist/init.js';
 import '@casehubio/pages-ui-tokens/dist/theme-picker.js';
@@ -8,6 +9,7 @@ interface NavItem {
   id: string;
   label: string;
   hash: string;
+  tag: string;
 }
 
 interface NavCategory {
@@ -15,95 +17,128 @@ interface NavCategory {
   items: NavItem[];
 }
 
+function nav(id: string, label: string, category: string, tag: string): NavItem {
+  return { id, label, hash: `#${category}/${id}`, tag };
+}
+
 const NAV: NavCategory[] = [
   {
-    label: 'Components',
+    label: 'Work Items',
     items: [
-      { id: 'row', label: 'Work Item Row', hash: '#components/row' },
-      { id: 'inbox', label: 'Work Item Inbox', hash: '#components/inbox' },
-      { id: 'detail', label: 'Work Item Detail', hash: '#components/detail' },
-      { id: 'queue', label: 'Queue + Inbox', hash: '#components/queue' },
-      { id: 'sla-indicator', label: 'SLA Indicator', hash: '#components/sla-indicator' },
-      { id: 'kpi-metric-row', label: 'KPI Metric Row', hash: '#components/kpi-metric-row' },
-      { id: 'approval-gate', label: 'Approval Gate', hash: '#components/approval-gate' },
-      { id: 'confirm-dialog', label: 'Confirm Dialog', hash: '#components/confirm-dialog' },
-      { id: 'data-table', label: 'Data Table', hash: '#components/data-table' },
-      { id: 'notifications', label: 'Notifications', hash: '#components/notifications' },
-      { id: 'audit-trail', label: 'Audit Trail Viewer', hash: '#components/audit-trail' },
-      { id: 'timeline-events', label: 'Timeline (Events)', hash: '#components/timeline-events' },
-      { id: 'timeline-commitment', label: 'Timeline (Commitment)', hash: '#components/timeline-commitment' },
-      { id: 'timeline-custom', label: 'Timeline (Custom)', hash: '#components/timeline-custom' },
-
-      { id: 'trust-score', label: 'Trust Score Panel', hash: '#components/trust-score' },
-      { id: 'channel-activity', label: 'Channel Activity', hash: '#components/channel-activity' },
-      { id: 'commitment-lifecycle', label: 'Commitment Lifecycle', hash: '#components/commitment-lifecycle' },
-      { id: 'similarity-panel', label: 'Similarity Panel', hash: '#components/similarity-panel' },
-      { id: 'trust-feedback', label: 'Trust Feedback', hash: '#components/trust-feedback' },
-      { id: 'compliance-summary', label: 'Compliance Summary', hash: '#components/compliance-summary' },
-      { id: 'gdpr-erasure', label: 'GDPR Erasure', hash: '#components/gdpr-erasure' },
-      { id: 'sla-breach-policy', label: 'SLA Breach Policy', hash: '#components/sla-breach-policy' },
-      { id: 'grouped-data-view', label: 'Grouped Data View', hash: '#components/grouped-data-view' },
-      { id: 'case-explorer', label: 'Case Explorer', hash: '#components/case-explorer' },
-      { id: 'preferences-editor', label: 'Preferences Editor', hash: '#components/preferences-editor' },
-      { id: 'session-workbench', label: 'Session Workbench', hash: '#components/session-workbench' },
-      { id: 'commitment-viz', label: 'Commitment Viz', hash: '#components/commitment-viz' },
-      { id: 'case-dependency-graph', label: 'Case Dependency Graph', hash: '#components/case-dependency-graph' },
-      { id: 'contributor-workbench', label: 'Contributor Workbench', hash: '#components/contributor-workbench' },
-      { id: 'avatar', label: 'Avatar', hash: '#components/avatar' },
+      nav('row', 'Work Item Row', 'work', 'agency-example-row'),
+      nav('inbox', 'Work Item Inbox', 'work', 'agency-example-inbox'),
+      nav('detail', 'Work Item Detail', 'work', 'agency-example-detail'),
+      nav('queue', 'Queue + Inbox', 'work', 'agency-example-queue-inbox'),
+      nav('workbench', 'Full Workbench', 'work', 'agency-example-workbench'),
+      nav('worker-task-pane', 'Worker Task Pane', 'work', 'agency-example-worker-task-pane'),
     ],
   },
   {
-    label: 'Orchestration',
+    label: 'Agent Config',
     items: [
-      { id: 'decomposition-tree', label: 'Decomposition Tree', hash: '#orchestration/decomposition-tree' },
-      { id: 'plan-item-tree', label: 'Plan Item Tree', hash: '#orchestration/plan-item-tree' },
-      { id: 'plan-model-dashboard', label: 'Plan Model Dashboard', hash: '#orchestration/plan-model-dashboard' },
-      { id: 'dag-viewer', label: 'DAG Viewer', hash: '#orchestration/dag-viewer' },
-      { id: 'execution-monitor', label: 'Execution Monitor', hash: '#orchestration/execution-monitor' },
-      { id: 'orchestration-workbench', label: 'Orchestration Workbench', hash: '#orchestration/orchestration-workbench' },
-      { id: 'summarisation-timeline', label: 'Summarisation Timeline', hash: '#orchestration/summarisation-timeline' },
+      nav('avatar', 'Avatar', 'agent', 'agency-example-avatar'),
+      nav('avatar-step', 'Personality Profiler', 'agent', 'agency-example-avatar-step'),
+      nav('manifest-editor', 'Manifest Editor', 'agent', 'agency-example-manifest-editor'),
     ],
   },
   {
-    label: 'Diagrams',
+    label: 'Trust & Compliance',
     items: [
-      { id: 'casehub-diagram', label: 'CaseHub Diagram', hash: '#diagrams/casehub-diagram' },
-      { id: 'swf-diagram', label: 'SWF Diagram', hash: '#diagrams/swf-diagram' },
-      { id: 'diagram-workbench', label: 'Diagram Workbench', hash: '#diagrams/diagram-workbench' },
-      { id: 'diagram-export', label: 'Diagram Export', hash: '#diagrams/diagram-export' },
-      { id: 'org-diagram', label: 'Org Diagram', hash: '#diagrams/org-diagram' },
+      nav('trust-score', 'Trust Score Panel', 'trust', 'agency-example-trust-score'),
+      nav('trust-feedback', 'Trust Feedback', 'trust', 'agency-example-trust-feedback'),
+      nav('trust-workbench', 'Trust Workbench', 'trust', 'agency-example-trust-workbench'),
+      nav('compliance-summary', 'Compliance Summary', 'trust', 'agency-example-compliance-summary'),
+      nav('similarity-panel', 'Similarity Panel', 'trust', 'agency-example-similarity-panel'),
+      nav('approval-gate', 'Approval Gate', 'trust', 'agency-example-approval-gate'),
     ],
   },
   {
-    label: 'Composed',
+    label: 'SLA & GDPR',
     items: [
-      { id: 'workbench', label: 'Full Workbench', hash: '#composed/workbench' },
-      { id: 'trust-workbench', label: 'Trust Workbench', hash: '#composed/trust-workbench' },
-      { id: 'conversation-viewer', label: 'Conversation Viewer', hash: '#composed/conversation-viewer' },
-      { id: 'worker-task-pane', label: 'Worker Task Pane', hash: '#composed/worker-task-pane' },
-      { id: 'rendering-primitives', label: 'Rendering Primitives', hash: '#composed/rendering-primitives' },
-      { id: 'push-updates', label: 'Push Updates', hash: '#composed/push-updates' },
+      nav('sla-indicator', 'SLA Indicator', 'sla', 'agency-example-sla-indicator'),
+      nav('sla-breach-policy', 'SLA Breach Policy', 'sla', 'agency-example-sla-breach-policy'),
+      nav('gdpr-erasure', 'GDPR Erasure', 'sla', 'agency-example-gdpr-erasure'),
     ],
   },
   {
-    label: 'Document Workbench',
+    label: 'Case & Diagrams',
     items: [
-      { id: 'document-diff', label: 'Document Diff', hash: '#document-workbench/document-diff' },
-      { id: 'debate-feed', label: 'Debate Feed', hash: '#document-workbench/debate-feed' },
-      { id: 'review-tracker', label: 'Review Tracker', hash: '#document-workbench/review-tracker' },
-      { id: 'document-timeline', label: 'Document Timeline', hash: '#document-workbench/document-timeline' },
-      { id: 'context-gauge', label: 'Context Gauge', hash: '#document-workbench/context-gauge' },
-      { id: 'doc-picker', label: 'Doc Picker', hash: '#document-workbench/doc-picker' },
-      { id: 'brainstorm-options', label: 'Brainstorm Options', hash: '#document-workbench/brainstorm-options' },
-      { id: 'brainstorm-picker', label: 'Brainstorm Picker', hash: '#document-workbench/brainstorm-picker' },
-      { id: 'workspace-status', label: 'Workspace Status', hash: '#document-workbench/workspace-status' },
+      nav('case-explorer', 'Case Explorer', 'case', 'agency-example-case-explorer'),
+      nav('case-dependency-graph', 'Case Dependency Graph', 'case', 'agency-example-case-dependency-graph'),
+      nav('casehub-diagram', 'CaseHub Diagram', 'case', 'agency-example-casehub-diagram'),
+      nav('swf-diagram', 'SWF Diagram', 'case', 'agency-example-swf-diagram'),
+      nav('org-diagram', 'Org Diagram', 'case', 'agency-example-org-diagram'),
+      nav('diagram-workbench', 'Diagram Workbench', 'case', 'agency-example-diagram-workbench'),
+      nav('diagram-export', 'Diagram Export', 'case', 'agency-example-diagram-export'),
     ],
   },
   {
-    label: 'Agent Setup',
+    label: 'Agency & Orchestration',
     items: [
-      { id: 'avatar-step', label: 'Personality Profiler', hash: '#agent-setup/avatar-step' },
-      { id: 'manifest-editor', label: 'Manifest Editor', hash: '#agent-setup/manifest-editor' },
+      nav('decomposition-tree', 'Decomposition Tree', 'orchestration', 'agency-example-decomposition-tree'),
+      nav('plan-item-tree', 'Plan Item Tree', 'orchestration', 'agency-example-plan-item-tree'),
+      nav('plan-model-dashboard', 'Plan Model Dashboard', 'orchestration', 'agency-example-plan-model-dashboard'),
+      nav('dag-viewer', 'DAG Viewer', 'orchestration', 'agency-example-dag-viewer'),
+      nav('execution-monitor', 'Execution Monitor', 'orchestration', 'agency-example-execution-monitor'),
+      nav('orchestration-workbench', 'Orchestration Workbench', 'orchestration', 'agency-example-orchestration-workbench'),
+      nav('summarisation-timeline', 'Summarisation Timeline', 'orchestration', 'agency-example-summarisation-timeline'),
+    ],
+  },
+  {
+    label: 'Channel & Conversation',
+    items: [
+      nav('channel-activity', 'Channel Activity', 'channel', 'agency-example-channel-activity'),
+      nav('commitment-lifecycle', 'Commitment Lifecycle', 'channel', 'agency-example-commitment-lifecycle'),
+      nav('commitment-viz', 'Commitment Viz', 'channel', 'agency-example-commitment-viz'),
+      nav('conversation-viewer', 'Conversation Viewer', 'channel', 'agency-example-conversation-viewer'),
+      nav('push-updates', 'Push Updates', 'channel', 'agency-example-push-updates'),
+    ],
+  },
+  {
+    label: 'Audit & Events',
+    items: [
+      nav('audit-trail', 'Audit Trail Viewer', 'audit', 'agency-example-audit-trail'),
+      nav('timeline-events', 'Timeline (Events)', 'audit', 'agency-example-timeline-events'),
+      nav('timeline-commitment', 'Timeline (Commitment)', 'audit', 'agency-example-timeline-commitment'),
+      nav('timeline-custom', 'Timeline (Custom)', 'audit', 'agency-example-timeline-custom'),
+    ],
+  },
+  {
+    label: 'Notifications',
+    items: [
+      nav('notifications', 'Notifications', 'notifications', 'agency-example-notification'),
+      nav('kpi-metric-row', 'KPI Metric Row', 'notifications', 'agency-example-kpi-metric-row'),
+    ],
+  },
+  {
+    label: 'Sessions',
+    items: [
+      nav('session-workbench', 'Session Workbench', 'sessions', 'agency-example-session-workbench'),
+      nav('preferences-editor', 'Preferences Editor', 'sessions', 'agency-example-preferences-editor'),
+    ],
+  },
+  {
+    label: 'Documents',
+    items: [
+      nav('document-diff', 'Document Diff', 'docs', 'agency-example-document-diff'),
+      nav('debate-feed', 'Debate Feed', 'docs', 'agency-example-debate-feed'),
+      nav('review-tracker', 'Review Tracker', 'docs', 'agency-example-review-tracker'),
+      nav('document-timeline', 'Document Timeline', 'docs', 'agency-example-document-timeline'),
+      nav('context-gauge', 'Context Gauge', 'docs', 'agency-example-context-gauge'),
+      nav('doc-picker', 'Doc Picker', 'docs', 'agency-example-doc-picker'),
+      nav('brainstorm-options', 'Brainstorm Options', 'docs', 'agency-example-brainstorm-options'),
+      nav('brainstorm-picker', 'Brainstorm Picker', 'docs', 'agency-example-brainstorm-picker'),
+      nav('workspace-status', 'Workspace Status', 'docs', 'agency-example-workspace-status'),
+      nav('contributor-workbench', 'Contributor Workbench', 'docs', 'agency-example-contributor-workbench'),
+    ],
+  },
+  {
+    label: 'Layout',
+    items: [
+      nav('grouped-data-view', 'Grouped Data View', 'layout', 'agency-example-grouped-data-view'),
+      nav('rendering-primitives', 'Rendering Primitives', 'layout', 'agency-example-rendering-primitives'),
+      nav('data-table', 'Data Table', 'layout', 'agency-example-data-table'),
+      nav('confirm-dialog', 'Confirm Dialog', 'layout', 'agency-example-confirm-dialog'),
     ],
   },
 ];
@@ -165,7 +200,7 @@ export class ExampleShell extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.applyCurrentTheme();
-    this.currentPage = location.hash || '#composed/workbench';
+    this.currentPage = location.hash || '#work/workbench';
     window.addEventListener('hashchange', this.onHashChange);
   }
 
@@ -265,68 +300,8 @@ export class ExampleShell extends LitElement {
   }
 
   private renderPage() {
-    switch (this.currentPage) {
-      case '#components/row': return html`<agency-example-row></agency-example-row>`;
-      case '#components/inbox': return html`<agency-example-inbox></agency-example-inbox>`;
-      case '#components/detail': return html`<agency-example-detail></agency-example-detail>`;
-      case '#components/queue': return html`<agency-example-queue-inbox></agency-example-queue-inbox>`;
-      case '#components/sla-indicator': return html`<agency-example-sla-indicator></agency-example-sla-indicator>`;
-      case '#components/kpi-metric-row': return html`<agency-example-kpi-metric-row></agency-example-kpi-metric-row>`;
-      case '#components/approval-gate': return html`<agency-example-approval-gate></agency-example-approval-gate>`;
-      case '#components/confirm-dialog': return html`<agency-example-confirm-dialog></agency-example-confirm-dialog>`;
-      case '#components/data-table': return html`<agency-example-data-table></agency-example-data-table>`;
-      case '#components/notifications': return html`<agency-example-notification></agency-example-notification>`;
-      case '#components/audit-trail': return html`<agency-example-audit-trail></agency-example-audit-trail>`;
-      case '#components/timeline-events': return html`<agency-example-timeline-events></agency-example-timeline-events>`;
-      case '#components/timeline-commitment': return html`<agency-example-timeline-commitment></agency-example-timeline-commitment>`;
-      case '#components/timeline-custom': return html`<agency-example-timeline-custom></agency-example-timeline-custom>`;
-
-      case '#components/trust-score': return html`<agency-example-trust-score></agency-example-trust-score>`;
-      case '#components/channel-activity': return html`<agency-example-channel-activity></agency-example-channel-activity>`;
-      case '#components/commitment-lifecycle': return html`<agency-example-commitment-lifecycle></agency-example-commitment-lifecycle>`;
-      case '#components/similarity-panel': return html`<agency-example-similarity-panel></agency-example-similarity-panel>`;
-      case '#components/trust-feedback': return html`<agency-example-trust-feedback></agency-example-trust-feedback>`;
-      case '#components/compliance-summary': return html`<agency-example-compliance-summary></agency-example-compliance-summary>`;
-      case '#components/gdpr-erasure': return html`<agency-example-gdpr-erasure></agency-example-gdpr-erasure>`;
-      case '#components/sla-breach-policy': return html`<agency-example-sla-breach-policy></agency-example-sla-breach-policy>`;
-      case '#components/grouped-data-view': return html`<agency-example-grouped-data-view></agency-example-grouped-data-view>`;
-      case '#components/case-explorer': return html`<agency-example-case-explorer></agency-example-case-explorer>`;
-      case '#components/preferences-editor': return html`<agency-example-preferences-editor></agency-example-preferences-editor>`;
-      case '#components/session-workbench': return html`<agency-example-session-workbench></agency-example-session-workbench>`;
-      case '#components/commitment-viz': return html`<agency-example-commitment-viz></agency-example-commitment-viz>`;
-      case '#components/case-dependency-graph': return html`<agency-example-case-dependency-graph></agency-example-case-dependency-graph>`;
-      case '#composed/workbench': return html`<agency-example-workbench></agency-example-workbench>`;
-      case '#composed/trust-workbench': return html`<agency-example-trust-workbench></agency-example-trust-workbench>`;
-      case '#composed/conversation-viewer': return html`<agency-example-conversation-viewer></agency-example-conversation-viewer>`;
-      case '#composed/worker-task-pane': return html`<agency-example-worker-task-pane></agency-example-worker-task-pane>`;
-      case '#composed/rendering-primitives': return html`<agency-example-rendering-primitives></agency-example-rendering-primitives>`;
-      case '#composed/push-updates': return html`<agency-example-push-updates></agency-example-push-updates>`;
-      case '#components/avatar': return html`<agency-example-avatar></agency-example-avatar>`;
-      case '#components/contributor-workbench': return html`<agency-example-contributor-workbench></agency-example-contributor-workbench>`;
-      case '#orchestration/decomposition-tree': return html`<agency-example-decomposition-tree></agency-example-decomposition-tree>`;
-      case '#orchestration/plan-item-tree': return html`<agency-example-plan-item-tree></agency-example-plan-item-tree>`;
-      case '#orchestration/plan-model-dashboard': return html`<agency-example-plan-model-dashboard></agency-example-plan-model-dashboard>`;
-      case '#orchestration/dag-viewer': return html`<agency-example-dag-viewer></agency-example-dag-viewer>`;
-      case '#orchestration/execution-monitor': return html`<agency-example-execution-monitor></agency-example-execution-monitor>`;
-      case '#orchestration/orchestration-workbench': return html`<agency-example-orchestration-workbench></agency-example-orchestration-workbench>`;
-      case '#orchestration/summarisation-timeline': return html`<agency-example-summarisation-timeline></agency-example-summarisation-timeline>`;
-      case '#diagrams/casehub-diagram': return html`<agency-example-casehub-diagram></agency-example-casehub-diagram>`;
-      case '#diagrams/swf-diagram': return html`<agency-example-swf-diagram></agency-example-swf-diagram>`;
-      case '#diagrams/diagram-workbench': return html`<agency-example-diagram-workbench></agency-example-diagram-workbench>`;
-      case '#diagrams/diagram-export': return html`<agency-example-diagram-export></agency-example-diagram-export>`;
-      case '#diagrams/org-diagram': return html`<agency-example-org-diagram></agency-example-org-diagram>`;
-      case '#document-workbench/document-diff': return html`<agency-example-document-diff></agency-example-document-diff>`;
-      case '#document-workbench/debate-feed': return html`<agency-example-debate-feed></agency-example-debate-feed>`;
-      case '#document-workbench/review-tracker': return html`<agency-example-review-tracker></agency-example-review-tracker>`;
-      case '#document-workbench/document-timeline': return html`<agency-example-document-timeline></agency-example-document-timeline>`;
-      case '#document-workbench/context-gauge': return html`<agency-example-context-gauge></agency-example-context-gauge>`;
-      case '#document-workbench/doc-picker': return html`<agency-example-doc-picker></agency-example-doc-picker>`;
-      case '#document-workbench/brainstorm-options': return html`<agency-example-brainstorm-options></agency-example-brainstorm-options>`;
-      case '#document-workbench/brainstorm-picker': return html`<agency-example-brainstorm-picker></agency-example-brainstorm-picker>`;
-      case '#document-workbench/workspace-status': return html`<agency-example-workspace-status></agency-example-workspace-status>`;
-      case '#agent-setup/avatar-step': return html`<agency-example-avatar-step></agency-example-avatar-step>`;
-      case '#agent-setup/manifest-editor': return html`<agency-example-manifest-editor></agency-example-manifest-editor>`;
-      default: return html`<agency-example-workbench></agency-example-workbench>`;
-    }
+    const item = this._allItems.find(i => i.hash === this.currentPage);
+    const tag = item?.tag ?? 'agency-example-workbench';
+    return staticHtml`<${unsafeStatic(tag)}></${unsafeStatic(tag)}>`;
   }
 }
