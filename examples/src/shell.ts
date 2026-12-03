@@ -39,6 +39,7 @@ const NAV: NavCategory[] = [
       nav('avatar', 'Avatar', 'agent', 'agency-example-avatar'),
       nav('avatar-step', 'Personality Profiler', 'agent', 'agency-example-avatar-step'),
       nav('manifest-editor', 'Manifest Editor', 'agent', 'agency-example-manifest-editor'),
+      nav('agent-catalog', 'Agent Catalog', 'agent', 'agency-example-agent-catalog'),
     ],
   },
   {

@@ -60,6 +60,7 @@ const PAGE_MODULES = [
   './pages/avatar-step-page.js',
   './pages/manifest-editor-page.js',
   './pages/summarisation-timeline-page.js',
+  './pages/agent-catalog-page.js',
 ];
 
 async function bootstrap() {
