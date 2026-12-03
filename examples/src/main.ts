@@ -61,6 +61,10 @@ const PAGE_MODULES = [
   './pages/manifest-editor-page.js',
   './pages/summarisation-timeline-page.js',
   './pages/agent-catalog-page.js',
+  './pages/agent-personality-workbench-page.js',
+  './pages/agent-profile-page.js',
+  './pages/agent-profile-panel-page.js',
+  './pages/agent-relationship-editor-page.js',
 ];
 
 async function bootstrap() {
