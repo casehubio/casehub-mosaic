@@ -1,9 +1,9 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import '../../../components/agency-timeline/src/agency-timeline.js';
-import { commitmentLifecycleStrategy } from '../../../components/agency-timeline/src/strategies/commitment-lifecycle.js';
-import type { CommitmentLifecycleData } from '../../../components/agency-timeline/src/strategies/commitment-lifecycle.js';
-import type { StageConfig } from '../../../components/agency-timeline/src/types.js';
+import { commitmentLifecycleStrategy } from '@casehubio/mosaic-agency-timeline/strategies/commitment-lifecycle.js';
+import type { CommitmentLifecycleData } from '@casehubio/mosaic-agency-timeline/strategies/commitment-lifecycle.js';
+import type { StageConfig } from '@casehubio/mosaic-agency-timeline/types.js';
 import commitmentData from '../../mock-data/commitments.json';
 
 const DEVTOWN_STAGES: StageConfig[] = [

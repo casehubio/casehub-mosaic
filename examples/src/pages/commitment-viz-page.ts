@@ -4,8 +4,8 @@ import { COMMITMENT_STATES, type CommitmentState, type CommitmentRecord } from '
 import '@casehubio/mosaic-core';
 import '../../../components/commitment-viz/src/commitment-transition-badge.js';
 import '../../../components/commitment-viz/src/commitment-range-bar.js';
-import { decorateCommitmentRanges } from '../../../components/commitment-viz/src/range-decorator.js';
-import type { TransitionRecord, DecorableMessage } from '../../../components/commitment-viz/src/types.js';
+import { decorateCommitmentRanges } from '@casehubio/mosaic-commitment-viz/range-decorator.js';
+import type { TransitionRecord, DecorableMessage } from '@casehubio/mosaic-commitment-viz/types.js';
 import mockData from '../../mock-data/commitment-viz.json';
 
 const commitments = mockData.commitments as Record<string, CommitmentRecord>;

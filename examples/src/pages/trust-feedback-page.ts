@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import '../../../components/trust-feedback-display/src/trust-feedback-display.js';
-import type { GateDecision } from '../../../components/trust-feedback-display/src/types.js';
+import type { GateDecision } from '@casehubio/mosaic-trust-feedback-display/types.js';
 
 const DECISIONS: Array<{ label: string; data: GateDecision }> = [
   {

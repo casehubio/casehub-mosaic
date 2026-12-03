@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import '../../../components/trust-score-panel/src/trust-score-panel.js';
-import type { TrustScoreResponse } from '../../../components/trust-score-panel/src/types.js';
+import type { TrustScoreResponse } from '@casehubio/mosaic-trust-score-panel/types.js';
 import trustScoreData from '../../mock-data/trust-scores.json';
 import { inlineSource } from '@casehubio/pages-data/dist/datasource/sources/inline-source.js';
 import { simulated } from '@casehubio/pages-data/dist/datasource/sources/simulated/simulated-source.js';

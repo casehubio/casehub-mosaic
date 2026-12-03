@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import '../../../components/similarity-panel/src/similarity-panel.js';
-import type { Precedent } from '../../../components/similarity-panel/src/types.js';
+import type { Precedent } from '@casehubio/mosaic-similarity-panel/types.js';
 import precedentData from '../../mock-data/precedents.json';
 
 @customElement('agency-example-similarity-panel')

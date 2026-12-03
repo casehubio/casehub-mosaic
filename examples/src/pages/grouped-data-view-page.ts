@@ -2,7 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import '../../../components/grouped-data-view/src/grouped-data-view.js';
 import '@casehubio/pages-viz/components/grouped-view/PagesGroupedView.js';
-import type { GroupStyleConfig } from '../../../components/grouped-data-view/src/types.js';
+import type { GroupStyleConfig } from '@casehubio/mosaic-grouped-data-view/types.js';
 import itemData from '../../mock-data/grouped-items.json';
 import { fromRows } from '@casehubio/pages-data/dist/dataset/conversion.js';
 import { columnId, ColumnType } from '@casehubio/pages-data/dist/dataset/types.js';
