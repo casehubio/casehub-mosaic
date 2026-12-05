@@ -1,6 +1,9 @@
-import { LitElement, html, css, nothing } from 'lit';
+import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { onPagesEvent } from '@casehubio/pages-data';
+import { onPagesEvent, emitPagesEvent } from '@casehubio/pages-data';
+import type { StatusStepNode } from '@casehubio/pages-primitives';
+import '@casehubio/pages-primitives';
+import { snapshotToStepNode } from './document-step-adapter.js';
 import type { Snapshot, TrailHighlight, DebateStreamEntry } from './types.js';
 
 @customElement('document-timeline')
@@ -8,8 +11,8 @@ export class DocumentTimeline extends LitElement {
   @property({ type: String }) sessionId?: string;
 
   @state() _snapshots: Snapshot[] = [];
-  @state() private _selectedA: number | null = null;
-  @state() private _selectedB: number | null = null;
+  @state() private _rangeStartId?: string;
+  @state() private _rangeEndId?: string;
   @state() private _trailHighlight: TrailHighlight | null = null;
 
   private _cleanups: (() => void)[] = [];
@@ -20,17 +23,16 @@ export class DocumentTimeline extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute('role', 'log');
+    this.setAttribute('role', 'region');
     this.setAttribute('aria-label', 'Document timeline');
-    this.setAttribute('aria-live', 'polite');
     this._cleanups.push(
       onPagesEvent<DebateStreamEntry | DebateStreamEntry[]>(document, 'debate-entries', (payload) => {
         this._handleEntries(Array.isArray(payload) ? payload : [payload]);
       }),
       onPagesEvent(document, 'reconnected', () => {
         this._snapshots = [];
-        this._selectedA = null;
-        this._selectedB = null;
+        this._rangeStartId = undefined;
+        this._rangeEndId = undefined;
       }),
     );
 
@@ -45,8 +47,8 @@ export class DocumentTimeline extends LitElement {
         const fixIndex = this._snapshots.findIndex(s => s.round === detail.fixRound);
         if (fixIndex >= 0) {
           const prevIndex = Math.max(0, fixIndex - 1);
-          this._selectedA = prevIndex;
-          this._selectedB = fixIndex;
+          this._rangeStartId = this._snapshots[prevIndex]!.commitHash;
+          this._rangeEndId = this._snapshots[fixIndex]!.commitHash;
           this._emitComparison();
         }
       }
@@ -84,67 +86,63 @@ export class DocumentTimeline extends LitElement {
     }
     if (added) {
       this._snapshots = newSnapshots;
-      if (this._snapshots.length >= 2 && this._selectedA == null) {
-        this._selectedA = this._snapshots.length - 2;
-        this._selectedB = this._snapshots.length - 1;
+      if (this._snapshots.length >= 2 && this._rangeStartId == null) {
+        const len = this._snapshots.length;
+        this._rangeStartId = this._snapshots[len - 2]!.commitHash;
+        this._rangeEndId = this._snapshots[len - 1]!.commitHash;
         this._emitComparison();
-      } else if (this._snapshots.length === 1 && this._selectedA == null) {
-        this._selectedA = 0;
-        this._selectedB = 0;
+      } else if (this._snapshots.length === 1 && this._rangeStartId == null) {
+        this._rangeStartId = this._snapshots[0]!.commitHash;
+        this._rangeEndId = this._snapshots[0]!.commitHash;
       }
     }
   }
 
-  private _handleClick(index: number, shiftKey: boolean): void {
-    if (shiftKey && this._selectedA != null) {
-      this._selectedB = index;
-    } else if (this._selectedA === index && this._selectedB != null) {
-      this._selectedA = null;
-      this._selectedB = null;
-    } else {
-      this._selectedA = index;
-      this._selectedB = Math.min(index + 1, this._snapshots.length - 1);
-      if (this._selectedA === this._selectedB && index > 0) {
-        this._selectedA = index - 1;
-        this._selectedB = index;
-      }
-    }
-    if (this._selectedA != null && this._selectedB != null && this._selectedA > this._selectedB) {
-      [this._selectedA, this._selectedB] = [this._selectedB, this._selectedA];
-    }
+  private _handleStepListEvent(e: CustomEvent): void {
+    if (e.detail?.topic !== 'status-step:range-changed') return;
+
+    const { startId, endId } = e.detail.payload;
+    this._rangeStartId = startId;
+    this._rangeEndId = endId;
     this._emitComparison();
   }
 
   private _emitComparison(): void {
-    if (this._selectedA == null || this._selectedB == null) return;
-    this.dispatchEvent(new CustomEvent('timeline-comparison-changed', {
-      bubbles: true,
-      composed: true,
-      detail: {
-        sessionId: this.sessionId,
-        indexA: this._selectedA,
-        indexB: this._selectedB,
-        labelA: this._snapshots[this._selectedA]?.label || `Snapshot ${this._selectedA}`,
-        labelB: this._snapshots[this._selectedB]?.label || `Snapshot ${this._selectedB}`,
-      },
-    }));
+    if (this._rangeStartId == null || this._rangeEndId == null) return;
+    const startSnapshot = this._snapshots.find(s => s.commitHash === this._rangeStartId);
+    const endSnapshot = this._snapshots.find(s => s.commitHash === this._rangeEndId);
+    if (!startSnapshot || !endSnapshot) return;
+
+    emitPagesEvent(this, 'document-timeline:comparison-changed', {
+      sessionId: this.sessionId,
+      startSnapshot,
+      endSnapshot,
+      startLabel: startSnapshot.label,
+      endLabel: endSnapshot.label,
+    });
   }
 
-  private _markerClass(index: number, snap: Snapshot): string {
-    const classes = ['marker'];
-    if (index === this._selectedA || index === this._selectedB) classes.push('selected');
-    if (this._trailHighlight) {
-      if (snap.round === this._trailHighlight.fixRound) classes.push('trail-fix');
-      if (snap.round === this._trailHighlight.raiseRound) classes.push('trail-raise');
-      if (snap.round === this._trailHighlight.verifyRound) classes.push('trail-verify');
-    }
-    return classes.join(' ');
-  }
+  private _renderSnapshotItem = (node: StatusStepNode, index: number): TemplateResult => {
+    const snapshot = this._snapshots[index];
+    const trailRole = this._getTrailRole(snapshot);
 
-  private _connectorClass(index: number): string {
-    const active = this._selectedA != null && this._selectedB != null
-      && index > this._selectedA && index <= this._selectedB;
-    return active ? 'connector active' : 'connector';
+    return html`
+      <span class="ssi-dot ssi-dot--${node.variant}" aria-hidden="true"></span>
+      <span class="ssi-content">
+        <span style="font-size: 10px; color: var(--pages-neutral-8, #9ca3af); white-space: nowrap;">${node.label || `Round ${snapshot?.round ?? index}`}</span>
+        ${trailRole ? html`
+          <span style="font-size: 9px; padding: 1px 4px; border-radius: 6px; background: var(--pages-${trailRole === 'raise' ? 'warning' : trailRole === 'fix' ? 'info' : 'success'}-3); color: var(--pages-${trailRole === 'raise' ? 'warning' : trailRole === 'fix' ? 'info' : 'success'}-9);">${trailRole}</span>
+        ` : nothing}
+      </span>
+    `;
+  };
+
+  private _getTrailRole(snapshot?: Snapshot): string | undefined {
+    if (!this._trailHighlight || !snapshot) return undefined;
+    if (snapshot.round === this._trailHighlight.raiseRound) return 'raise';
+    if (snapshot.round === this._trailHighlight.fixRound) return 'fix';
+    if (snapshot.round === this._trailHighlight.verifyRound) return 'verify';
+    return undefined;
   }
 
   static override styles = css`
@@ -158,70 +156,6 @@ export class DocumentTimeline extends LitElement {
       font-size: 11px;
     }
 
-    .timeline-track {
-      display: flex;
-      align-items: center;
-      height: 100%;
-      gap: 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-    }
-
-    .marker {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      padding: 2px 8px;
-      border-radius: 4px;
-      transition: background 0.15s;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .marker:hover { background: var(--pages-neutral-1, #fafafa); }
-    .marker.selected { background: var(--pages-accent-3, #e0e7ff); }
-    .marker.trail-fix { font-weight: 700; }
-    .marker.trail-raise, .marker.trail-verify { opacity: 0.6; }
-    .marker.trail-raise::after, .marker.trail-verify::after {
-      content: '';
-      display: block;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--pages-accent-9, #6366f1);
-      margin-top: 2px;
-    }
-
-    .connector {
-      flex: 1;
-      min-width: 16px;
-      max-width: 60px;
-      height: 2px;
-      background: var(--pages-neutral-5, #d4d4d4);
-    }
-
-    .connector.active {
-      background: var(--pages-accent-9, #6366f1);
-      height: 3px;
-    }
-
-    .marker-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--pages-neutral-8, #9ca3af);
-      border: 2px solid var(--chrome, var(--pages-neutral-2, #f5f5f5));
-    }
-    .marker.selected .marker-dot { background: var(--pages-accent-9, #6366f1); }
-
-    .marker-label {
-      font-size: 10px;
-      color: var(--pages-neutral-8, #9ca3af);
-      margin-top: 1px;
-    }
-    .marker.selected .marker-label { color: var(--pages-neutral-12, #111); font-weight: 600; }
-
     .hidden { display: none; }
   `;
 
@@ -232,17 +166,17 @@ export class DocumentTimeline extends LitElement {
     }
     this.classList.remove('hidden');
 
+    const items = this._snapshots.map((snap, i) => snapshotToStepNode(snap, i, this._trailHighlight ?? undefined));
+
     return html`
-      <div class="timeline-track">
-        ${this._snapshots.map((snap, i) => html`
-          ${i > 0 ? html`<div class=${this._connectorClass(i)}></div>` : nothing}
-          <div class=${this._markerClass(i, snap)}
-               @click=${(e: MouseEvent) => this._handleClick(i, e.shiftKey)}>
-            <div class="marker-dot"></div>
-            <div class="marker-label">${snap.label || `Round ${snap.round}`}</div>
-          </div>
-        `)}
-      </div>
+      <pages-status-step-list
+        direction="horizontal"
+        selection-mode="range"
+        .items=${items}
+        .renderItem=${this._renderSnapshotItem}
+        aria-label="Document snapshots"
+        @pages-event=${(e: CustomEvent) => this._handleStepListEvent(e)}
+      ></pages-status-step-list>
     `;
   }
 }
