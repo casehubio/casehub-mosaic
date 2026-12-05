@@ -3,6 +3,10 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { DataSourceMixin } from '@casehubio/pages-component';
 import { createTypedFetchSource } from '@casehubio/pages-data';
 import type { SourceFactory } from '@casehubio/pages-data';
+import type { StatusStepNode } from '@casehubio/pages-primitives';
+import '@casehubio/pages-primitives';
+import { narrativeStepToNode } from './narrative-step-adapter.js';
+import { signalTypeToVariant } from './narrative-step-adapter.js';
 import type { SignalDigest, StepDecisionSummary, NarrativeState } from './types.js';
 
 const SIGNAL_ICONS: Record<string, string> = {
@@ -29,7 +33,7 @@ export class NarrativeTimeline extends DataSourceMixin(LitElement) {
   @property({ type: String, attribute: 'empty-message' })
   emptyMessage = 'No decision narrative available';
 
-  @state() private _steps: StepDecisionSummary[] = [];
+  @state() _steps: StepDecisionSummary[] = [];
   @state() private _explanation = '';
 
   static override styles = css`
@@ -50,120 +54,6 @@ export class NarrativeTimeline extends DataSourceMixin(LitElement) {
       line-height: 1.5;
       color: var(--pages-neutral-12, #171717);
     }
-
-    .timeline {
-      position: relative;
-      padding-left: var(--pages-space-5, 1.25rem);
-    }
-
-    .timeline::before {
-      content: '';
-      position: absolute;
-      left: 8px;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--pages-neutral-4, #e5e5e5);
-    }
-
-    .step-card {
-      position: relative;
-      margin-bottom: var(--pages-space-4, 1rem);
-      padding: var(--pages-space-3, 0.75rem);
-      background: var(--pages-neutral-1, #fff);
-      border: 1px solid var(--pages-neutral-4, #e5e5e5);
-      border-radius: var(--pages-radius-3, 8px);
-    }
-
-    .step-header {
-      display: flex;
-      align-items: center;
-      gap: var(--pages-space-2, 0.5rem);
-      margin-bottom: var(--pages-space-2, 0.5rem);
-    }
-
-    .step-name {
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--pages-neutral-12, #171717);
-    }
-
-    .step-time {
-      font-size: 12px;
-      color: var(--pages-neutral-9, #888);
-      margin-left: auto;
-    }
-
-    .signal {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--pages-space-2, 0.5rem);
-      padding: var(--pages-space-2, 0.5rem) 0;
-      border-top: 1px solid var(--pages-neutral-3, #f0f0f0);
-    }
-
-    .signal:first-child { border-top: none; }
-
-    .signal-icon {
-      flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: white;
-    }
-
-    .signal-body { flex: 1; min-width: 0; }
-
-    .signal-type {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 2px;
-    }
-
-    .signal-summary {
-      font-size: 13px;
-      color: var(--pages-neutral-11, #404040);
-      line-height: 1.4;
-    }
-
-    .key-facts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--pages-space-1, 0.25rem);
-      margin-top: var(--pages-space-1, 0.25rem);
-    }
-
-    .fact-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: var(--pages-radius-2, 4px);
-      font-size: 11px;
-      font-weight: 500;
-      background: var(--pages-neutral-3, #f0f0f0);
-      color: var(--pages-neutral-11, #404040);
-    }
-
-    .fact-label { opacity: 0.7; }
-    .fact-value { font-weight: 600; }
-
-    .confidence-bar {
-      height: 4px;
-      border-radius: 2px;
-      background: var(--pages-neutral-4, #e5e5e5);
-      overflow: hidden;
-      margin-top: 4px;
-      max-width: 60px;
-    }
-
-    .confidence-fill { height: 100%; border-radius: 2px; }
   `;
 
   override resolveEndpoint(): string | undefined {
@@ -178,46 +68,46 @@ export class NarrativeTimeline extends DataSourceMixin(LitElement) {
     });
   }
 
+  private _renderNarrativeItem = (node: StatusStepNode, index: number): TemplateResult => {
+    const step = this._steps[index];
+    if (!step) return html``;
+
+    return html`
+      <span class="ssi-dot ssi-dot--${node.variant}" aria-hidden="true"></span>
+      <span class="ssi-content">
+        <div style="font-weight: 600; font-size: 14px; color: var(--pages-neutral-12, #171717); margin-bottom: 4px;">${step.stepName}</div>
+        ${step.signals.map(s => this._renderSignal(s))}
+      </span>
+    `;
+  };
+
   private _renderSignal(signal: SignalDigest): TemplateResult {
     const color = SIGNAL_COLORS[signal.signalType] ?? SIGNAL_COLORS.STEP_OUTCOME;
     const icon = SIGNAL_ICONS[signal.signalType] ?? '●';
     const facts = Object.entries(signal.keyFacts);
 
     return html`
-      <div class="signal">
-        <div class="signal-icon" style="background: ${color}">${icon}</div>
-        <div class="signal-body">
-          <div class="signal-type" style="color: ${color}">${signal.signalType.replace('_', ' ')}</div>
-          <div class="signal-summary">${signal.summary}</div>
+      <div style="display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; border-top: 1px solid var(--pages-neutral-3, #f0f0f0);">
+        <div style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; background: ${color};">${icon}</div>
+        <div style="flex: 1; min-width: 0;">
+          <div class="signal-type" style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; color: ${color};">${signal.signalType.replace('_', ' ')}</div>
+          <div style="font-size: 13px; color: var(--pages-neutral-11, #404040); line-height: 1.4;">${signal.summary}</div>
           ${facts.length > 0 ? html`
-            <div class="key-facts">
+            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;">
               ${facts.map(([k, v]) => html`
-                <span class="fact-pill">
-                  <span class="fact-label">${k}:</span>
-                  <span class="fact-value">${v}</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; background: var(--pages-neutral-3, #f0f0f0); color: var(--pages-neutral-11, #404040);">
+                  <span style="opacity: 0.7;">${k}:</span>
+                  <span style="font-weight: 600;">${v}</span>
                 </span>
               `)}
             </div>
           ` : nothing}
           ${signal.confidence > 0 ? html`
-            <div class="confidence-bar">
-              <div class="confidence-fill" style="width: ${signal.confidence * 100}%; background: ${color}"></div>
+            <div style="height: 4px; border-radius: 2px; background: var(--pages-neutral-4, #e5e5e5); overflow: hidden; margin-top: 4px; max-width: 60px;">
+              <div class="confidence-fill" style="height: 100%; border-radius: 2px; width: ${signal.confidence * 100}%; background: ${color};"></div>
             </div>
           ` : nothing}
         </div>
-      </div>
-    `;
-  }
-
-  private _renderStep(step: StepDecisionSummary): TemplateResult {
-    const time = new Date(step.from).toLocaleTimeString();
-    return html`
-      <div class="step-card">
-        <div class="step-header">
-          <span class="step-name">${step.stepName}</span>
-          <span class="step-time">${time}</span>
-        </div>
-        ${step.signals.map(s => this._renderSignal(s))}
       </div>
     `;
   }
@@ -229,13 +119,19 @@ export class NarrativeTimeline extends DataSourceMixin(LitElement) {
       return html`<div class="empty">${this.emptyMessage}</div>`;
     }
 
+    const items = this._steps.map((step, i) => narrativeStepToNode(step, i));
+
     return html`
       ${this._explanation ? html`
         <div class="narrative-explanation">${this._explanation}</div>
       ` : nothing}
-      <div class="timeline">
-        ${this._steps.map(s => this._renderStep(s))}
-      </div>
+      <pages-status-step-list
+        direction="vertical"
+        selection-mode="none"
+        .items=${items}
+        .renderItem=${this._renderNarrativeItem}
+        aria-label="Decision steps"
+      ></pages-status-step-list>
     `;
   }
 }
