@@ -652,6 +652,7 @@ __metadata:
   dependencies:
     "@casehubio/mosaic-core": "workspace:*"
     "@casehubio/pages-data": "npm:*"
+    "@casehubio/pages-primitives": "npm:*"
     "@types/node": "npm:^22.0.0"
     jsdom: "npm:^29.1.1"
     lit: "npm:^3.3.3"
@@ -1473,6 +1474,7 @@ __metadata:
   resolution: "@casehubio/pages-primitives@portal:./.casehub-packages/packages/pages-primitives::locator=casehub-mosaic%40workspace%3A."
   dependencies:
     "@casehubio/pages-component": "npm:0.2.3"
+    "@casehubio/pages-data": "npm:0.2.3"
     lit: "npm:^3.3.3"
   languageName: node
   linkType: soft
@@ -1542,6 +1544,7 @@ __metadata:
   dependencies:
     "@casehubio/pages-component": "npm:0.2.3"
     "@casehubio/pages-data": "npm:0.2.3"
+    "@casehubio/pages-primitives": "npm:0.2.3"
     "@casehubio/pages-property-palette": "npm:0.1.0"
     "@casehubio/pages-ui-components": "npm:0.2.3"
     "@drdreo/heatmap": "npm:^1.4.1"

@@ -21,6 +21,7 @@
   "dependencies": {
     "@casehubio/mosaic-core": "workspace:*",
     "@casehubio/pages-data": "*",
+    "@casehubio/pages-primitives": "*",
     "lit": "^3.3.3"
   },
   "peerDependencies": {
