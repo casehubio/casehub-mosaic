@@ -19,6 +19,28 @@ async function fixture<T extends HTMLElement & { updateComplete: Promise<boolean
   return element;
 }
 
+function getStepList(el: HTMLElement): HTMLElement | null {
+  return el.shadowRoot!.querySelector('pages-status-step-list');
+}
+
+function getStepListItems(el: HTMLElement): Element[] {
+  const stepList = getStepList(el);
+  if (!stepList?.shadowRoot) return [];
+  return Array.from(stepList.shadowRoot.querySelectorAll('[role="listitem"]'));
+}
+
+function getStepListConnectors(el: HTMLElement): Element[] {
+  const stepList = getStepList(el);
+  if (!stepList?.shadowRoot) return [];
+  return Array.from(stepList.shadowRoot.querySelectorAll('.ssl-connector'));
+}
+
+function getStepListRoot(el: HTMLElement): Element | null {
+  const stepList = getStepList(el);
+  if (!stepList?.shadowRoot) return null;
+  return stepList.shadowRoot.querySelector('[role="list"]');
+}
+
 describe('AgencyTimeline', () => {
   let element: AgencyTimeline;
 
@@ -51,17 +73,18 @@ describe('AgencyTimeline', () => {
     });
 
     it('renders vertical timeline with list role', () => {
-      const list = element.shadowRoot!.querySelector('[role="list"]');
+      const list = getStepListRoot(element);
       expect(list).toBeTruthy();
-      expect(list?.getAttribute('aria-orientation')).toBeNull();
+      expect(list?.getAttribute('aria-orientation')).toBe('vertical');
     });
 
     it('renders all events as nodes', () => {
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(5);
+      expect(getStepListItems(element).length).toBe(5);
     });
 
-    it('renders nodes with status-based classes', () => {
-      expect(element.shadowRoot!.querySelector('.timeline-node.status-completed')).toBeTruthy();
+    it('renders nodes with status-based variant dots', () => {
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.ssi-dot--success')).toBeTruthy();
     });
 
     it('renders filter bar with stream type chips', () => {
@@ -70,20 +93,20 @@ describe('AgencyTimeline', () => {
     });
 
     it('filters nodes when chip toggled', async () => {
-      const before = element.shadowRoot!.querySelectorAll('[role="listitem"]').length;
+      const before = getStepListItems(element).length;
       const workerChip = Array.from(element.shadowRoot!.querySelectorAll('.filter-chip'))
         .find(c => c.textContent?.includes('WORKER')) as HTMLElement;
       workerChip.click();
       await element.updateComplete;
-      const after = element.shadowRoot!.querySelectorAll('[role="listitem"]').length;
+      const after = getStepListItems(element).length;
       expect(after).toBeLessThan(before);
     });
 
     it('emits event-timeline:node-selected on node click', async () => {
       const handler = vi.fn();
       element.addEventListener('pages-event', handler);
-      const nodeBody = element.shadowRoot!.querySelector('.node-body') as HTMLElement;
-      nodeBody.click();
+      const items = getStepListItems(element);
+      (items[0] as HTMLElement).click();
       await element.updateComplete;
       expect(handler).toHaveBeenCalledWith(expect.objectContaining({
         detail: expect.objectContaining({ topic: 'event-timeline:node-selected' }),
@@ -93,8 +116,8 @@ describe('AgencyTimeline', () => {
     it('event-timeline:node-selected payload contains node and index', async () => {
       const handler = vi.fn();
       element.addEventListener('pages-event', handler);
-      const nodeBodies = element.shadowRoot!.querySelectorAll('.node-body');
-      (nodeBodies[1] as HTMLElement).click();
+      const items = getStepListItems(element);
+      (items[1] as HTMLElement).click();
       await element.updateComplete;
       const payload = handler.mock.calls[0]![0].detail.payload;
       expect(payload.node.key).toBe('event-1');
@@ -102,30 +125,38 @@ describe('AgencyTimeline', () => {
     });
 
     it('ArrowDown moves focus to next node', async () => {
-      const nodes = element.shadowRoot!.querySelectorAll('.timeline-node');
-      (nodes[0] as HTMLElement).focus();
-      (nodes[0] as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      const stepList = getStepList(element)!;
+      const items = getStepListItems(element);
+      (items[0] as HTMLElement).focus();
+      await new Promise(r => setTimeout(r, 10));
+      stepList.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
       await element.updateComplete;
       await new Promise(r => setTimeout(r, 10));
-      expect(element.shadowRoot!.activeElement).toBe(nodes[1]);
+      const focused = stepList.shadowRoot!.querySelector('[role="listitem"][tabindex="0"]');
+      const allItems = getStepListItems(element);
+      expect(allItems.indexOf(focused!)).toBe(1);
     });
 
     it('ArrowUp moves focus to previous node', async () => {
-      const nodes = element.shadowRoot!.querySelectorAll('.timeline-node');
-      (nodes[1] as HTMLElement).focus();
-      (nodes[1] as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      const stepList = getStepList(element)!;
+      const items = getStepListItems(element);
+      (items[1] as HTMLElement).focus();
+      (items[1] as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
       await element.updateComplete;
       await new Promise(r => setTimeout(r, 10));
-      expect(element.shadowRoot!.activeElement).toBe(nodes[0]);
+      const focused = stepList.shadowRoot!.querySelector('[role="listitem"][tabindex="0"]');
+      const allItems = getStepListItems(element);
+      expect(allItems.indexOf(focused!)).toBe(0);
     });
 
     it('expands detail on expand button click', async () => {
-      const expandBtn = element.shadowRoot!.querySelector('.expand-button') as HTMLElement;
+      const stepList = getStepList(element)!;
+      const expandBtn = stepList.shadowRoot!.querySelector('.expand-button') as HTMLElement;
       expect(expandBtn.getAttribute('aria-expanded')).toBe('false');
       expandBtn.click();
       await element.updateComplete;
       expect(expandBtn.getAttribute('aria-expanded')).toBe('true');
-      expect(element.shadowRoot!.querySelector('.payload-detail')).toBeTruthy();
+      expect(stepList.shadowRoot!.querySelector('.payload-detail')).toBeTruthy();
     });
   });
 
@@ -139,30 +170,37 @@ describe('AgencyTimeline', () => {
     });
 
     it('renders horizontal layout with aria-orientation', () => {
-      const list = element.shadowRoot!.querySelector('[role="list"]');
+      const list = getStepListRoot(element);
       expect(list?.getAttribute('aria-orientation')).toBe('horizontal');
     });
 
     it('renders connectors between nodes', () => {
-      expect(element.shadowRoot!.querySelectorAll('.connector').length).toBe(4);
+      expect(getStepListConnectors(element).length).toBe(4);
     });
 
     it('ArrowRight moves focus', async () => {
-      const items = element.shadowRoot!.querySelectorAll('[role="listitem"]');
+      const stepList = getStepList(element)!;
+      const items = getStepListItems(element);
       (items[0] as HTMLElement).focus();
-      (items[0] as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await new Promise(r => setTimeout(r, 10));
+      stepList.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       await element.updateComplete;
       await new Promise(r => setTimeout(r, 10));
-      expect(element.shadowRoot!.activeElement).toBe(items[1]);
+      const focused = stepList.shadowRoot!.querySelector('[role="listitem"][tabindex="0"]');
+      const allItems = getStepListItems(element);
+      expect(allItems.indexOf(focused!)).toBe(1);
     });
 
     it('ArrowLeft moves focus back', async () => {
-      const items = element.shadowRoot!.querySelectorAll('[role="listitem"]');
+      const stepList = getStepList(element)!;
+      const items = getStepListItems(element);
       (items[1] as HTMLElement).focus();
       (items[1] as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
       await element.updateComplete;
       await new Promise(r => setTimeout(r, 10));
-      expect(element.shadowRoot!.activeElement).toBe(items[0]);
+      const focused = stepList.shadowRoot!.querySelector('[role="listitem"][tabindex="0"]');
+      const allItems = getStepListItems(element);
+      expect(allItems.indexOf(focused!)).toBe(0);
     });
 
     it('renders filter bar (event strategy has categories)', () => {
@@ -215,19 +253,22 @@ describe('AgencyTimeline', () => {
     });
 
     it('uses horizontal layout by default', () => {
-      expect(element.shadowRoot!.querySelector('[aria-orientation="horizontal"]')).toBeTruthy();
+      const list = getStepListRoot(element);
+      expect(list?.getAttribute('aria-orientation')).toBe('horizontal');
     });
 
     it('renders all 7 qhorus stages', () => {
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(7);
+      expect(getStepListItems(element).length).toBe(7);
     });
 
     it('marks OPEN as completed (visited in transitions)', () => {
-      expect(element.shadowRoot!.querySelector('.stage-node--completed')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.stage-node--success')).toBeTruthy();
     });
 
     it('marks ACKNOWLEDGED as active', () => {
-      expect(element.shadowRoot!.querySelector('.stage-node--active')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.stage-node--accent')).toBeTruthy();
     });
 
     it('no filter bar (stateProgression has no filterCategories)', () => {
@@ -235,7 +276,7 @@ describe('AgencyTimeline', () => {
     });
 
     it('renders connectors', () => {
-      expect(element.shadowRoot!.querySelectorAll('.connector').length).toBe(6);
+      expect(getStepListConnectors(element).length).toBe(6);
     });
   });
 
@@ -257,13 +298,13 @@ describe('AgencyTimeline', () => {
     });
 
     it('renders vertical list', () => {
-      const list = element.shadowRoot!.querySelector('[role="list"]');
+      const list = getStepListRoot(element);
       expect(list).toBeTruthy();
-      expect(list?.getAttribute('aria-orientation')).toBeNull();
+      expect(list?.getAttribute('aria-orientation')).toBe('vertical');
     });
 
     it('renders all 7 stages as vertical nodes', () => {
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(7);
+      expect(getStepListItems(element).length).toBe(7);
     });
   });
 
@@ -299,7 +340,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${inlineData} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(1);
+      expect(getStepListItems(element).length).toBe(1);
     });
 
     it('recomputes nodes when data changes', async () => {
@@ -310,11 +351,11 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${data1} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(1);
+      expect(getStepListItems(element).length).toBe(1);
 
       element.data = [...data1, { eventType: 'CASE_COMPLETED', streamType: 'CASE', timestamp: '2026-01-01T11:00:00Z', payload: {} }];
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(2);
+      expect(getStepListItems(element).length).toBe(2);
     });
 
     it('recomputes nodes when strategy changes', async () => {
@@ -322,12 +363,12 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(5);
+      expect(getStepListItems(element).length).toBe(5);
 
       element.strategy = stateProgressionStrategy();
       element.data = { currentState: 'OPEN' };
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(7);
+      expect(getStepListItems(element).length).toBe(7);
     });
 
     it('renders empty when no data', async () => {
@@ -335,7 +376,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(0);
+      expect(getStepListItems(element).length).toBe(0);
     });
 
     it('transformData extracts PagedResponse content', async () => {
@@ -347,7 +388,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${paged} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(5);
+      expect(getStepListItems(element).length).toBe(5);
     });
   });
 
@@ -366,7 +407,8 @@ describe('AgencyTimeline', () => {
       await element.updateComplete;
       expect(componentRender).toHaveBeenCalled();
       expect(strategyRender).not.toHaveBeenCalled();
-      expect(element.shadowRoot!.querySelector('.comp')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.comp')).toBeTruthy();
     });
 
     it('strategy renderNode used when component has none', async () => {
@@ -380,7 +422,8 @@ describe('AgencyTimeline', () => {
       `);
       await element.updateComplete;
       expect(strategyRender).toHaveBeenCalled();
-      expect(element.shadowRoot!.querySelector('.strat')).toBeTruthy();
+      const stepList2 = getStepList(element)!;
+      expect(stepList2.shadowRoot!.querySelector('.strat')).toBeTruthy();
     });
 
     it('built-in default when neither provides renderNode', async () => {
@@ -388,7 +431,8 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('.node-dot')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.ssi-dot')).toBeTruthy();
     });
 
     it('component renderDetail overrides strategy renderDetail', async () => {
@@ -402,12 +446,13 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${strategy} .data=${[mockEvents[0]!]} .renderDetail=${componentDetail} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      const expandBtn = element.shadowRoot!.querySelector('.expand-button') as HTMLElement;
+      const stepList = getStepList(element)!;
+      const expandBtn = stepList.shadowRoot!.querySelector('.expand-button') as HTMLElement;
       expandBtn.click();
       await element.updateComplete;
       expect(componentDetail).toHaveBeenCalled();
       expect(strategyDetail).not.toHaveBeenCalled();
-      expect(element.shadowRoot!.querySelector('.comp-d')).toBeTruthy();
+      expect(stepList.shadowRoot!.querySelector('.comp-d')).toBeTruthy();
     });
   });
 
@@ -427,8 +472,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} .activeFilters=${['CASE']} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      const nodes = element.shadowRoot!.querySelectorAll('[role="listitem"]');
-      expect(nodes.length).toBe(3);
+      expect(getStepListItems(element).length).toBe(3);
     });
 
     it('accepts Set<string> as activeFilters', async () => {
@@ -436,8 +480,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} .activeFilters=${new Set(['WORKER'])} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      const nodes = element.shadowRoot!.querySelectorAll('[role="listitem"]');
-      expect(nodes.length).toBe(2);
+      expect(getStepListItems(element).length).toBe(2);
     });
 
     it('nodes with undefined category always visible', async () => {
@@ -453,7 +496,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${strategy} .data=${nodes} .activeFilters=${[]} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(1);
+      expect(getStepListItems(element).length).toBe(1);
     });
 
     it('no filter UI when strategy has no filterCategories', async () => {
@@ -509,7 +552,7 @@ describe('AgencyTimeline', () => {
       `);
       await new Promise(r => setTimeout(r, 50));
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(2);
+      expect(getStepListItems(element).length).toBe(2);
     });
 
     it('shows Load more button when more pages exist', async () => {
@@ -551,12 +594,12 @@ describe('AgencyTimeline', () => {
       `);
       await new Promise(r => setTimeout(r, 50));
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(2);
+      expect(getStepListItems(element).length).toBe(2);
 
       (element.shadowRoot!.querySelector('.load-more-button') as HTMLElement).click();
       await new Promise(r => setTimeout(r, 50));
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(4);
+      expect(getStepListItems(element).length).toBe(4);
     });
 
     it('hides Load more after loading last page', async () => {
@@ -632,7 +675,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} endpoint="/api/events" layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(5);
+      expect(getStepListItems(element).length).toBe(5);
       expect(element.shadowRoot!.querySelector('.load-more-button')).toBeNull();
     });
 
@@ -654,7 +697,7 @@ describe('AgencyTimeline', () => {
       resolveSecond!(new Response(JSON.stringify(pagedResponse(1, 2))));
       await new Promise(r => setTimeout(r, 50));
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(4);
+      expect(getStepListItems(element).length).toBe(4);
     });
   });
 
@@ -685,7 +728,7 @@ describe('AgencyTimeline', () => {
       `);
       element.loading = true;
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(5);
+      expect(getStepListItems(element).length).toBe(5);
     });
 
     it('inline data renders despite error state', async () => {
@@ -694,7 +737,7 @@ describe('AgencyTimeline', () => {
       `);
       element.error = 'stale';
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelectorAll('[role="listitem"]').length).toBe(5);
+      expect(getStepListItems(element).length).toBe(5);
     });
   });
 
@@ -758,8 +801,10 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents}></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('[role="list"]')).toBeTruthy();
-      expect(element.shadowRoot!.querySelector('[aria-orientation]')).toBeNull();
+      const stepList = getStepList(element);
+      expect(stepList).toBeTruthy();
+      const list = getStepListRoot(element);
+      expect(list?.getAttribute('aria-orientation')).toBe('vertical');
     });
 
     it('layout prop overrides strategy default', async () => {
@@ -767,7 +812,8 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} layout="horizontal"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('[aria-orientation="horizontal"]')).toBeTruthy();
+      const list = getStepListRoot(element);
+      expect(list?.getAttribute('aria-orientation')).toBe('horizontal');
     });
 
     it('switches layout dynamically', async () => {
@@ -775,7 +821,7 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${eventChronologyStrategy()} .data=${mockEvents} layout="vertical"></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('.timeline')).toBeTruthy();
+      expect(getStepList(element)).toBeTruthy();
 
       element.layout = 'compact';
       await element.updateComplete;
@@ -791,7 +837,8 @@ describe('AgencyTimeline', () => {
 
       element.layout = 'horizontal';
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('.pipeline')).toBeTruthy();
+      const list = getStepListRoot(element);
+      expect(list?.getAttribute('aria-orientation')).toBe('horizontal');
     });
   });
 
@@ -805,9 +852,10 @@ describe('AgencyTimeline', () => {
         ></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('.stage-node--completed')).toBeTruthy();
-      expect(element.shadowRoot!.querySelector('.stage-node--active')).toBeTruthy();
-      expect(element.shadowRoot!.querySelector('.stage-node--pending')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.stage-node--success')).toBeTruthy();
+      expect(stepList.shadowRoot!.querySelector('.stage-node--accent')).toBeTruthy();
+      expect(stepList.shadowRoot!.querySelector('.stage-node--neutral')).toBeTruthy();
     });
   });
 
@@ -818,9 +866,8 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${stateProgressionStrategy()} .data=${{ currentState: 'FULFILLED' }}></agency-timeline>
       `);
       await element.updateComplete;
-      const nodes = element.shadowRoot!.querySelectorAll('.stage-node');
-      const fulfilled = Array.from(nodes).find(n => n.classList.contains('stage-node--completed'));
-      expect(fulfilled).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.stage-node--success')).toBeTruthy();
     });
 
     it('DECLINED shows as failed', async () => {
@@ -828,7 +875,8 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${stateProgressionStrategy()} .data=${{ currentState: 'DECLINED' }}></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('.stage-node--failed')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.stage-node--danger')).toBeTruthy();
     });
 
     it('EXPIRED shows as failed', async () => {
@@ -836,7 +884,8 @@ describe('AgencyTimeline', () => {
         <agency-timeline .strategy=${stateProgressionStrategy()} .data=${{ currentState: 'EXPIRED' }}></agency-timeline>
       `);
       await element.updateComplete;
-      expect(element.shadowRoot!.querySelector('.stage-node--failed')).toBeTruthy();
+      const stepList = getStepList(element)!;
+      expect(stepList.shadowRoot!.querySelector('.stage-node--danger')).toBeTruthy();
     });
   });
 });
