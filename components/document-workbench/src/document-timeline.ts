@@ -11,8 +11,8 @@ export class DocumentTimeline extends LitElement {
   @property({ type: String }) sessionId?: string;
 
   @state() _snapshots: Snapshot[] = [];
-  @state() private _rangeStartId?: string;
-  @state() private _rangeEndId?: string;
+  @state() private _rangeStartId: string | undefined = undefined;
+  @state() private _rangeEndId: string | undefined = undefined;
   @state() private _trailHighlight: TrailHighlight | null = null;
 
   private _cleanups: (() => void)[] = [];
