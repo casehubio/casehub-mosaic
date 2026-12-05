@@ -6,7 +6,6 @@ import type { SourceFactory } from '@casehubio/pages-data';
 import type { StatusStepNode } from '@casehubio/pages-primitives';
 import '@casehubio/pages-primitives';
 import { narrativeStepToNode } from './narrative-step-adapter.js';
-import { signalTypeToVariant } from './narrative-step-adapter.js';
 import type { SignalDigest, StepDecisionSummary, NarrativeState } from './types.js';
 
 const SIGNAL_ICONS: Record<string, string> = {
@@ -90,7 +89,7 @@ export class NarrativeTimeline extends DataSourceMixin(LitElement) {
       <div style="display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; border-top: 1px solid var(--pages-neutral-3, #f0f0f0);">
         <div style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; background: ${color};">${icon}</div>
         <div style="flex: 1; min-width: 0;">
-          <div class="signal-type" style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; color: ${color};">${signal.signalType.replace('_', ' ')}</div>
+          <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; color: ${color};">${signal.signalType.replace('_', ' ')}</div>
           <div style="font-size: 13px; color: var(--pages-neutral-11, #404040); line-height: 1.4;">${signal.summary}</div>
           ${facts.length > 0 ? html`
             <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;">

@@ -124,6 +124,7 @@ export class DocumentTimeline extends LitElement {
 
   private _renderSnapshotItem = (node: StatusStepNode, index: number): TemplateResult => {
     const snapshot = this._snapshots[index];
+    if (!snapshot) return html``;
     const trailRole = this._getTrailRole(snapshot);
 
     return html`
