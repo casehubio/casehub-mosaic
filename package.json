@@ -43,7 +43,10 @@
     "examples": "yarn --cwd examples dev"
   },
   "dependencies": {
-    "@tisoap/react-flow-smart-edge": "^5.0.0"
+    "@tisoap/react-flow-smart-edge": "^5.0.0",
+    "@xyflow/react": "^12.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@casehubio/pages-tsconfig": "portal:./build-support/pages-tsconfig",
