@@ -63,6 +63,7 @@
                         <phase>initialize</phase>
                         <goals><goal>exec</goal></goals>
                         <configuration>
+                            <skip>${skipFrontend}</skip>
                             <executable>yarn</executable>
                             <arguments>
                                 <argument>install</argument>
@@ -74,6 +75,7 @@
                         <phase>generate-sources</phase>
                         <goals><goal>exec</goal></goals>
                         <configuration>
+                            <skip>${skipFrontend}</skip>
                             <executable>yarn</executable>
                             <arguments>
                                 <argument>build</argument>
