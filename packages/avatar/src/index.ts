@@ -12,5 +12,6 @@ export { CasehubSpeech } from './casehub-speech.js';
 export { CasehubAvatar } from './casehub-avatar.js';
 export { CasehubAvatarPanel } from './casehub-avatar-panel.js';
 export { AvatarSession } from './avatar-session.js';
+export { AvatarStreamController } from './avatar-stream-controller.js';
+export type { AvatarStreamHost, AvatarSessionConfig } from './avatar-stream-controller.js';
 export { CasehubAvatarControls } from './casehub-avatar-controls.js';
-export type { AvatarSessionConfig } from './avatar-session.js';
