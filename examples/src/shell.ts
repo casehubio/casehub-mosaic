@@ -72,6 +72,7 @@ const NAV: NavCategory[] = [
       nav('case-explorer', 'Case Explorer', 'case', 'agency-example-case-explorer'),
       nav('case-dependency-graph', 'Case Dependency Graph', 'case', 'agency-example-case-dependency-graph'),
       nav('casehub-diagram', 'CaseHub Diagram', 'case', 'agency-example-casehub-diagram'),
+      nav('casehub-diagram-with-source', 'Diagram + YAML Source', 'case', 'agency-example-casehub-diagram-with-source'),
       nav('swf-diagram', 'SWF Diagram', 'case', 'agency-example-swf-diagram'),
       nav('org-diagram', 'Org Diagram', 'case', 'agency-example-org-diagram'),
       nav('diagram-workbench', 'Diagram Workbench', 'case', 'agency-example-diagram-workbench'),
