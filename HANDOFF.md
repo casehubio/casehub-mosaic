@@ -1,33 +1,41 @@
 # HANDOFF — casehub-mosaic
 
-**Branch:** `issue-299-yaml-diagram-scroll-sync`
-**Active issue:** casehubio/casehub-mosaic#299 — YAML ↔ diagram bidirectional scroll sync
-**State:** 4/5 batches complete. One batch remaining (gallery demo + Playwright).
+**Branch:** `issue-235-org-diagram-degraded-fix` (stacked on `issue-336-enforce-name-type-yaml` → `issue-299-yaml-diagram-scroll-sync`)
+**Active issue:** casehubio/casehub-mosaic#294 — patternview-api-projection (not started)
+**Done items waiting to land:** #299, #336, #235
 
 ## This session
 
-Designed and implemented YAML↔diagram bidirectional scroll sync. Full brainstorm → spec → plan → implementation cycle.
+Completed three issues across stacked branches:
 
-Three new pieces in `casehub-pages/packages/pages-diagram-core`:
-- `YamlPathResolver` — pure YAML CST utility (nodeId→range, cursor→nodeId)
-- `YamlSyncController` — Lit ReactiveController mediating diagram↔editor sync via pages-event
-- `DiagramSourceShell` — split-pane container composing slotted diagram + pages-code-editor
+### #299 — YAML↔diagram scroll sync (Batch 5)
+- Added `casehub-diagram-with-source` gallery page with YAML fixture
+- Registered in `main.ts` and `shell.ts` navigation (Case & Diagrams category)
+- Fixed all 14 vite aliases in `examples/vite.config.ts` from `src/` → `dist/` (pre-existing — `.casehub-packages` only ships dist)
+- Added `@codemirror/*` and `@lezer/highlight` dependencies for the code editor
+- Playwright test verifies full component tree: ARIA, split-pane, divider, toggle, slot assignment
+- Branch: `issue-299-yaml-diagram-scroll-sync`
 
-Two wrapper components in mosaic:
-- `casehub-diagram-with-source` — case diagram in sync shell
-- `swf-diagram-with-source` — SWF diagram in sync shell
+### #336 — Enforce name.type.yaml convention
+- Renamed 29 YAML fixtures: `.case.yaml`, `.org.yaml`, `.swf.yaml`, `.pattern.yaml`, `.pipeline.yaml`, `.viewer.yaml`, `.eidos.yaml`
+- Deleted 2 duplicate non-typed SWF fixtures, consolidated to `.swf.yaml` versions
+- Updated all test references (8 test files, gallery.html)
+- Fixed stray null entry in `simple-workflow.swf.yaml`
+- Added `scripts/yaml-naming-check.mjs` CI lint (`yarn yaml-naming-check`)
+- Branch: `issue-336-enforce-name-type-yaml`
 
-Key decisions: event-driven mediator (not shared controller), `/* @vite-ignore */` for optional editor-core import, `scrollIntoView: true` dispatch option to avoid static CodeMirror dependency.
+### #235 — Org-diagram degraded rendering fix
+- Root cause: CSS height inheritance — `height: 100%` resolves to 0px in flow-layout parents
+- Added `min-height: 400px` on `:host` via static styles
+- Set `height: 500px` on relationship editor's diagram tabpanel
+- Hide stencil palette and properties panel when `readonly` is true
+- Branch: `issue-235-org-diagram-degraded-fix`
 
-Pages commits are on pages `main` (4 commits). Mosaic `.casehub-packages/` dist is synced but gitignored — next `yarn build && mvn install` in pages will publish the SNAPSHOT.
+## Next
 
-## Remaining
-
-Batch 5: gallery demo + Playwright verification. Plan: `docs/plans/2026-12-07-yaml-diagram-scroll-sync.md`.
+#294 — patternview-api-projection (M/Med). Not started. Fresh session recommended — topic change.
 
 ## References
 
-- Spec: `docs/specs/issue-299-yaml-diagram-scroll-sync/2026-12-07-yaml-diagram-scroll-sync-design.md`
-- Decisions: `docs/specs/issue-299-yaml-diagram-scroll-sync/decisions.md`
+- Blog: `docs/blog/2026-12-07-mdp03-platform-consistency.md`
 - Plan: `docs/plans/2026-12-07-yaml-diagram-scroll-sync.md`
-- Blog: `docs/blog/2026-12-07-mdp02-yaml-diagram-scroll-sync.md`
