@@ -1,0 +1,29 @@
+# Source: curated (no agency YAML fixture for coalition)
+# Domain: incident response team formation
+category: deliberation
+type: coalition
+name: incident-response-team
+description: "Forms a coalition covering all required capabilities for incident response"
+aggregation:
+  type: collect-all
+termination:
+  - type: goal-reached
+failurePolicy:
+  onRoutingFailure: RETRY_BROADER
+  onDeadlock: ESCALATE
+agents:
+  - type: worker
+    name: security-analyst
+    description: "Threat analysis and digital forensics"
+    capabilities: [threat-analysis, forensics, malware-detection]
+    model: claude-opus-5
+  - type: worker
+    name: network-engineer
+    description: "Network isolation and infrastructure recovery"
+    capabilities: [networking, firewall, dns]
+    model: claude-sonnet-5
+  - type: worker
+    name: comms-lead
+    description: "Stakeholder communication and incident reporting"
+    capabilities: [communication, reporting, executive-briefing]
+    model: claude-sonnet-5

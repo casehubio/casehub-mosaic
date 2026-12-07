@@ -1,0 +1,23 @@
+# Source: curated (no agency YAML fixture for judgment)
+# Domain: deployment approval gate
+category: governance
+type: judgment
+name: deployment-approval
+description: "Multi-level judgment gate for production deployments with escalation chain"
+agents:
+  - type: worker
+    name: risk-assessor
+    description: "Evaluates deployment risk based on change scope and blast radius"
+    capabilities: [risk-assessment, change-analysis]
+    model: claude-opus-5
+  - type: worker
+    name: security-reviewer
+    description: "Reviews security posture and vulnerability exposure"
+    capabilities: [security-review, vulnerability-scan]
+    model: claude-sonnet-5
+  - type: human
+    name: release-authority
+    description: "Final human approval authority for production releases"
+failurePolicy:
+  onRoutingFailure: FAIL
+  onDeadlock: ESCALATE

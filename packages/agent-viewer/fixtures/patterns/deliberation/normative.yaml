@@ -1,0 +1,28 @@
+# Source: curated (no agency YAML fixture for normative)
+# Domain: policy arbitration
+category: deliberation
+type: normative
+name: policy-arbitration
+description: "Resolves conflicts between competing policy rules through structured arbitration"
+maxRounds: 3
+judge:
+  type: worker
+  name: policy-arbiter
+  description: "Evaluates rule priorities and renders binding decisions"
+  capabilities: [rule-evaluation, precedent-analysis]
+  model: claude-opus-5
+termination:
+  - type: all-agreed
+  - type: max-iterations
+failurePolicy:
+  onRoutingFailure: FAIL
+  onDeadlock: ESCALATE
+agents:
+  - type: worker
+    name: compliance-advocate
+    description: "Argues for regulatory compliance requirements"
+    capabilities: [compliance, regulatory-review]
+  - type: worker
+    name: efficiency-advocate
+    description: "Argues for operational efficiency and throughput"
+    capabilities: [optimisation, process-analysis]
