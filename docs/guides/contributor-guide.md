@@ -197,8 +197,8 @@ Agent visualization package — the tabbed drill-down container and 15+ pattern 
 - `CasehubAvatarPanel` (`<casehub-avatar-panel>`) — panel wrapper composing avatar + transcript + speech controls
 - `CasehubTranscript` (`<casehub-transcript>`) — conversation transcript display
 - `CasehubSpeech` (`<casehub-speech>`) — speech controls (play/pause/stop)
-- `AvatarSession` — host-independent EventTarget service for avatar WebSocket communication, supports cross-tile composition
-- Types: `VisemeFrame`, `PlaybackItem`, `ConversationTurn`, `AvatarComponentConfig`, `AvatarMessage`, `AvatarSessionConfig`
+- `AvatarStreamController` — Lit ReactiveController composing EventStream (text/meta events) and raw WebSocket (audio), replaces AvatarSession
+- Types: `VisemeFrame`, `PlaybackItem`, `ConversationTurn`, `AvatarComponentConfig`, `AvatarMessage`, `AvatarEventPayload`, `AvatarSessionConfig`, `AvatarStreamHost`
 
 ### lsp-schemas (`packages/lsp-schemas`)
 
