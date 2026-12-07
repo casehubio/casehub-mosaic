@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-function mockSession(overrides: Record<string, unknown> = {}) {
+function mockController(overrides: Record<string, unknown> = {}) {
   return {
     config: {
       defaultVoice: 'kokoro:af_heart',
@@ -22,8 +22,6 @@ function mockSession(overrides: Record<string, unknown> = {}) {
     setVoice: vi.fn(),
     setLlm: vi.fn(),
     setSpeed: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
     ...overrides,
   };
 }
@@ -35,22 +33,22 @@ describe('casehub-avatar-controls', () => {
 
   afterEach(() => { document.body.innerHTML = ''; });
 
-  async function createElement(session: any) {
+  async function createElement(controller: any) {
     const el = document.createElement('casehub-avatar-controls') as any;
-    el.session = session;
+    el.controller = controller;
     document.body.appendChild(el);
     await el.updateComplete;
     return el;
   }
 
   it('has ARIA attributes', async () => {
-    const el = await createElement(mockSession());
+    const el = await createElement(mockController());
     expect(el.getAttribute('role')).toBe('group');
     expect(el.getAttribute('aria-label')).toBe('Avatar controls');
   });
 
   it('renders voice options from config', async () => {
-    const el = await createElement(mockSession());
+    const el = await createElement(mockController());
     const voiceSelect = el.shadowRoot!.querySelector('[data-control="voice"]') as HTMLSelectElement;
     expect(voiceSelect).not.toBeNull();
     const options = voiceSelect!.querySelectorAll('option');
@@ -58,7 +56,7 @@ describe('casehub-avatar-controls', () => {
   });
 
   it('groups voices by engine', async () => {
-    const el = await createElement(mockSession());
+    const el = await createElement(mockController());
     const voiceSelect = el.shadowRoot!.querySelector('[data-control="voice"]') as HTMLSelectElement;
     const groups = voiceSelect!.querySelectorAll('optgroup');
     expect(groups.length).toBe(2);
@@ -67,40 +65,40 @@ describe('casehub-avatar-controls', () => {
   });
 
   it('renders LLM options from config', async () => {
-    const el = await createElement(mockSession());
+    const el = await createElement(mockController());
     const llmSelect = el.shadowRoot!.querySelector('[data-control="llm"]') as HTMLSelectElement;
     expect(llmSelect).not.toBeNull();
     const options = llmSelect!.querySelectorAll('option');
     expect(options.length).toBe(2);
   });
 
-  it('calls session.setVoice on voice change', async () => {
-    const session = mockSession();
-    const el = await createElement(session);
+  it('calls controller.setVoice on voice change', async () => {
+    const ctrl = mockController();
+    const el = await createElement(ctrl);
     const voiceSelect = el.shadowRoot!.querySelector('[data-control="voice"]') as HTMLSelectElement;
     voiceSelect!.value = 'qwen3:ryan';
     voiceSelect!.dispatchEvent(new Event('change'));
-    expect(session.setVoice).toHaveBeenCalledWith('qwen3:ryan');
+    expect(ctrl.setVoice).toHaveBeenCalledWith('qwen3:ryan');
   });
 
-  it('calls session.setLlm on LLM change', async () => {
-    const session = mockSession();
-    const el = await createElement(session);
+  it('calls controller.setLlm on LLM change', async () => {
+    const ctrl = mockController();
+    const el = await createElement(ctrl);
     const llmSelect = el.shadowRoot!.querySelector('[data-control="llm"]') as HTMLSelectElement;
     llmSelect!.value = 'claude-sonnet-4';
     llmSelect!.dispatchEvent(new Event('change'));
-    expect(session.setLlm).toHaveBeenCalledWith('claude-sonnet-4');
+    expect(ctrl.setLlm).toHaveBeenCalledWith('claude-sonnet-4');
   });
 
   it('renders nothing when no config', async () => {
-    const session = mockSession({ config: null });
+    const session = mockController({ config: null });
     const el = await createElement(session);
     const selects = el.shadowRoot!.querySelectorAll('select');
     expect(selects.length).toBe(0);
   });
 
   it('hides LLM selector when no LLMs in config', async () => {
-    const session = mockSession();
+    const session = mockController();
     session.config.llms = [];
     const el = await createElement(session);
     const llmSelect = el.shadowRoot!.querySelector('[data-control="llm"]');

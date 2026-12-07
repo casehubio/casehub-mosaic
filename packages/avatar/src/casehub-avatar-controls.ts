@@ -1,24 +1,15 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import type { AvatarSession, AvatarSessionConfig } from './avatar-session.js';
+import type { AvatarStreamController, AvatarSessionConfig } from './avatar-stream-controller.js';
 
 @customElement('casehub-avatar-controls')
 export class CasehubAvatarControls extends LitElement {
-  @property({ attribute: false }) session: AvatarSession | null = null;
+  @property({ attribute: false }) controller: AvatarStreamController | null = null;
 
   @state() private _config: AvatarSessionConfig | null = null;
   @state() private _voice = '';
   @state() private _llm = '';
   @state() private _speed = 0.9;
-
-  private _configHandler = ((e: CustomEvent) => {
-    this._config = e.detail;
-    this._syncFromSession();
-  }) as EventListener;
-
-  private _changeHandler = (() => {
-    this._syncFromSession();
-  }) as EventListener;
 
   static override readonly styles = css`
     :host { display: flex; gap: 1rem; padding: 0.5rem 1rem; align-items: center; justify-content: center; flex-wrap: wrap; }
@@ -31,44 +22,26 @@ export class CasehubAvatarControls extends LitElement {
     super.connectedCallback();
     this.setAttribute('role', 'group');
     this.setAttribute('aria-label', 'Avatar controls');
-    this._bindSession();
-  }
-
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    this._unbindSession();
+    this._syncFromController();
   }
 
   protected override updated(changed: Map<string, unknown>) {
-    if (changed.has('session')) {
-      this._unbindSession();
-      this._bindSession();
+    if (changed.has('controller')) {
+      this._syncFromController();
     }
   }
 
-  private _bindSession() {
-    if (!this.session) return;
-    this._config = this.session.config;
-    this._syncFromSession();
-    this.session.addEventListener('avatar:config-loaded', this._configHandler);
-    this.session.addEventListener('avatar:config-changed', this._changeHandler);
+  private _syncFromController() {
+    if (!this.controller) return;
+    this._config = this.controller.config;
+    this._voice = this.controller.currentVoice;
+    this._llm = this.controller.currentLlm;
+    this._speed = this.controller.speed;
   }
 
-  private _unbindSession() {
-    this.session?.removeEventListener('avatar:config-loaded', this._configHandler);
-    this.session?.removeEventListener('avatar:config-changed', this._changeHandler);
-  }
-
-  private _syncFromSession() {
-    if (!this.session) return;
-    this._voice = this.session.currentVoice;
-    this._llm = this.session.currentLlm;
-    this._speed = this.session.speed;
-  }
-
-  private _onVoiceChange(e: Event) { this.session?.setVoice((e.target as HTMLSelectElement).value); }
-  private _onLlmChange(e: Event) { this.session?.setLlm((e.target as HTMLSelectElement).value); }
-  private _onSpeedChange(e: Event) { this.session?.setSpeed(parseFloat((e.target as HTMLInputElement).value)); }
+  private _onVoiceChange(e: Event) { this.controller?.setVoice((e.target as HTMLSelectElement).value); }
+  private _onLlmChange(e: Event) { this.controller?.setLlm((e.target as HTMLSelectElement).value); }
+  private _onSpeedChange(e: Event) { this.controller?.setSpeed(parseFloat((e.target as HTMLInputElement).value)); }
 
   private _groupVoicesByEngine() {
     if (!this._config?.voices) return [];

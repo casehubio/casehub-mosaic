@@ -1,17 +1,12 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import type { AvatarStreamController } from './avatar-stream-controller.js';
 
 @customElement('casehub-speech')
 export class CasehubSpeech extends LitElement {
   @property({ type: Number, attribute: 'sample-rate' }) sampleRate = 16000;
   @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ attribute: false }) session: { connectionState: string; sendStart(opts: { sampleRate: number }): void; sendStop(): void; sendAudio(buf: ArrayBuffer): void; addEventListener(type: string, listener: EventListener): void; removeEventListener(type: string, listener: EventListener): void } | null = null;
-
-  private _statusHandler = ((e: CustomEvent) => {
-    if (this.session) {
-      this.disabled = this.session.connectionState !== 'connected';
-    }
-  }) as EventListener;
+  @property({ attribute: false }) controller: AvatarStreamController | null = null;
 
   @state() private _recording = false;
   @state() private _finishing = false;
@@ -55,17 +50,11 @@ export class CasehubSpeech extends LitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this._stopCapture();
-    this.session?.removeEventListener('avatar:status', this._statusHandler);
   }
 
   protected override updated(changed: Map<string, unknown>) {
-    if (changed.has('session')) {
-      const prev = changed.get('session') as any;
-      prev?.removeEventListener('avatar:status', this._statusHandler);
-      if (this.session) {
-        this.session.addEventListener('avatar:status', this._statusHandler);
-        this.disabled = this.session.connectionState !== 'connected';
-      }
+    if (changed.has('controller') && this.controller) {
+      this.disabled = this.controller.connectionState !== 'connected';
     }
     if (changed.has('disabled') && this.disabled && this._recording && !this._finishing) {
       this._stopRecording();
@@ -75,14 +64,11 @@ export class CasehubSpeech extends LitElement {
   private async _startRecording() {
     if (this._recording || this._starting) return;
     this._starting = true;
-    console.log('[MIC] startRecording called');
     try {
       if (!this._audioCtx) this._audioCtx = new AudioContext();
-      console.log('[MIC] AudioContext sampleRate:', this._audioCtx.sampleRate);
       this._micStream = await navigator.mediaDevices.getUserMedia({
         audio: { sampleRate: this.sampleRate, channelCount: 1, echoCancellation: true, noiseSuppression: true } as MediaTrackConstraints,
       });
-      console.log('[MIC] getUserMedia succeeded');
       this._micSource = this._audioCtx.createMediaStreamSource(this._micStream);
       this._micProcessor = this._audioCtx.createScriptProcessor(4096, 1, 1);
       this._audioFrameCount = 0;
@@ -92,8 +78,8 @@ export class CasehubSpeech extends LitElement {
         const resampled = this._resampleTo16k(input, this._audioCtx!.sampleRate);
         const buf = new ArrayBuffer(resampled.length * 4);
         new Float32Array(buf).set(resampled);
-        if (this.session) {
-          this.session.sendAudio(buf);
+        if (this.controller) {
+          this.controller.sendAudio(buf);
         } else {
           this.dispatchEvent(new CustomEvent('speech:audio', { detail: { buffer: buf }, bubbles: true, composed: true }));
         }
@@ -101,14 +87,12 @@ export class CasehubSpeech extends LitElement {
       };
       this._micSource.connect(this._micProcessor);
       this._micProcessor.connect(this._audioCtx.destination);
-      console.log('[MIC] dispatching speech:start, sampleRate:', this.sampleRate);
-      if (this.session) {
-        this.session.sendStart({ sampleRate: this.sampleRate });
+      if (this.controller) {
+        this.controller.sendStart({ sampleRate: this.sampleRate });
       } else {
         this.dispatchEvent(new CustomEvent('speech:start', { detail: { sampleRate: this.sampleRate }, bubbles: true, composed: true }));
       }
       this._recording = true;
-      console.log('[MIC] recording=true, mic active');
     } catch (e) {
       console.error('[casehub-speech] mic error:', e);
     } finally {
@@ -118,15 +102,13 @@ export class CasehubSpeech extends LitElement {
 
   private _stopRecording() {
     if (!this._recording) return;
-    console.log('[MIC] stopRecording called, frames sent:', this._audioFrameCount);
     this._finishing = true;
     this.requestUpdate();
     setTimeout(() => {
       this._recording = false;
-      console.log('[MIC] sending STOP after 500ms delay, total frames:', this._audioFrameCount);
       this._stopCapture();
-      if (this.session) {
-        this.session.sendStop();
+      if (this.controller) {
+        this.controller.sendStop();
       } else {
         this.dispatchEvent(new CustomEvent('speech:stop', { detail: {}, bubbles: true, composed: true }));
       }
