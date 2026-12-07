@@ -5,11 +5,6 @@ import type { ConversationTurn, ConfirmationTurn, ToolCallTurn } from './types.j
 @customElement('casehub-transcript')
 export class CasehubTranscript extends LitElement {
   @property({ type: Array }) turns: ConversationTurn[] = [];
-  @property({ attribute: false }) session: EventTarget | null = null;
-
-  private _turnHandler = ((e: CustomEvent) => {
-    this.turns = e.detail;
-  }) as EventListener;
 
   private _expiryTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -140,22 +135,15 @@ export class CasehubTranscript extends LitElement {
     this.setAttribute('role', 'log');
     this.setAttribute('aria-live', 'polite');
     this.setAttribute('aria-label', 'Conversation transcript');
-    this.session?.addEventListener('avatar:turn', this._turnHandler);
     this._startExpiryTimer();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this.session?.removeEventListener('avatar:turn', this._turnHandler);
     this._stopExpiryTimer();
   }
 
-  protected override updated(changed: Map<string, unknown>) {
-    if (changed.has('session')) {
-      const prev = changed.get('session') as EventTarget | null;
-      prev?.removeEventListener('avatar:turn', this._turnHandler);
-      this.session?.addEventListener('avatar:turn', this._turnHandler);
-    }
+  protected override updated(_changed: Map<string, unknown>) {
     this.scrollTop = this.scrollHeight;
   }
 
