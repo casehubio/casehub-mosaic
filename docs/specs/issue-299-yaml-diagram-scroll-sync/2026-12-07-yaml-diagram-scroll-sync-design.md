@@ -123,12 +123,13 @@ Lit element that composes a diagram slot + `pages-code-editor` in a split layout
 ```typescript
 @customElement('pages-diagram-source-shell')
 class DiagramSourceShell extends LitElement {
-  @property({ type: Boolean }) readonly = false;
   @property({ type: String }) language = 'yaml';
   @property({ type: Boolean, attribute: 'show-editor' }) showEditor = true;
   @property({ type: Array }) extensions: Extension[] = [];
-  @property({ attribute: false }) yaml = '';
-  @property({ attribute: false }) yamlPaths: ReadonlyMap<string, readonly (string|number)[]> = new Map();
+
+  // Internal — observed from slotted diagram
+  @state() private _yaml = '';
+  @state() private _yamlPaths: ReadonlyMap<string, readonly (string|number)[]> = new Map();
 }
 ```
 
@@ -150,7 +151,7 @@ class DiagramSourceShell extends LitElement {
       </button>
     </div>
     <pages-code-editor
-      .value=${this.yaml}
+      .value=${this._yaml}
       language=${this.language}
       ?readonly=${!this._syncController.editMode}
       .extensions=${this.extensions}
@@ -160,20 +161,18 @@ class DiagramSourceShell extends LitElement {
 </div>
 ```
 
-**Wiring (on `firstUpdated`):**
-1. Create `YamlPathResolver` from `yaml` + `yamlPaths`
-2. Get the editor's `EditableText` bridge and `editorView`
-3. Pass both to `YamlSyncController`
+**Wiring (on `firstUpdated` and `slotchange`):**
+1. On `slotchange`, query the default slot for a `DiagramBaseMixin` instance
+2. Observe the diagram's `_currentYaml` and `_adapterResult` properties via a `MutationObserver` on attribute changes or by hooking into the diagram's Lit update cycle (the diagram calls `requestUpdate` after `_adaptYaml`)
+3. Create `YamlPathResolver` from the diagram's current YAML + yamlPaths
+4. Get the editor's `EditableText` bridge and `editorView`
+5. Pass both to `YamlSyncController`
 
-**Reactivity:** When `yaml` or `yamlPaths` change (set by the diagram component after `_adaptYaml`), the shell calls `resolver.rebuildIndex()` and updates the editor value.
+**Reactivity:** The shell observes the slotted diagram's state rather than requiring explicit property binding. When the diagram's `_currentYaml` or `_adapterResult.yamlPaths` change after `_adaptYaml`, the shell detects the change and calls `resolver.rebuildIndex()` and updates the editor value. This means the diagram component requires no modification to work inside the shell.
 
 **Usage:**
 ```html
-<pages-diagram-source-shell
-  .yaml=${this._currentYaml}
-  .yamlPaths=${this._adapterResult?.yamlPaths}
-  show-editor
->
+<pages-diagram-source-shell show-editor>
   <casehub-diagram .yaml=${this.yaml} .src=${this.src}></casehub-diagram>
 </pages-diagram-source-shell>
 ```
