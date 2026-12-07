@@ -8,6 +8,8 @@ export default defineConfig({
       { find: '@casehubio/mosaic-graph-stencil-swf', replacement: path.resolve(__dirname, '../../packages/graph-stencil-swf/src') },
       { find: '@casehubio/graph-core', replacement: path.resolve(__dirname, '../../.casehub-packages/packages/graph-core/dist') },
       { find: '@casehubio/graph-renderer', replacement: path.resolve(__dirname, '../../.casehub-packages/packages/graph-renderer/dist') },
+      { find: '@casehubio/pages-editor-core', replacement: path.resolve(__dirname, '../../.casehub-packages/packages/pages-editor-core/dist') },
+      { find: '@casehubio/pages-code-editor', replacement: path.resolve(__dirname, '../../.casehub-packages/packages/pages-code-editor/dist') },
     ],
   },
   esbuild: {
