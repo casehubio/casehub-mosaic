@@ -2,21 +2,32 @@
 
 **Branch:** `issue-299-yaml-diagram-scroll-sync`
 **Active issue:** casehubio/casehub-mosaic#299 — YAML ↔ diagram bidirectional scroll sync
-**State:** Not started. Branch created, brainstorm not begun.
+**State:** 4/5 batches complete. One batch remaining (gallery demo + Playwright).
 
 ## This session
 
-Completed #258 — gallery demo data from real YAML. Landed on main, issue closed.
-Created 29 YAML fixture files in `packages/agent-viewer/fixtures/`, replaced 1735 lines of inline YAML in gallery.html with Vite `?raw` imports. All tests pass, Playwright verified.
+Designed and implemented YAML↔diagram bidirectional scroll sync. Full brainstorm → spec → plan → implementation cycle.
 
-Key finding: `category` field is mosaic-only (Java has `type` only). Engine projections (`CoordinationPipelineProjection`, `AgentDescriptorProjection`) already exist and are served via REST/GraphQL/MCP through `@McpDomain`.
+Three new pieces in `casehub-pages/packages/pages-diagram-core`:
+- `YamlPathResolver` — pure YAML CST utility (nodeId→range, cursor→nodeId)
+- `YamlSyncController` — Lit ReactiveController mediating diagram↔editor sync via pages-event
+- `DiagramSourceShell` — split-pane container composing slotted diagram + pages-code-editor
 
-## Blocker
+Two wrapper components in mosaic:
+- `casehub-diagram-with-source` — case diagram in sync shell
+- `swf-diagram-with-source` — SWF diagram in sync shell
 
-#299 is blocked by casehubio/casehub-pages#372 (`pages-code-editor` component). Check whether that's resolved before starting.
+Key decisions: event-driven mediator (not shared controller), `/* @vite-ignore */` for optional editor-core import, `scrollIntoView: true` dispatch option to avoid static CodeMirror dependency.
+
+Pages commits are on pages `main` (4 commits). Mosaic `.casehub-packages/` dist is synced but gitignored — next `yarn build && mvn install` in pages will publish the SNAPSHOT.
+
+## Remaining
+
+Batch 5: gallery demo + Playwright verification. Plan: `docs/plans/2026-12-07-yaml-diagram-scroll-sync.md`.
 
 ## References
 
-- Spec: `docs/specs/issue-258-gallery-demo-data-real-yaml/`
-- Blog: `docs/blog/2026-12-07-mdp01-gallery-fictional-data.md`
-- Plan: `work/plans/2026-12-07-gallery-yaml-fixtures.md`
+- Spec: `docs/specs/issue-299-yaml-diagram-scroll-sync/2026-12-07-yaml-diagram-scroll-sync-design.md`
+- Decisions: `docs/specs/issue-299-yaml-diagram-scroll-sync/decisions.md`
+- Plan: `docs/plans/2026-12-07-yaml-diagram-scroll-sync.md`
+- Blog: `docs/blog/2026-12-07-mdp02-yaml-diagram-scroll-sync.md`
