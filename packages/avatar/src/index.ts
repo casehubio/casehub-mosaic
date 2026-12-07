@@ -4,6 +4,7 @@ export type {
   ConversationTurn,
   AvatarComponentConfig,
   AvatarMessage,
+  AvatarEventPayload,
 } from './types.js';
 
 export { CasehubTranscript } from './casehub-transcript.js';
