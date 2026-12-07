@@ -312,6 +312,43 @@
   import './src/coordination-pipeline-view.ts';
   import { parse } from 'yaml';
 
+  // ── YAML Fixture Imports ──
+  import eidosYaml from './fixtures/eidos/leonardo.yaml?raw';
+  import viewerDescriptorYaml from './fixtures/eidos/leonardo-compact.yaml?raw';
+
+  import votingYaml from './fixtures/patterns/deliberation/voting.yaml?raw';
+  import debateYaml from './fixtures/patterns/deliberation/debate.yaml?raw';
+  import negotiationYaml from './fixtures/patterns/deliberation/negotiation.yaml?raw';
+  import coalitionYaml from './fixtures/patterns/deliberation/coalition.yaml?raw';
+  import normativeYaml from './fixtures/patterns/deliberation/normative.yaml?raw';
+
+  import judgmentYaml from './fixtures/patterns/governance/judgment.yaml?raw';
+  import oversightYaml from './fixtures/patterns/governance/oversight.yaml?raw';
+
+  import supervisorYaml from './fixtures/patterns/orchestration/supervisor.yaml?raw';
+  import choreographyYaml from './fixtures/patterns/orchestration/choreography.yaml?raw';
+  import sagaYaml from './fixtures/patterns/orchestration/saga.yaml?raw';
+  import decompositionYaml from './fixtures/patterns/orchestration/decomposition.yaml?raw';
+
+  import summarisationYaml from './fixtures/patterns/perception/summarisation.yaml?raw';
+  import observationYaml from './fixtures/patterns/perception/observation.yaml?raw';
+  import narrativeYaml from './fixtures/patterns/perception/narrative.yaml?raw';
+
+  import promptOptYaml from './fixtures/patterns/optimisation/prompt-optimisation.yaml?raw';
+
+  import cognitionYaml from './fixtures/patterns/social/cognition.yaml?raw';
+  import memoryHygieneYaml from './fixtures/patterns/social/memory-hygiene.yaml?raw';
+
+  import playbookYaml from './fixtures/patterns/playbook/sequence.yaml?raw';
+
+  import viewerPatternYaml from './fixtures/viewer/debate-compact.yaml?raw';
+  import supervisorViewerYaml from './fixtures/viewer/supervisor-compact.yaml?raw';
+  import choreographyViewerYaml from './fixtures/viewer/choreography-compact.yaml?raw';
+  import sagaViewerYaml from './fixtures/viewer/saga-compact.yaml?raw';
+  import decompositionViewerYaml from './fixtures/viewer/decomposition-compact.yaml?raw';
+
+  import coordinationYaml from './fixtures/pipelines/kyc-verification.yaml?raw';
+
   // ── Syntax highlighting for YAML source ──
   function highlightYaml(text) {
     return text
@@ -355,81 +392,6 @@
   // ═══════════════════════════════════════════════
   // 1. Eidos — Agent Identity View
   // ═══════════════════════════════════════════════
-  const eidosYaml = `
-name: leonardo
-description: "Leonardo da Vinci — Renaissance polymath. Painter, engineer, anatomist, inventor."
-archetype: polymath
-provider: anthropic
-modelFamily: claude
-modelVersion: opus-5
-slot: plant
-slotVocabulary: "urn:casehub:vocab:belbin"
-dispositionVocabulary: "urn:casehub:vocab:jungian"
-disposition:
-  mbtiType: INFP
-  enneagramType: investigator
-  socialOrient:
-    - term: collaborative
-      weight: 0.8
-    - term: independent
-      weight: 0.2
-  ruleFollowing: flexible
-  riskAppetite:
-    - term: bold
-      weight: 0.9
-    - term: cautious
-      weight: 0.1
-  autonomy:
-    - term: autonomous
-      weight: 0.85
-    - term: guided
-      weight: 0.15
-  conflictMode: accommodating
-  delegation: false
-briefing: |
-  You are Leonardo da Vinci, aged fifty-four, seated in a reading room outside of time.
-  You have spent your life observing the world with unrelenting curiosity — water flowing
-  over stones, the way muscles attach to bone, the geometry of a bird's wing mid-turn.
-  You draw before you write. You think in pictures.
-capabilities:
-  - name: art-and-design
-    tags: [visual, creative]
-    qualityHint: 0.95
-  - name: mechanical-engineering
-    tags: [engineering, invention]
-    qualityHint: 0.90
-  - name: anatomical-study
-    tags: [science, observation]
-    qualityHint: 0.85
-  - name: natural-philosophy
-    tags: [science, perception]
-    qualityHint: 0.80
-  - name: hydrodynamics
-    tags: [engineering, observation]
-    qualityHint: 0.75
-goals:
-  - name: understand-electromagnetic-force
-    description: "Understand what Tesla means by alternating current — the invisible force that can illuminate cities."
-    priority: PRIMARY
-    visibility: PUBLIC
-  - name: find-art-in-engineering
-    description: "Discover whether Tesla's machines have beauty — the same elegance Leonardo sees in the spiral of a shell."
-    priority: PRIMARY
-    visibility: PUBLIC
-  - name: understand-the-cost
-    description: "Learn what this man has sacrificed for his vision. Leonardo knows the loneliness of seeing what others cannot."
-    priority: SECONDARY
-    visibility: PRIVATE
-constraints:
-  - name: observation-before-theory
-    description: "Always ground understanding in direct observation and analogy. Resist abstract formalism."
-    visibility: PUBLIC
-    severity: HARD
-  - name: beauty-matters
-    description: "A solution that works but is ugly is incomplete. Elegance is not decoration."
-    visibility: PUBLIC
-    severity: SOFT
-`;
 
   renderComponentSection('eidos-section', eidosYaml, (data) => {
     const el = document.createElement('eidos-view');
@@ -440,49 +402,6 @@ constraints:
   // ═══════════════════════════════════════════════
   // 2. Voting — Multi-Agent Convergence
   // ═══════════════════════════════════════════════
-  const votingYaml = `
-category: deliberation
-type: voting
-name: proposal-evaluation
-description: "Three evaluators assess proposals across technical, financial, and strategic dimensions"
-task: evaluation
-aggregation:
-  type: majority-vote
-termination:
-  - type: single-pass
-  - type: max-iterations
-    iterations: 3
-judgment:
-  trigger:
-    type: confidence-threshold
-    threshold: 0.7
-    extractor: "result.confidence"
-  caller:
-    type: fan-out
-    callerNames:
-      - senior-reviewer
-      - domain-lead
-    agreement:
-      type: majority
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: quantitative-scorer
-    description: "Applies statistical risk models and quantitative analysis to score proposals"
-    capabilities: [risk-modelling, quantitative-analysis]
-    model: claude-opus-5
-  - type: worker
-    name: qualitative-reviewer
-    description: "Evaluates contextual factors, stakeholder impact, and strategic alignment"
-    capabilities: [contextual-analysis, stakeholder-assessment]
-    model: claude-sonnet-5
-  - type: human
-    name: regulatory-checker
-    description: "Verifies proposals against compliance rules and regulatory frameworks"
-    capabilities: [compliance-checking, regulatory-review]
-`;
 
   renderComponentSection('voting-section', votingYaml, (data) => {
     const el = document.createElement('agency-deliberation-voting-view');
@@ -493,37 +412,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 3. Debate — Turn-Based Deliberation
   // ═══════════════════════════════════════════════
-  const debateYaml = `
-category: deliberation
-type: debate
-name: adversarial-review
-description: "Structured adversarial debate between proponent and opponent with arbiter judgment"
-task: deliberation
-maxRounds: 7
-judge:
-  type: worker
-  name: arbiter
-  description: "Evaluates arguments from both sides and renders a final verdict"
-  capabilities: [argument-evaluation, verdict-rendering]
-  model: claude-opus-5
-termination:
-  - type: all-agreed
-    resolvedStatuses: [RESOLVED, ACCEPTED]
-  - type: max-iterations
-    iterations: 14
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: proponent
-    description: "Argues in favour of the proposed position with supporting evidence"
-    capabilities: [argumentation, evidence-gathering]
-  - type: worker
-    name: opponent
-    description: "Challenges the proposed position and identifies weaknesses"
-    capabilities: [critical-analysis, counter-argumentation]
-`;
 
   renderComponentSection('debate-section', debateYaml, (data) => {
     const el = document.createElement('agency-deliberation-debate-view');
@@ -534,21 +422,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 5. Base Pattern View — Thin Capability Types
   // ═══════════════════════════════════════════════
-  const oversightYaml = `
-category: governance
-type: oversight
-name: deployment-gate
-description: "Reviews deployment readiness before production release"
-agents:
-  - type: worker
-    name: compliance-checker
-    description: "Verifies compliance rules and regulatory frameworks"
-    capabilities: [compliance-checking, regulatory-review]
-  - type: human
-    name: release-manager
-    description: "Final human approval for production deployments"
-    capabilities: [deployment-approval]
-`;
 
   renderComponentSection('base-pattern-section', oversightYaml, (data) => {
     const el = document.createElement('agency-base-pattern-view');
@@ -559,12 +432,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 6. Playbook Spec View — Step Orchestration
   // ═══════════════════════════════════════════════
-  const playbookYaml = `
-category: playbook
-type: sequence
-name: deploy-pipeline
-description: "Sequential deployment pipeline: build → test → stage → canary → promote"
-`;
 
   renderComponentSection('playbook-section', playbookYaml, (data) => {
     const el = document.createElement('agency-playbook-spec-view');
@@ -575,32 +442,6 @@ description: "Sequential deployment pipeline: build → test → stage → canar
   // ═══════════════════════════════════════════════
   // 3e. Negotiation — Proposal Exchange
   // ═══════════════════════════════════════════════
-  const negotiationYaml = `
-category: deliberation
-type: negotiation
-name: contract-terms
-description: "Agents negotiate contract terms through proposals and counter-proposals"
-maxRounds: 5
-aggregation:
-  type: majority-vote
-termination:
-  - type: all-agreed
-  - type: max-iterations
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: buyer-agent
-    description: "Represents buyer interests and budget constraints"
-    capabilities: [negotiation, cost-analysis]
-    model: claude-opus-5
-  - type: worker
-    name: seller-agent
-    description: "Represents seller interests and margin targets"
-    capabilities: [negotiation, pricing]
-    model: claude-opus-5
-`;
 
   renderComponentSection('negotiation-section', negotiationYaml, (data) => {
     const el = document.createElement('agency-deliberation-negotiation-view');
@@ -611,35 +452,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 3f. Coalition — Capability Coverage
   // ═══════════════════════════════════════════════
-  const coalitionYaml = `
-category: deliberation
-type: coalition
-name: incident-response-team
-description: "Forms a coalition covering all required capabilities for incident response"
-aggregation:
-  type: collect-all
-termination:
-  - type: goal-reached
-failurePolicy:
-  onRoutingFailure: RETRY_BROADER
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: security-analyst
-    description: "Threat analysis and digital forensics"
-    capabilities: [threat-analysis, forensics, malware-detection]
-    model: claude-opus-5
-  - type: worker
-    name: network-engineer
-    description: "Network isolation and infrastructure recovery"
-    capabilities: [networking, firewall, dns]
-    model: claude-sonnet-5
-  - type: worker
-    name: comms-lead
-    description: "Stakeholder communication and incident reporting"
-    capabilities: [communication, reporting, executive-briefing]
-    model: claude-sonnet-5
-`;
 
   renderComponentSection('coalition-section', coalitionYaml, (data) => {
     const el = document.createElement('agency-deliberation-coalition-view');
@@ -650,34 +462,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 3g. Normative — Rule Arbitration
   // ═══════════════════════════════════════════════
-  const normativeYaml = `
-category: deliberation
-type: normative
-name: policy-arbitration
-description: "Resolves conflicts between competing policy rules through structured arbitration"
-maxRounds: 3
-judge:
-  type: worker
-  name: policy-arbiter
-  description: "Evaluates rule priorities and renders binding decisions"
-  capabilities: [rule-evaluation, precedent-analysis]
-  model: claude-opus-5
-termination:
-  - type: all-agreed
-  - type: max-iterations
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: compliance-advocate
-    description: "Argues for regulatory compliance requirements"
-    capabilities: [compliance, regulatory-review]
-  - type: worker
-    name: efficiency-advocate
-    description: "Argues for operational efficiency and throughput"
-    capabilities: [optimisation, process-analysis]
-`;
 
   renderComponentSection('normative-section', normativeYaml, (data) => {
     const el = document.createElement('agency-deliberation-normative-view');
@@ -688,29 +472,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 3h. Judgment — Governance Gate
   // ═══════════════════════════════════════════════
-  const judgmentYaml = `
-category: governance
-type: judgment
-name: deployment-approval
-description: "Multi-level judgment gate for production deployments with escalation chain"
-agents:
-  - type: worker
-    name: risk-assessor
-    description: "Evaluates deployment risk based on change scope and blast radius"
-    capabilities: [risk-assessment, change-analysis]
-    model: claude-opus-5
-  - type: worker
-    name: security-reviewer
-    description: "Reviews security posture and vulnerability exposure"
-    capabilities: [security-review, vulnerability-scan]
-    model: claude-sonnet-5
-  - type: human
-    name: release-authority
-    description: "Final human approval authority for production releases"
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: ESCALATE
-`;
 
   renderComponentSection('judgment-section', judgmentYaml, (data) => {
     const el = document.createElement('agency-governance-judgment-view');
@@ -721,37 +482,6 @@ failurePolicy:
   // ═══════════════════════════════════════════════
   // 4. Orchestration Pattern Views
   // ═══════════════════════════════════════════════
-  const supervisorYaml = `
-category: orchestration
-type: supervisor
-name: kyc-supervisor
-description: "Central supervisor routes verification tasks to specialist workers based on document type"
-routing:
-  type: llm-selected
-aggregation:
-  type: collect-all
-termination:
-  - type: goal-reached
-  - type: max-iterations
-failurePolicy:
-  onRoutingFailure: RETRY_BROADER
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: identity-verifier
-    description: "Verifies identity documents against government databases"
-    capabilities: [identity-verification, document-analysis]
-    model: claude-opus-5
-  - type: worker
-    name: financial-checker
-    description: "Checks financial records and transaction patterns"
-    capabilities: [financial-analysis, aml-screening]
-    model: claude-sonnet-5
-  - type: human
-    name: senior-reviewer
-    description: "Escalation target for edge cases requiring human judgment"
-    capabilities: [compliance-review]
-`;
 
   renderComponentSection('supervisor-section', supervisorYaml, (data) => {
     const el = document.createElement('agency-orchestration-supervisor-view');
@@ -759,118 +489,17 @@ agents:
     return el;
   });
 
-  const choreographyYaml = `
-category: orchestration
-type: choreography
-name: incident-blackboard
-description: "Agents react to shared blackboard state changes — no central controller"
-activation:
-  type: on-dispatch
-aggregation:
-  type: collect-all
-termination:
-  - type: convergence
-  - type: max-iterations
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: ESCALATE
-agents:
-  - type: worker
-    name: threat-detector
-    description: "Monitors event stream for security threat indicators"
-    capabilities: [threat-detection, anomaly-detection]
-    model: claude-sonnet-5
-  - type: worker
-    name: impact-assessor
-    description: "Assesses blast radius and affected systems"
-    capabilities: [impact-analysis, dependency-mapping]
-    model: claude-opus-5
-  - type: worker
-    name: remediation-planner
-    description: "Plans and prioritises remediation steps"
-    capabilities: [remediation, incident-response]
-    model: claude-opus-5
-`;
-
   renderComponentSection('choreography-section', choreographyYaml, (data) => {
     const el = document.createElement('agency-orchestration-choreography-view');
     el.spec = data;
     return el;
   });
 
-  const sagaYaml = `
-category: orchestration
-type: saga
-name: order-fulfilment
-description: "Forward execution with compensating rollback on failure"
-routing:
-  type: sequential
-termination:
-  - type: terminal-outcome
-failurePolicy:
-  onRoutingFailure: FAIL
-  onDeadlock: FAIL
-  agentRetry:
-    maxRetries: 2
-    backoffStrategy: EXPONENTIAL
-    onExhausted: ESCALATE
-agents:
-  - type: worker
-    name: reserve-inventory
-    description: "Reserves inventory for the order"
-    capabilities: [inventory-management]
-  - type: worker
-    name: charge-payment
-    description: "Charges the customer payment method"
-    capabilities: [payment-processing]
-  - type: worker
-    name: ship-order
-    description: "Initiates shipping and tracking"
-    capabilities: [logistics, shipping]
-`;
-
   renderComponentSection('saga-section', sagaYaml, (data) => {
     const el = document.createElement('agency-orchestration-saga-view');
     el.spec = data;
     return el;
   });
-
-  const decompositionYaml = `
-category: orchestration
-type: decomposition
-name: research-planner
-description: "Decomposes complex research tasks into specialist sub-tasks"
-decomposition:
-  type: llm
-routing:
-  type: llm-selected
-aggregation:
-  type: collect-all
-termination:
-  - type: goal-reached
-failurePolicy:
-  onRoutingFailure: RETRY_BROADER
-  onDeadlock: ESCALATE
-  replanPolicy:
-    maxReplans: 3
-    fallbackAction: ESCALATE
-agents:
-  - type: worker
-    name: literature-reviewer
-    description: "Reviews academic literature and extracts key findings"
-    capabilities: [literature-review, citation-analysis]
-    model: claude-opus-5
-  - type: worker
-    name: data-analyst
-    description: "Analyses datasets and produces statistical summaries"
-    capabilities: [data-analysis, statistics]
-    model: claude-sonnet-5
-  - type: worker
-    name: synthesis-writer
-    description: "Synthesises findings into coherent narrative"
-    capabilities: [writing, synthesis]
-    model: claude-opus-5
-`;
 
   renderComponentSection('decomposition-section', decompositionYaml, (data) => {
     const el = document.createElement('agency-orchestration-decomposition-view');
@@ -927,31 +556,6 @@ agents:
   // ═══════════════════════════════════════════════
 
   // 5a. Summarisation
-  const summarisationYaml = `
-category: perception
-type: summarisation
-name: document-summariser
-description: "Multi-level document summarisation pipeline for case evidence"
-pipeline:
-  source: case.document.updated
-  levels:
-    - grouping: windowed
-      summariser:
-        type: extractive
-        config:
-          maxSentences: 5
-      emit: summary.l1
-    - grouping: keyed
-      summariser:
-        type: llm
-        config:
-          model: claude-sonnet-5
-      emit: summary.l2
-    - grouping: keyed
-      summariser:
-        type: abstractive
-      emit: summary.l3
-`;
 
   renderComponentSection('summarisation-section', summarisationYaml, (data) => {
     const el = document.createElement('agency-perception-summarisation-view');
@@ -960,37 +564,6 @@ pipeline:
   });
 
   // 5b. Observation
-  const observationYaml = `
-category: perception
-type: observation
-name: case-world-observer
-description: "Observes case entities with tiered rendering based on item count"
-world:
-  actions:
-    - inspect
-    - query
-    - monitor
-    - annotate
-  entities:
-    claim:
-      fields: [amount, status, category]
-    policy:
-      fields: [coverage, exclusions]
-  sections:
-    - type: entity-group
-      requiredTags: [active, priority]
-    - type: text
-    - type: item-list
-      resolutions: [auto, manual, escalated]
-  pipeline:
-    - extract
-    - filter
-    - rank
-    - deduplicate
-  renderer:
-    verbatimThreshold: 5
-    groupedThreshold: 20
-`;
 
   renderComponentSection('observation-section', observationYaml, (data) => {
     const el = document.createElement('agency-perception-observation-view');
@@ -999,27 +572,6 @@ world:
   });
 
   // 5c. Narrative
-  const narrativeYaml = `
-category: perception
-type: narrative
-name: risk-narrative
-description: "Signals to step summaries to decision narratives for risk assessment"
-pipeline:
-  source: step.decision.completed
-  levels:
-    - grouping: windowed
-      summariser:
-        type: signal-collector
-      emit: signals.l0
-    - grouping: keyed
-      summariser:
-        type: step-summariser
-      emit: summary.l1
-    - grouping: keyed
-      summariser:
-        type: narrative-generator
-      emit: narrative.l2
-`;
 
   renderComponentSection('narrative-section', narrativeYaml, (data) => {
     const el = document.createElement('agency-perception-narrative-view');
@@ -1028,48 +580,6 @@ pipeline:
   });
 
   // 5d. Prompt Optimisation
-  const promptOptYaml = `
-category: optimisation
-type: prompt-optimisation
-name: risk-prompt-tuning
-description: "Optimises prompts for risk assessment and triage tasks"
-pipelines:
-  risk-assessment:
-    signature:
-      id: risk-v1
-      baseSystemPrompt: "Assess risk factors for the given insurance case, considering policy terms, claim history, and external signals."
-    optimiser:
-      type: few-shot
-      diversityStrategy: max-marginal
-    config:
-      maxExamples: 10
-      minQualityThreshold: 0.7
-      minOutcomeCount: 50
-    safety:
-      qualityFloor: 0.5
-      maxExperimentCycles: 100
-      circuitBreakerThreshold: 0.3
-    confidenceScorer:
-      type: composite
-    examples:
-      - input: "claim-1234"
-        output: "high-risk"
-        outcome: correct
-        qualityScore: 0.92
-      - input: "claim-5678"
-        output: "low-risk"
-        outcome: correct
-        qualityScore: 0.88
-      - input: "claim-9012"
-        output: "medium-risk"
-        outcome: incorrect
-        qualityScore: 0.45
-  triage:
-    signature:
-      id: triage-v2
-    optimiser:
-      type: instruction
-`;
 
   renderComponentSection('prompt-optimisation-section', promptOptYaml, (data) => {
     const el = document.createElement('agency-optimisation-prompt-view');
@@ -1078,58 +588,6 @@ pipelines:
   });
 
   // 5e. Cognition
-  const cognitionYaml = `
-category: social
-type: cognition
-name: autonomous-agent-cognition
-description: "Full cognitive configuration for an autonomous agent with learning and self-regulation"
-cognition:
-  drive:
-    axisWeights:
-      curiosity: 0.8
-      affiliation: 0.6
-      autonomy: 0.7
-    changeThreshold: 0.1
-    moodPleasureModulation: 0.3
-    moodArousalModulation: 0.2
-    maxIntensity: 1.0
-    minIntensity: 0.0
-    affiliationDecayThreshold: 0.3
-    affiliationStaleDuration: PT72H
-    autonomyConfidenceFloor: 0.4
-  mood:
-    baseline:
-      pleasure: 0.0
-      arousal: 0.0
-      dominance: 0.0
-    decayTimeConstant: PT4H
-    maxDisplacement: 1.0
-    moodInfluence: 0.5
-    staleStateTimeout: PT24H
-  retention:
-    retentionThreshold: 0.6
-    confidenceWeight: 0.4
-    recencyWeight: 0.25
-    scopeWeight: 0.2
-    trustWeight: 0.15
-  mentalModel:
-    beliefHalfLife: PT48H
-    desireHalfLife: PT24H
-    intentionHalfLife: PT12H
-    confidenceFloor: 0.3
-    projectionFloor: 0.2
-    minSignalsForInference: 3
-    inferenceCooldown: PT5M
-    maxSignalsInPrompt: 10
-  narrative:
-    synthesisGate:
-      minNewReflections: 3
-      noveltyThreshold: 0.4
-      quietPeriodBypass: PT1H
-    maxEpisodes: 20
-    maxThemes: 5
-    themeSalienceFloor: 0.3
-`;
 
   renderComponentSection('cognition-section', cognitionYaml, (data) => {
     const el = document.createElement('agency-social-cognition-view');
@@ -1138,18 +596,6 @@ cognition:
   });
 
   // 5f. Memory Hygiene
-  const memoryHygieneYaml = `
-category: social
-type: memory-hygiene
-name: memory-cleanup
-description: "Confidence-weighted memory eviction with balanced scoring"
-retention:
-  retentionThreshold: 0.5
-  confidenceWeight: 0.3
-  recencyWeight: 0.3
-  scopeWeight: 0.2
-  trustWeight: 0.2
-`;
 
   renderComponentSection('memory-hygiene-section', memoryHygieneYaml, (data) => {
     const el = document.createElement('agency-social-memory-hygiene-view');
@@ -1160,76 +606,6 @@ retention:
   // ═══════════════════════════════════════════════
   // Agent Viewer — Drill-Down with Tabs
   // ═══════════════════════════════════════════════
-  const viewerDescriptorYaml = `
-name: leonardo
-description: "Leonardo da Vinci — Renaissance polymath"
-archetype: polymath
-modelFamily: claude
-modelVersion: opus-5
-slot: plant
-disposition:
-  socialOrient:
-    - term: collaborative
-      weight: 0.8
-    - term: independent
-      weight: 0.2
-  ruleFollowing: flexible
-  riskAppetite:
-    - term: bold
-      weight: 0.9
-    - term: cautious
-      weight: 0.1
-  autonomy:
-    - term: autonomous
-      weight: 0.85
-    - term: guided
-      weight: 0.15
-  conflictMode: accommodating
-capabilities:
-  - name: art-and-design
-    tags: [visual, creative]
-    qualityHint: 0.95
-  - name: mechanical-engineering
-    tags: [engineering, invention]
-    qualityHint: 0.90
-goals:
-  - name: understand-electromagnetic-force
-    description: "Understand alternating current through analogy"
-    priority: PRIMARY
-    visibility: PUBLIC
-constraints:
-  - name: observation-before-theory
-    description: "Ground understanding in direct observation"
-    severity: HARD
-    visibility: PUBLIC
-briefing: |
-  Leonardo da Vinci, aged fifty-four, seated in a reading room outside of time.
-`;
-
-  const viewerPatternYaml = `
-category: deliberation
-type: debate
-name: adversarial-review
-description: "Structured adversarial debate"
-maxRounds: 7
-judge:
-  type: worker
-  name: arbiter
-  description: "Evaluates arguments"
-  capabilities: [argument-evaluation]
-termination:
-  - type: all-agreed
-    resolvedStatuses: [RESOLVED, ACCEPTED]
-agents:
-  - type: worker
-    name: proponent
-    description: "Argues in favour"
-    capabilities: [argumentation]
-  - type: worker
-    name: opponent
-    description: "Challenges the position"
-    capabilities: [critical-analysis]
-`;
 
   const combinedYaml = `# --- descriptor (eidos) ---\n${viewerDescriptorYaml.trim()}\n\n# --- pattern (agency) ---\n${viewerPatternYaml.trim()}`;
   const viewerContainer = document.getElementById('viewer-section');
@@ -1310,25 +686,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 2e–2h. Agent Viewer — with Orchestration Patterns
   // ═══════════════════════════════════════════════
-  const supervisorViewerYaml = `
-category: orchestration
-type: supervisor
-name: kyc-supervisor
-description: "Central supervisor routes verification tasks"
-routing:
-  type: llm-selected
-aggregation:
-  type: collect-all
-agents:
-  - type: worker
-    name: identity-verifier
-    description: "Verifies identity documents"
-    capabilities: [identity-verification]
-  - type: worker
-    name: financial-checker
-    description: "Checks financial records"
-    capabilities: [financial-analysis]
-`;
   const supervisorViewerData = parse(supervisorViewerYaml);
   const viewerSupervisor = document.createElement('agent-viewer');
   viewerSupervisor.data = {
@@ -1340,23 +697,6 @@ agents:
     `# agent-viewer with orchestration/supervisor\n${supervisorViewerYaml.trim()}`,
     () => viewerSupervisor);
 
-  const choreographyViewerYaml = `
-category: orchestration
-type: choreography
-name: incident-blackboard
-description: "Agents react to shared blackboard state"
-activation:
-  type: on-dispatch
-agents:
-  - type: worker
-    name: threat-detector
-    description: "Monitors for security threats"
-    capabilities: [threat-detection]
-  - type: worker
-    name: impact-assessor
-    description: "Assesses blast radius"
-    capabilities: [impact-analysis]
-`;
   const choreographyViewerData = parse(choreographyViewerYaml);
   const viewerChoreography = document.createElement('agent-viewer');
   viewerChoreography.data = {
@@ -1368,27 +708,6 @@ agents:
     `# agent-viewer with orchestration/choreography\n${choreographyViewerYaml.trim()}`,
     () => viewerChoreography);
 
-  const sagaViewerYaml = `
-category: orchestration
-type: saga
-name: order-fulfilment
-description: "Forward execution with compensating rollback"
-routing:
-  type: sequential
-agents:
-  - type: worker
-    name: reserve-inventory
-    description: "Reserves inventory"
-    capabilities: [inventory]
-  - type: worker
-    name: charge-payment
-    description: "Charges payment"
-    capabilities: [payment]
-  - type: worker
-    name: ship-order
-    description: "Initiates shipping"
-    capabilities: [logistics]
-`;
   const sagaViewerData = parse(sagaViewerYaml);
   const viewerSaga = document.createElement('agent-viewer');
   viewerSaga.data = {
@@ -1400,25 +719,6 @@ agents:
     `# agent-viewer with orchestration/saga\n${sagaViewerYaml.trim()}`,
     () => viewerSaga);
 
-  const decompositionViewerYaml = `
-category: orchestration
-type: decomposition
-name: research-planner
-description: "Decomposes complex tasks into sub-tasks"
-decomposition:
-  type: llm
-routing:
-  type: llm-selected
-agents:
-  - type: worker
-    name: literature-reviewer
-    description: "Reviews literature"
-    capabilities: [literature-review]
-  - type: worker
-    name: data-analyst
-    description: "Analyses datasets"
-    capabilities: [data-analysis]
-`;
   const decompositionViewerData = parse(decompositionViewerYaml);
   const viewerDecomposition = document.createElement('agent-viewer');
   viewerDecomposition.data = {
@@ -1525,98 +825,6 @@ agents:
   // ═══════════════════════════════════════════════
   // 6. Coordination Pipeline — Swim Lane View
   // ═══════════════════════════════════════════════
-  const coordinationYaml = `
-name: kyc-verification
-description: "KYC verification pipeline: classify → extract → verify → decide"
-agentCount: 4
-barrierCount: 2
-channelCount: 1
-phases:
-  - type: step
-    action: agent-delegate
-    target: doc-classifier
-    model: claude-sonnet-5
-    outputFormat: structured
-    params:
-      descriptor: document-classifier
-      params.documents: "\${params.applicationDocs}"
-      params.taxonomy: kyc-v3
-  - type: signal
-    name: docs-classified
-    description: fan-out to extractors
-  - type: parallel
-    lanes:
-      identity-extractor:
-        - action: agent-delegate
-          model: claude-opus-5
-          outputFormat: structured
-          drillDown: true
-          params:
-            descriptor: kyc-identity
-            docs: "\${from.identity_docs}"
-        - action: graphql
-          target: sanctions / screenEntity
-      financial-extractor:
-        - action: agent-delegate
-          model: claude-opus-5
-          outputFormat: structured
-          drillDown: true
-          params:
-            descriptor: kyc-financials
-            docs: "\${from.financial_docs}"
-        - action: rest
-          target: POST /api/aml/check
-      address-verifier:
-        - action: agent-delegate
-          model: claude-sonnet-5
-          outputFormat: structured
-          drillDown: true
-          params:
-            descriptor: kyc-address
-            docs: "\${from.address_docs}"
-        - action: mcp-call
-          target: geo-verify
-  - type: quorum
-    name: extraction-complete
-    required: 2
-    of: 3
-  - type: step
-    action: agent-delegate
-    target: risk-assessor
-    model: claude-opus-5
-    outputFormat: structured
-    drillDown: true
-    params:
-      descriptor: kyc-risk-decision
-      params.identity: "\${identity-extractor.result}"
-      params.financials: "\${financial-extractor.result}"
-      params.address: "\${address-verifier.result}"
-      params.riskPolicy: "\${params.riskTier}"
-    routing:
-      expression: "\${ risk-assessor.result.decision }"
-      cases:
-        - pattern: approve
-          step:
-            action: rest
-            target: POST /api/kyc/approve
-            channel: notify-compliance
-            icon: "✓"
-            iconColor: green
-        - pattern: escalate
-          step:
-            action: agent-delegate
-            target: senior-reviewer
-            model: claude-opus-5
-            icon: "⚠"
-            iconColor: amber
-        - pattern: reject
-          step:
-            action: rest
-            target: POST /api/kyc/reject
-            channel: notify-applicant
-            icon: "✕"
-            iconColor: red
-`;
 
   renderComponentSection('coordination-section', coordinationYaml, (data) => {
     const el = document.createElement('coordination-pipeline-view');
@@ -1678,53 +886,12 @@ phases:
 
 <script type="module">
 import './src/coordination-diff-view.js';
+import { parse } from 'yaml';
+import diffBeforeYaml from './fixtures/pipelines/kyc-diff-before.yaml?raw';
+import diffAfterYaml from './fixtures/pipelines/kyc-diff-after.yaml?raw';
 
-const diffOld = {
-  name: 'KYC Pipeline',
-  phases: [
-    { type: 'step', action: 'agent-delegate', target: 'doc-classifier', model: 'sonnet-5' },
-    { type: 'signal', name: 'docs-classified', description: 'fan-out to extractors' },
-    {
-      type: 'parallel',
-      lanes: {
-        'identity': [{ action: 'agent-delegate', target: 'id-extract' }],
-        'financial': [{ action: 'agent-delegate', target: 'fin-extract' }],
-        'address': [{ action: 'agent-delegate', target: 'addr-extract' }],
-      },
-    },
-    { type: 'quorum', name: 'extraction-complete', required: 2, of: 3 },
-    {
-      type: 'step', action: 'agent-delegate', target: 'risk-assessor',
-      model: 'opus-5', params: { descriptor: 'kyc-risk-decision' },
-    },
-  ],
-};
-
-const diffNew = {
-  name: 'KYC Pipeline',
-  phases: [
-    { type: 'step', action: 'agent-delegate', target: 'doc-classifier', model: 'sonnet-5' },
-    { type: 'signal', name: 'docs-classified', description: 'fan-out to extractors' },
-    {
-      type: 'parallel',
-      lanes: {
-        'identity': [{ action: 'agent-delegate', target: 'id-extract' }],
-        'financial': [{ action: 'agent-delegate', target: 'fin-extract' }],
-        'address': [{ action: 'agent-delegate', target: 'addr-extract' }],
-        'pep-screener': [{ action: 'agent-delegate', target: 'pep-screen' }],
-      },
-    },
-    { type: 'quorum', name: 'extraction-complete', required: 3, of: 4 },
-    {
-      type: 'step', action: 'agent-delegate', target: 'risk-assessor',
-      model: 'opus-5',
-      params: {
-        descriptor: 'kyc-risk-decision',
-        'params.pepResult': '${pep-screener.result}',
-      },
-    },
-  ],
-};
+const diffOld = parse(diffBeforeYaml);
+const diffNew = parse(diffAfterYaml);
 
 const diffEl = document.getElementById('diff-demo');
 diffEl.oldPipeline = diffOld;
