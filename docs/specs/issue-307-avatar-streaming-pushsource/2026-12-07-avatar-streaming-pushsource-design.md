@@ -6,7 +6,7 @@
 
 ## Summary
 
-Replace the avatar's raw WebSocket communication with a split transport architecture: EventStreamController (platform standard) for downstream JSON events (token deltas, responses, timing, errors) and a raw WebSocket for bidirectional audio (mic frames, TTS audio, phonemes) and session commands. This enables token-by-token streaming (typing-effect UX) and aligns the avatar with the platform's established push patterns.
+Replace the avatar's raw WebSocket communication with a split transport architecture: EventStream (pages-data) for downstream JSON events (token deltas, responses, timing, errors) and an optional raw WebSocket for bidirectional audio (mic frames, TTS audio, phonemes) and session commands. This enables token-by-token streaming (typing-effect UX) and aligns the avatar with the platform's established push patterns. Text-only mode (#306) omits the audio WebSocket entirely.
 
 ## Architecture
 
@@ -14,32 +14,32 @@ Replace the avatar's raw WebSocket communication with a split transport architec
 
 The avatar uses two transports, composed inside a single `AvatarStreamController`:
 
-1. **EventStreamController** (via EventStreamPool) — downstream JSON events. Topic-based routing via `avatar:{sessionId}:text` and `avatar:{sessionId}:meta`. Connection pooling shared with other push-driven components on the page.
+1. **EventStream** (via EventStreamPool) — downstream JSON events. Single multi-topic subscription to `avatar:{sessionId}:text` and `avatar:{sessionId}:meta`. Connection pooling shared with other push-driven components on the page.
 
-2. **Raw WebSocket** — bidirectional audio stream. Upstream: mic ArrayBuffer frames, session commands (start/stop/text as JSON text frames). Downstream: phoneme frames (JSON text), TTS audio (binary). Preserves WebSocket message ordering for phoneme→audio lipsync pairing.
+2. **Raw WebSocket** (optional — omitted in text-only mode) — bidirectional audio stream. Upstream: mic ArrayBuffer frames, session commands (start/stop/text as JSON text frames). Downstream: phoneme frames (JSON text), TTS audio (binary). Preserves WebSocket message ordering for phoneme→audio lipsync pairing.
 
 This follows the Pattern B (domain event notifications) architecture from issue-153. Pattern A (dataset mutations via PushSource) does not apply — avatar events are domain notifications, not dataset CRUD.
 
 ### Component Diagram
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                 AvatarStreamController               │
-│                (Lit ReactiveController)               │
-│                                                       │
-│  ┌─────────────────────┐  ┌──────────────────────┐   │
-│  │ EventStreamController│  │   Raw WebSocket      │   │
-│  │ (via EventStreamPool)│  │   (audio/phonemes/   │   │
-│  │                      │  │    commands)          │   │
-│  │ Topics:              │  │                      │   │
-│  │  avatar:{id}:text    │  │  ↑ mic ArrayBuffer   │   │
-│  │  avatar:{id}:meta    │  │  ↑ start/stop/text   │   │
-│  │                      │  │  ↓ phonemes (JSON)   │   │
-│  │  ↓ delta tokens      │  │  ↓ audio (binary)    │   │
-│  │  ↓ final response    │  └──────────────────────┘   │
-│  │  ↓ timing/errors     │                             │
-│  └─────────────────────┘                              │
-└─────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│                 AvatarStreamController                │
+│                (Lit ReactiveController)                │
+│                                                        │
+│  ┌────────────────────────┐  ┌──────────────────────┐ │
+│  │ EventStream             │  │ Raw WebSocket        │ │
+│  │ (via EventStreamPool)   │  │ (optional — audio/   │ │
+│  │                         │  │  phonemes/commands)  │ │
+│  │ Topics:                 │  │                      │ │
+│  │  avatar:{id}:text       │  │  ↑ mic ArrayBuffer   │ │
+│  │  avatar:{id}:meta       │  │  ↑ start/stop/text   │ │
+│  │                         │  │  ↓ phonemes (JSON)   │ │
+│  │  ↓ delta tokens         │  │  ↓ audio (binary)    │ │
+│  │  ↓ final response       │  └──────────────────────┘ │
+│  │  ↓ timing/errors        │                           │
+│  └────────────────────────┘                            │
+└──────────────────────────────────────────────────────┘
 ```
 
 ### Why Split Transport
@@ -48,9 +48,19 @@ EventConnection is JSON-only internally (`handleMessage` uses `JSON.parse`, `sen
 
 EventStreamPool provides ref-counted connection sharing — if a pages dashboard embeds avatar alongside other push-driven components (work-item-inbox, kpi-metric-row), they share one WebSocket via the pool. The audio WebSocket is session-specific and cannot be pooled (avatar-specific binary protocol).
 
+### Why EventStream, not EventStreamController
+
+EventStreamController is the standard Lit ReactiveController wrapper around EventStream, used by issue-153 Pattern B consumers. Avatar streaming cannot use it for two reasons:
+
+1. **Controller composition:** EventStreamController requires a `ReactiveControllerHost` and calls `host.addController(this)`. AvatarStreamController is itself a `ReactiveController` — it cannot be a host to child controllers. Using EventStream directly avoids this composition problem.
+
+2. **Sequential data integrity:** EventStreamController exposes events via `latest` (last event) and `all` (bounded buffer). With `batchEvents: true` (the default), multiple events in one RAF frame overwrite `latest` — only the last survives. For streaming text at 30-50 tokens/second, this silently drops tokens. EventStream's `onChange` callback fires synchronously per-event, allowing the controller to process each delta before the next one arrives.
+
+EventStream provides the same pool sharing, topic matching, and connection lifecycle as EventStreamController. The difference is lifecycle ownership: AvatarStreamController manages `connect()`/`disconnect()` explicitly in `hostConnected`/`hostDisconnected`.
+
 ## Wire Protocol
 
-### EventStreamController Path (downstream JSON events)
+### EventStream Path (downstream JSON events)
 
 Events use the EventConnection wire format (`{op, topic, seq, payload}`):
 
@@ -116,7 +126,7 @@ export type AvatarMessage =
   | { type: 'error'; message: string };
 ```
 
-### AvatarEventPayload — typed payload for EventStreamController
+### AvatarEventPayload — typed payload for EventStream
 
 ```typescript
 export type AvatarEventPayload =
@@ -127,6 +137,8 @@ export type AvatarEventPayload =
   | { type: 'timing'; cleanupMs: number; llmMs: number; ttsMs: number; totalMs: number }
   | { type: 'error'; message: string };
 ```
+
+**Extensibility for #302 and #304:** `AvatarEventPayload` will be extended with `tool-call` and `confirmation` variants when issues #302 (tool call visibility) and #304 (confirmation flow) are implemented. These are JSON domain events that flow through the same EventStream path. The existing `ToolCallTurn` and `ConfirmationTurn` types in `types.ts` define the render model; corresponding payload variants will carry the wire data. The single-topic EventStream design accommodates new event types without structural changes — dispatch is by `payload.type`, not by topic. The delta accumulation logic in `_processEvent` is a switch on `type` that is extended with new cases per event type.
 
 ## AvatarStreamController
 
@@ -147,26 +159,29 @@ export interface AvatarStreamHost extends ReactiveControllerHost {
 ```typescript
 export class AvatarStreamController implements ReactiveController {
   constructor(host: AvatarStreamHost, config: {
-    eventUrl: string;      // EventStreamController URL (e.g. '/ws/push')
-    audioWsUrl: string;    // Raw WebSocket URL (e.g. '/ws/avatar/audio')
+    eventUrl: string;      // EventStreamPool URL (e.g. '/ws/push')
+    audioWsUrl?: string;   // Raw WebSocket URL (e.g. '/ws/avatar/audio') — omit for text-only mode
     sessionId: string;     // Builds topics: 'avatar:{sessionId}:text', 'avatar:{sessionId}:meta'
+    configUrl?: string;    // REST config endpoint (default: '/api/avatar/config')
     reconnectMs?: number;
   });
 
   // Lifecycle
-  hostConnected(): void;   // connects both transports
-  hostDisconnected(): void; // disconnects both
+  hostConnected(): void;   // connects transports, fetches config
+  hostDisconnected(): void; // disconnects all
 
-  // Connection state — combined: 'connected' only when both are connected
+  // Connection state — see §Connection State Logic
   get connectionState(): 'connecting' | 'connected' | 'disconnected';
 
   // Commands (sent via raw WebSocket)
+  // If opts.llmModel or opts.ttsModel is omitted, the controller uses
+  // this.currentLlm / this.currentVoice as defaults (matches AvatarSession behaviour).
   sendText(text: string, opts?: { llmModel?: string; ttsModel?: string }): void;
   sendStart(opts: { sampleRate: number; llmModel?: string; ttsModel?: string }): void;
   sendStop(): void;
   sendAudio(buffer: ArrayBuffer): void;
 
-  // Config (local state)
+  // Config (local state — fetched internally in hostConnected)
   config: AvatarSessionConfig | null;
   get currentVoice(): string;
   get currentLlm(): string;
@@ -179,31 +194,91 @@ export class AvatarStreamController implements ReactiveController {
 
 ### Internal Composition
 
-- `_textStream`: `EventStreamController<AvatarEventPayload>` subscribed to `avatar:{sessionId}:text`
-- `_metaStream`: `EventStreamController<AvatarEventPayload>` subscribed to `avatar:{sessionId}:meta`
-- `_audioWs`: raw WebSocket to `audioWsUrl`, with reconnection logic (same as current `AvatarWsController._connect`)
+- `_eventStream`: `EventStream<AvatarEventPayload>` subscribed to `['avatar:{sessionId}:text', 'avatar:{sessionId}:meta']` — a single multi-topic stream via EventStreamPool. `maxBuffer: 500` provides ~10–15 seconds of headroom at streaming rates. Configured with `batchEvents: true` for rendering efficiency (RAF coalescing).
+- `_audioWs`: raw WebSocket to `audioWsUrl` (if provided), with reconnection logic (same as current `AvatarWsController._connect`). Null when `audioWsUrl` is omitted (text-only mode per #306).
+
+AvatarStreamController uses `EventStream` directly rather than `EventStreamController`. This is deliberate:
+- EventStreamController requires a `ReactiveControllerHost` and calls `host.addController(this)`. AvatarStreamController is itself a `ReactiveController`, not a host — it cannot own child controllers.
+- EventStream is a plain class with `connect()`/`disconnect()` and no host requirement. AvatarStreamController manages its lifecycle in `hostConnected`/`hostDisconnected`.
+- EventStream exposes `onChange` for per-event processing, which is essential for correct delta accumulation (see below).
 
 ### Delta Accumulation
 
-The controller handles EventStreamController events by inspecting `latest` on each host update:
+**Critical: per-event processing via `onChange`, not deferred `latest` inspection.**
+
+EventStream's `onChange` fires synchronously for each event within the same dispatch cycle. The controller processes each event immediately by reading `latest` in the callback — before the next event in the batch overwrites it.
+
+```typescript
+this._eventStream = new EventStream<AvatarEventPayload>(url, topics, {
+  batchEvents: true,
+  maxBuffer: 500,
+  onChange: () => {
+    this._processEvent(this._eventStream.latest!);
+    this._host.requestUpdate();
+  },
+});
+```
+
+With `batchEvents: true`, EventConnection queues events and dispatches them synchronously in a single `requestAnimationFrame` callback. Each dispatch sets `_latest` and calls `onChange` before the next event fires. Reading `latest` in `onChange` is therefore safe — it holds the current event, not a stale or overwritten value.
+
+**Why not `latest` in the Lit update cycle:** With N events in one RAF batch, Lit's `requestUpdate()` deduplicates to a single microtask update. By the time the update runs, `latest` holds only the Nth event — events 1 through N-1 are silently lost. This would cause jumpy, incomplete streaming instead of smooth token-by-token rendering. Processing in `onChange` avoids this entirely.
+
+**The `onChange` callback must remain synchronous.** Any `await` in the callback would yield control, allowing the next event to overwrite `latest` before it's processed.
+
+The `_processEvent` method applies turn accumulation rules:
 
 - **`delta`**: if last turn is `{role: 'avatar', status: 'partial'}`, append text to it. Otherwise push a new partial avatar turn.
 - **`response`**: if last turn is `{role: 'avatar', status: 'partial'}`, replace with final text. Otherwise push a new final avatar turn.
 - **`partial`**: if last turn is `{role: 'user', status: 'partial'}`, replace text. Otherwise push new partial user turn.
 - **`transcript`**: if last turn is `{role: 'user', status: 'partial'}`, replace with final text. Otherwise push new final user turn.
+- **`timing`**, **`error`**: dispatched to host via property updates (timing text, error state).
 
 The `role` field disambiguates replacement semantics (user partial: speech recognition replaces entire text) from append semantics (avatar partial: text grows with each delta).
 
-Rendering frequency at 30-50 tokens/second is managed by EventStreamController's `batchEvents` option (requestAnimationFrame coalescing) plus Lit's standard update batching.
+Rendering frequency at 30-50 tokens/second is managed by `batchEvents: true` (RAF coalescing) plus Lit's standard update batching — the host re-renders at most once per animation frame, even though `_processEvent` may have accumulated multiple deltas.
+
+### Phoneme→Audio Synchronisation
+
+Binary audio handling on the raw WebSocket preserves the existing synchronous viseme capture pattern from `AvatarWsController`:
+
+```typescript
+private async _handleBinaryMessage(data: Blob | ArrayBuffer): Promise<void> {
+  // Capture visemes SYNCHRONOUSLY before any yield point.
+  const myVisemes = this._pendingVisemes;
+  this._pendingVisemes = null;
+
+  const arrayBuf = data instanceof Blob ? await data.arrayBuffer() : data;
+  const audioBuf = await this._audioCtx.decodeAudioData(arrayBuf.slice(0));
+  // myVisemes is safe — subsequent phoneme messages write to _pendingVisemes,
+  // not myVisemes, because we captured and nulled before the first await.
+  this._host.avatarAudioQueue = [...this._host.avatarAudioQueue,
+    { audio: audioBuf, timeline: myVisemes?.length ? myVisemes : null }];
+  this._host.requestUpdate();
+}
+```
+
+This ordering is load-bearing: `_pendingVisemes` is captured and nulled before any `await`. If a subsequent phoneme message arrives while `decodeAudioData` is in progress, it sets a new `_pendingVisemes` without overwriting the already-captured `myVisemes`. Phoneme messages arrive as JSON text frames on the raw WebSocket, always preceding the matching binary audio frame. WebSocket message ordering within a single connection guarantees the phoneme→audio pairing.
 
 ### Connection State Logic
 
+Connection state depends on which transports are configured:
+
+**Full mode** (both EventStream and audio WebSocket):
 ```
 both connected          → 'connected'
 either connecting       → 'connecting'
 both disconnected       → 'disconnected'
 one connected, one not  → 'connecting'
 ```
+
+**Text-only mode** (`audioWsUrl` omitted — per #306):
+```
+EventStream connected     → 'connected'
+EventStream connecting    → 'connecting'
+EventStream disconnected  → 'disconnected'
+```
+
+When `audioWsUrl` is not provided, the audio WebSocket is not created and the connection state depends solely on EventStream status. The `casehub-avatar-panel.showAvatar` property controls which mode is used — when `showAvatar` is false, `audioWsUrl` should be omitted from the controller config.
 
 ## Component Changes
 
@@ -212,8 +287,10 @@ one connected, one not  → 'connecting'
 - Creates `AvatarStreamController` in `connectedCallback` (or receives one via property)
 - Implements `AvatarStreamHost` — owns `turns`, `avatarAudioQueue`, `connectionState`
 - Removes `AvatarSession` construction and all event listeners
-- Config fetch remains a separate REST call to `/api/avatar/config`, triggered by the controller in `hostConnected`
+- When `showAvatar` is false, omits `audioWsUrl` from the controller config (text-only mode)
 - Passes controller to speech and controls; passes data properties to transcript and avatar
+
+**Config lifecycle:** AvatarStreamController fetches config internally via REST (`/api/avatar/config`) in `hostConnected`. When the fetch completes, the controller sets `this.config` and calls `host.requestUpdate()`. The host re-renders, passing `controller.config` to `casehub-avatar-controls` as a property. No event-based notification (`avatar:config-loaded`) is needed — Lit's reactive update cycle handles propagation. The controller also initialises `currentVoice`, `currentLlm`, and `speed` from config defaults (matching current `AvatarSession._fetchConfig` behaviour).
 
 ### casehub-transcript (presentational)
 
@@ -237,7 +314,7 @@ one connected, one not  → 'connecting'
 
 - Property: `controller: AvatarStreamController` (replaces `session: AvatarSession`)
 - Calls `controller.setVoice()`, `controller.setLlm()`, `controller.setSpeed()`
-- Reads `controller.config` for select options
+- Reads `controller.config` for select options — rendered reactively via Lit property passing from the host, no event listener needed. Renders empty until `controller.config` is non-null (matches current `_config` guard in `render()`).
 
 ## Files Deleted
 
@@ -258,17 +335,22 @@ This is the same EventBroadcaster pattern issue-153 established. Backend PRs lan
 
 ## SSE Path
 
-Issue #307 and epic #301 require SSE+WebSocket transport interchangeability. With EventStreamController as the downstream abstraction, avatar gets SSE for free when pages adds an SSE transport option to EventStream. This is a contained pages enhancement (EventStream.connect() selects transport based on URL scheme or config) and should be tracked as a blocking issue on pages. The life app (casehubio/life#143) has a landed SSE endpoint that also requires this pages enhancement.
+Issue #307's description includes "Support both SSE and WebSocket as interchangeable transport backends." This implementation covers the WebSocket transport path via EventStream/EventStreamPool. SSE transport interchangeability is tracked separately as **#351** — a contained pages-data enhancement where `EventStream.connect()` selects transport based on URL scheme or config.
+
+**Scope clarification for #307:** This spec's implementation delivers token-by-token streaming via EventStream (WebSocket transport) and can be fully implemented and merged independently. Issue #351 adds SSE as an alternative transport — when it lands, avatar and life consumers get SSE support with no code changes (same EventStream API, different transport). The life app (casehubio/life#143) has a landed SSE endpoint that also depends on #351.
 
 ## Testing
 
 ### AvatarStreamController unit tests
 
 - Delta accumulation: `delta` → `delta` → `response` produces correct turn sequence
+- Batched delta accumulation: N events in one RAF frame all accumulate correctly (no token loss)
 - Connection state: combined state logic across both transports
-- Reconnection: raw WebSocket reconnects independently of EventStreamController
-- Phoneme→audio pairing: visemes captured before binary message processing
-- Config management: voice/LLM/speed state
+- Connection state (text-only): state depends solely on EventStream when audioWsUrl omitted
+- Reconnection: raw WebSocket reconnects independently of EventStream
+- Phoneme→audio pairing: visemes captured synchronously before binary message decode
+- Config fetch: config loaded in hostConnected, defaults initialised, host updated
+- Config defaults: sendText/sendStart include currentVoice/currentLlm when opts omitted
 
 ### Component unit tests
 
@@ -285,11 +367,16 @@ Issue #307 and epic #301 require SSE+WebSocket transport interchangeability. Wit
 ## References
 
 - `packages/avatar/src/avatar-session.ts` — current EventTarget-based session
-- `packages/avatar/dist/avatar-ws-controller.js` — current ReactiveController
-- `packages/avatar/src/types.ts` — AvatarMessage, ConversationTurn types
-- `.casehub-packages/packages/pages-data/dist/event-stream/` — EventStream, EventStreamPool
-- `.casehub-packages/packages/pages-component/dist/controller/event-stream-controller.js` — EventStreamController
-- `.casehub-packages/packages/pages-data/dist/dataset/external/sources/event-connection.js` — EventConnection (JSON-only transport)
+- `packages/avatar/src/avatar-ws-controller.ts` — current ReactiveController (in .casehub-packages)
+- `packages/avatar/src/types.ts` — AvatarMessage, ConversationTurn, ToolCallTurn, ConfirmationTurn types
+- `.casehub-packages/packages/pages-data/src/event-stream/event-stream.ts` — EventStream (direct use)
+- `.casehub-packages/packages/pages-data/src/event-stream/event-stream-pool.ts` — EventStreamPool (connection sharing)
+- `.casehub-packages/packages/pages-data/src/dataset/external/sources/event-connection.ts` — EventConnection (JSON-only transport, batchEvents/RAF coalescing)
+- `.casehub-packages/packages/pages-component/src/controller/event-stream-controller.ts` — EventStreamController (not used — see §Internal Composition for rationale)
 - Issue-153 spec — Pattern A (PushSource) vs Pattern B (EventStreamController) distinction
 - casehubio/casehub-mosaic#301 — parent epic
+- casehubio/casehub-mosaic#302 — tool call visibility (future AvatarEventPayload extension)
+- casehubio/casehub-mosaic#304 — confirmation flow (future AvatarEventPayload extension)
+- casehubio/casehub-mosaic#306 — text-only mode (audioWsUrl optional)
+- casehubio/casehub-mosaic#351 — SSE transport option (deferred from #307)
 - casehubio/life#143 — SSE endpoint dependency
