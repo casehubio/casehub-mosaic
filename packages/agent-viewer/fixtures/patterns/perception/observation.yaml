@@ -1,0 +1,31 @@
+# Source: curated (no standalone agency YAML fixture for observation)
+# Domain: case entity observation with tiered rendering
+category: perception
+type: observation
+name: case-world-observer
+description: "Observes case entities with tiered rendering based on item count"
+world:
+  actions:
+    - inspect
+    - query
+    - monitor
+    - annotate
+  entities:
+    claim:
+      fields: [amount, status, category]
+    policy:
+      fields: [coverage, exclusions]
+  sections:
+    - type: entity-group
+      requiredTags: [active, priority]
+    - type: text
+    - type: item-list
+      resolutions: [auto, manual, escalated]
+  pipeline:
+    - extract
+    - filter
+    - rank
+    - deduplicate
+  renderer:
+    verbatimThreshold: 5
+    groupedThreshold: 20

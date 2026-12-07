@@ -1,0 +1,36 @@
+# Source: curated (no agency YAML fixture for decomposition)
+# Domain: research task decomposition
+category: orchestration
+type: decomposition
+name: research-planner
+description: "Decomposes complex research tasks into specialist sub-tasks"
+decomposition:
+  type: llm
+routing:
+  type: llm-selected
+aggregation:
+  type: collect-all
+termination:
+  - type: goal-reached
+failurePolicy:
+  onRoutingFailure: RETRY_BROADER
+  onDeadlock: ESCALATE
+  replanPolicy:
+    maxReplans: 3
+    fallbackAction: ESCALATE
+agents:
+  - type: worker
+    name: literature-reviewer
+    description: "Reviews academic literature and extracts key findings"
+    capabilities: [literature-review, citation-analysis]
+    model: claude-opus-5
+  - type: worker
+    name: data-analyst
+    description: "Analyses datasets and produces statistical summaries"
+    capabilities: [data-analysis, statistics]
+    model: claude-sonnet-5
+  - type: worker
+    name: synthesis-writer
+    description: "Synthesises findings into coherent narrative"
+    capabilities: [writing, synthesis]
+    model: claude-opus-5

@@ -1,0 +1,6 @@
+# Source: curated (no standalone agency YAML fixture for playbook/sequence)
+# Domain: deployment pipeline
+category: playbook
+type: sequence
+name: deploy-pipeline
+description: "Sequential deployment pipeline: build → test → stage → canary → promote"

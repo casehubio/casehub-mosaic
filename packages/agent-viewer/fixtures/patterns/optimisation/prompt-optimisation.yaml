@@ -1,0 +1,42 @@
+# Source: curated (no standalone agency YAML fixture for prompt-optimisation)
+# Domain: risk assessment and triage prompt tuning
+category: optimisation
+type: prompt-optimisation
+name: risk-prompt-tuning
+description: "Optimises prompts for risk assessment and triage tasks"
+pipelines:
+  risk-assessment:
+    signature:
+      id: risk-v1
+      baseSystemPrompt: "Assess risk factors for the given insurance case, considering policy terms, claim history, and external signals."
+    optimiser:
+      type: few-shot
+      diversityStrategy: max-marginal
+    config:
+      maxExamples: 10
+      minQualityThreshold: 0.7
+      minOutcomeCount: 50
+    safety:
+      qualityFloor: 0.5
+      maxExperimentCycles: 100
+      circuitBreakerThreshold: 0.3
+    confidenceScorer:
+      type: composite
+    examples:
+      - input: "claim-1234"
+        output: "high-risk"
+        outcome: correct
+        qualityScore: 0.92
+      - input: "claim-5678"
+        output: "low-risk"
+        outcome: correct
+        qualityScore: 0.88
+      - input: "claim-9012"
+        output: "medium-risk"
+        outcome: incorrect
+        qualityScore: 0.45
+  triage:
+    signature:
+      id: triage-v2
+    optimiser:
+      type: instruction

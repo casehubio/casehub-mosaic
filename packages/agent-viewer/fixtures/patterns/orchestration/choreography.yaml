@@ -1,0 +1,32 @@
+# Source: curated (no agency YAML fixture for choreography)
+# Domain: incident response blackboard
+category: orchestration
+type: choreography
+name: incident-blackboard
+description: "Agents react to shared blackboard state changes — no central controller"
+activation:
+  type: on-dispatch
+aggregation:
+  type: collect-all
+termination:
+  - type: convergence
+  - type: max-iterations
+failurePolicy:
+  onRoutingFailure: FAIL
+  onDeadlock: ESCALATE
+agents:
+  - type: worker
+    name: threat-detector
+    description: "Monitors event stream for security threat indicators"
+    capabilities: [threat-detection, anomaly-detection]
+    model: claude-sonnet-5
+  - type: worker
+    name: impact-assessor
+    description: "Assesses blast radius and affected systems"
+    capabilities: [impact-analysis, dependency-mapping]
+    model: claude-opus-5
+  - type: worker
+    name: remediation-planner
+    description: "Plans and prioritises remediation steps"
+    capabilities: [remediation, incident-response]
+    model: claude-opus-5
