@@ -5,8 +5,8 @@ import type { AvatarStreamController, AvatarSessionConfig } from './avatar-strea
 @customElement('casehub-avatar-controls')
 export class CasehubAvatarControls extends LitElement {
   @property({ attribute: false }) controller: AvatarStreamController | null = null;
+  @property({ attribute: false }) config: AvatarSessionConfig | null = null;
 
-  @state() private _config: AvatarSessionConfig | null = null;
   @state() private _voice = '';
   @state() private _llm = '';
   @state() private _speed = 0.9;
@@ -26,14 +26,13 @@ export class CasehubAvatarControls extends LitElement {
   }
 
   protected override updated(changed: Map<string, unknown>) {
-    if (changed.has('controller')) {
+    if (changed.has('controller') || changed.has('config')) {
       this._syncFromController();
     }
   }
 
   private _syncFromController() {
     if (!this.controller) return;
-    this._config = this.controller.config;
     this._voice = this.controller.currentVoice;
     this._llm = this.controller.currentLlm;
     this._speed = this.controller.speed;
@@ -44,9 +43,9 @@ export class CasehubAvatarControls extends LitElement {
   private _onSpeedChange(e: Event) { this.controller?.setSpeed(parseFloat((e.target as HTMLInputElement).value)); }
 
   private _groupVoicesByEngine() {
-    if (!this._config?.voices) return [];
+    if (!this.config?.voices) return [];
     const groups = new Map<string, Array<{ id: string; label: string }>>();
-    for (const v of this._config.voices) {
+    for (const v of this.config.voices) {
       if (!groups.has(v.engine)) groups.set(v.engine, []);
       groups.get(v.engine)!.push(v);
     }
@@ -54,12 +53,12 @@ export class CasehubAvatarControls extends LitElement {
   }
 
   protected override render() {
-    if (!this._config) return html``;
+    if (!this.config) return html``;
     const voiceGroups = this._groupVoicesByEngine();
     return html`
-      ${this._config.llms?.length ? html`
+      ${this.config.llms?.length ? html`
         <label>LLM: <select data-control="llm" @change=${this._onLlmChange}>
-          ${this._config.llms.map(l => html`<option value=${l.id} ?selected=${this._llm === l.id}>${l.label}</option>`)}
+          ${this.config.llms.map(l => html`<option value=${l.id} ?selected=${this._llm === l.id}>${l.label}</option>`)}
         </select></label>
       ` : ''}
       <label>Voice: <select data-control="voice" @change=${this._onVoiceChange}>
@@ -70,7 +69,7 @@ export class CasehubAvatarControls extends LitElement {
         `)}
       </select></label>
       <label>Speed: <input type="range"
-        min=${this._config.minPlaybackRate ?? 0.6} max="1.4" step="0.05"
+        min=${this.config.minPlaybackRate ?? 0.6} max="1.4" step="0.05"
         .value=${String(this._speed)}
         @input=${this._onSpeedChange}>
         <span>${this._speed}x</span></label>

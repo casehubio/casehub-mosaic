@@ -258,4 +258,15 @@ describe('AvatarStreamController', () => {
       expect(ctrl.speed).toBe(0.9);
     });
   });
+
+  describe('validation', () => {
+    it('throws on empty sessionId', () => {
+      const host = createMockHost();
+      expect(() => new AvatarStreamController(host, {
+        eventUrl: 'ws://test/push',
+        commandUrl: '/api/avatar/session',
+        sessionId: '',
+      })).toThrow('AvatarStreamController requires a non-empty sessionId');
+    });
+  });
 });

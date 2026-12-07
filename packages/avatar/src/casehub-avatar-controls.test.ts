@@ -36,6 +36,7 @@ describe('casehub-avatar-controls', () => {
   async function createElement(controller: any) {
     const el = document.createElement('casehub-avatar-controls') as any;
     el.controller = controller;
+    el.config = controller.config;
     document.body.appendChild(el);
     await el.updateComplete;
     return el;
