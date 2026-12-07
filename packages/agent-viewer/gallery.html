@@ -94,6 +94,24 @@
     color: var(--blue);
     border-bottom-color: var(--blue);
   }
+  .source-btn {
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    font-family: inherit;
+    transition: color 0.15s, background 0.15s;
+  }
+  .source-btn:hover { color: var(--text); }
+  .source-btn.active {
+    color: var(--blue);
+    background: rgba(137,180,250,0.12);
+    border-color: var(--blue);
+  }
   .tab-content {
     display: none;
     padding: 12px;
@@ -124,6 +142,15 @@
 <h1>Agent Viewer — Component Gallery</h1>
 <p class="subtitle">Pattern and agent descriptor rendering from agency YAML. Each section shows the component and the YAML source.</p>
 
+<div id="source-controls" style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+  <span style="font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Data source:</span>
+  <button id="btn-fixtures" class="source-btn active" aria-pressed="true">Fixtures</button>
+  <button id="btn-live" class="source-btn" aria-pressed="false">Live API</button>
+  <span id="connection-dot" style="display:none;width:8px;height:8px;border-radius:50%;margin-left:4px;" role="status" aria-label="API connection status"></span>
+  <input id="api-url" type="text" value="http://localhost:8080" placeholder="Base URL"
+         style="display:none;font-size:12px;padding:4px 8px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:monospace;width:240px;" aria-label="API base URL">
+  <span id="source-warning" style="display:none;font-size:11px;color:var(--amber);" role="alert"></span>
+</div>
 
 <!-- ═══════════════════════════════════════════════════════ -->
 <h2>1. Eidos — Agent Identity View</h2>
@@ -311,6 +338,7 @@
   import './src/agent-viewer.ts';
   import './src/coordination-pipeline-view.ts';
   import { parse } from 'yaml';
+  import { PatternClient, MockPatternClient } from '@casehubio/mosaic-core';
 
   // ── YAML Fixture Imports ──
   import eidosYaml from './fixtures/eidos/leonardo.eidos.yaml?raw';
@@ -348,6 +376,70 @@
   import decompositionViewerYaml from './fixtures/viewer/decomposition-compact.viewer.yaml?raw';
 
   import coordinationYaml from './fixtures/pipelines/kyc-verification.pipeline.yaml?raw';
+
+  // ── Pattern Source Toggle ──
+  const fixtureMap = new Map(Object.entries({
+    'kyc-supervisor': parse(supervisorYaml),
+    'choreography-verification': parse(choreographyYaml),
+    'saga-claims': parse(sagaYaml),
+    'decomposition-triage': parse(decompositionYaml),
+    'voting-convergence': parse(votingYaml),
+    'debate-review': parse(debateYaml),
+    'negotiation-exchange': parse(negotiationYaml),
+    'coalition-coverage': parse(coalitionYaml),
+    'normative-arbitration': parse(normativeYaml),
+    'judgment-gate': parse(judgmentYaml),
+    'oversight-governance': parse(oversightYaml),
+    'summarisation-perception': parse(summarisationYaml),
+    'observation-perception': parse(observationYaml),
+    'narrative-perception': parse(narrativeYaml),
+    'prompt-optimisation': parse(promptOptYaml),
+    'cognition-social': parse(cognitionYaml),
+    'memory-hygiene-social': parse(memoryHygieneYaml),
+    'sequence-playbook': parse(playbookYaml),
+  }));
+
+  let patternSource = new MockPatternClient(fixtureMap);
+
+  const btnFixtures = document.getElementById('btn-fixtures');
+  const btnLive = document.getElementById('btn-live');
+  const connectionDot = document.getElementById('connection-dot');
+  const apiUrlInput = document.getElementById('api-url');
+  const sourceWarning = document.getElementById('source-warning');
+
+  btnFixtures.addEventListener('click', () => {
+    patternSource = new MockPatternClient(fixtureMap);
+    btnFixtures.classList.add('active');
+    btnFixtures.setAttribute('aria-pressed', 'true');
+    btnLive.classList.remove('active');
+    btnLive.setAttribute('aria-pressed', 'false');
+    connectionDot.style.display = 'none';
+    apiUrlInput.style.display = 'none';
+    sourceWarning.style.display = 'none';
+  });
+
+  btnLive.addEventListener('click', async () => {
+    const baseUrl = apiUrlInput.value.trim() || 'http://localhost:8080';
+    patternSource = new PatternClient({ baseUrl });
+    btnLive.classList.add('active');
+    btnLive.setAttribute('aria-pressed', 'true');
+    btnFixtures.classList.remove('active');
+    btnFixtures.setAttribute('aria-pressed', 'false');
+    connectionDot.style.display = 'inline-block';
+    apiUrlInput.style.display = 'inline-block';
+
+    try {
+      await fetch(`${baseUrl}/api/case-definitions`);
+      connectionDot.style.background = 'var(--green)';
+      connectionDot.setAttribute('aria-label', 'API connected');
+      sourceWarning.style.display = 'none';
+    } catch {
+      connectionDot.style.background = 'var(--red)';
+      connectionDot.setAttribute('aria-label', 'API disconnected');
+      sourceWarning.textContent = 'Server not reachable — components will show errors. Start engine or switch to Fixtures.';
+      sourceWarning.style.display = 'inline';
+    }
+  });
 
   // ── Syntax highlighting for YAML source ──
   function highlightYaml(text) {
