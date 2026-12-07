@@ -25,7 +25,9 @@ export default defineConfig({
       // Pages packages
       { find: '@casehubio/pages-table', replacement: resolve(projectRoot, '.casehub-packages/packages/pages-table/src') },
       { find: '@casehubio/pages-primitives', replacement: resolve(projectRoot, '.casehub-packages/packages/pages-primitives/src') },
-      { find: '@casehubio/pages-diagram-core', replacement: resolve(projectRoot, '.casehub-packages/packages/pages-diagram-core/src') },
+      { find: '@casehubio/pages-diagram-core', replacement: resolve(projectRoot, '.casehub-packages/packages/pages-diagram-core/dist') },
+      { find: '@casehubio/pages-code-editor', replacement: resolve(projectRoot, '.casehub-packages/packages/pages-code-editor/dist') },
+      { find: '@casehubio/pages-editor-core', replacement: resolve(projectRoot, '.casehub-packages/packages/pages-editor-core/dist') },
       { find: /^@casehubio\/graph-renderer\/(.*)/, replacement: resolve(projectRoot, '.casehub-packages/packages/graph-renderer/src/$1') },
       { find: '@casehubio/graph-renderer', replacement: resolve(projectRoot, '.casehub-packages/packages/graph-renderer/src') },
       { find: /^@casehubio\/graph-core\/(.*)/, replacement: resolve(projectRoot, '.casehub-packages/packages/graph-core/src/$1') },

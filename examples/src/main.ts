@@ -50,6 +50,7 @@ const PAGE_MODULES = [
   './pages/contributor-workbench-page.js',
   './pages/swf-diagram-page.js',
   './pages/casehub-diagram-page.js',
+  './pages/casehub-diagram-with-source-page.js',
   './pages/diagram-workbench-page.js',
   './pages/diagram-export-page.js',
   './pages/org-diagram-page.js',
