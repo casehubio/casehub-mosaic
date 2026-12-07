@@ -1,4 +1,4 @@
-import { LitElement, html, nothing, type TemplateResult } from 'lit';
+import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import {
@@ -109,6 +109,10 @@ export interface OrgDiagramProps {
 
 @customElement('agency-org-diagram')
 export class AgencyOrgDiagram extends DiagramBaseMixin(LitElement) {
+  static override styles = css`
+    :host { display: block; min-height: 400px; }
+  `;
+
   @property({ attribute: 'selection-topic' }) selectionTopic = '';
   @property() layoutStrategy: OrgLayoutStrategy | 'auto' = 'auto';
   @property({ type: Object }) agents: Record<string, AgentDescriptor> | undefined;
@@ -560,14 +564,14 @@ export class AgencyOrgDiagram extends DiagramBaseMixin(LitElement) {
           @toolbar-export=${(e: CustomEvent<{ format: 'svg' | 'png' }>) => this._exportDiagram(e.detail.format)}
         ></agency-org-diagram-toolbar>
         <div style="display:flex;flex:1;overflow:hidden;">
-          ${this._paletteOpen ? html`
+          ${!this.readonly && this._paletteOpen ? html`
             <div style="border-right:1px solid var(--pages-neutral-4,#e5e7eb);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;">
               ${this._renderDockHeader('Stencils', 'left')}
               <div style="padding:2px 4px;">
                 ${this._renderStencilPalette()}
               </div>
             </div>
-          ` : this._renderCollapsedDock('Stencils', '⊞', 'left')}
+          ` : !this.readonly ? this._renderCollapsedDock('Stencils', '⊞', 'left') : nothing}
           <div style="position:relative;flex:1;height:100%;min-width:0;" @pointerdown=${this._onCanvasPointerDown}>
             <graph-canvas-core
               .nodes=${this._nodes}
@@ -583,7 +587,7 @@ export class AgencyOrgDiagram extends DiagramBaseMixin(LitElement) {
             ></graph-canvas-core>
             ${this._renderNodePicker()}
           </div>
-          ${this._propertiesOpen ? html`
+          ${!this.readonly && this._propertiesOpen ? html`
             <div style="width:300px;border-left:1px solid var(--pages-neutral-4,#e5e7eb);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;">
               ${this._renderDockHeader('Properties', 'right')}
               ${hasSelection ? html`
@@ -596,7 +600,7 @@ export class AgencyOrgDiagram extends DiagramBaseMixin(LitElement) {
                 </div>
               `}
             </div>
-          ` : this._renderCollapsedDock('Properties', '☰', 'right')}
+          ` : !this.readonly ? this._renderCollapsedDock('Properties', '☰', 'right') : nothing}
         </div>
         <div style="display:flex;align-items:center;gap:6px;padding:6px 8px 2px 8px;flex-shrink:0;">
           ${this._derivedData?.escalationChains.length ? html`
