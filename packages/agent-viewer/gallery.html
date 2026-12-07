@@ -313,41 +313,41 @@
   import { parse } from 'yaml';
 
   // ── YAML Fixture Imports ──
-  import eidosYaml from './fixtures/eidos/leonardo.yaml?raw';
-  import viewerDescriptorYaml from './fixtures/eidos/leonardo-compact.yaml?raw';
+  import eidosYaml from './fixtures/eidos/leonardo.eidos.yaml?raw';
+  import viewerDescriptorYaml from './fixtures/eidos/leonardo-compact.eidos.yaml?raw';
 
-  import votingYaml from './fixtures/patterns/deliberation/voting.yaml?raw';
-  import debateYaml from './fixtures/patterns/deliberation/debate.yaml?raw';
-  import negotiationYaml from './fixtures/patterns/deliberation/negotiation.yaml?raw';
-  import coalitionYaml from './fixtures/patterns/deliberation/coalition.yaml?raw';
-  import normativeYaml from './fixtures/patterns/deliberation/normative.yaml?raw';
+  import votingYaml from './fixtures/patterns/deliberation/voting.pattern.yaml?raw';
+  import debateYaml from './fixtures/patterns/deliberation/debate.pattern.yaml?raw';
+  import negotiationYaml from './fixtures/patterns/deliberation/negotiation.pattern.yaml?raw';
+  import coalitionYaml from './fixtures/patterns/deliberation/coalition.pattern.yaml?raw';
+  import normativeYaml from './fixtures/patterns/deliberation/normative.pattern.yaml?raw';
 
-  import judgmentYaml from './fixtures/patterns/governance/judgment.yaml?raw';
-  import oversightYaml from './fixtures/patterns/governance/oversight.yaml?raw';
+  import judgmentYaml from './fixtures/patterns/governance/judgment.pattern.yaml?raw';
+  import oversightYaml from './fixtures/patterns/governance/oversight.pattern.yaml?raw';
 
-  import supervisorYaml from './fixtures/patterns/orchestration/supervisor.yaml?raw';
-  import choreographyYaml from './fixtures/patterns/orchestration/choreography.yaml?raw';
-  import sagaYaml from './fixtures/patterns/orchestration/saga.yaml?raw';
-  import decompositionYaml from './fixtures/patterns/orchestration/decomposition.yaml?raw';
+  import supervisorYaml from './fixtures/patterns/orchestration/supervisor.pattern.yaml?raw';
+  import choreographyYaml from './fixtures/patterns/orchestration/choreography.pattern.yaml?raw';
+  import sagaYaml from './fixtures/patterns/orchestration/saga.pattern.yaml?raw';
+  import decompositionYaml from './fixtures/patterns/orchestration/decomposition.pattern.yaml?raw';
 
-  import summarisationYaml from './fixtures/patterns/perception/summarisation.yaml?raw';
-  import observationYaml from './fixtures/patterns/perception/observation.yaml?raw';
-  import narrativeYaml from './fixtures/patterns/perception/narrative.yaml?raw';
+  import summarisationYaml from './fixtures/patterns/perception/summarisation.pattern.yaml?raw';
+  import observationYaml from './fixtures/patterns/perception/observation.pattern.yaml?raw';
+  import narrativeYaml from './fixtures/patterns/perception/narrative.pattern.yaml?raw';
 
-  import promptOptYaml from './fixtures/patterns/optimisation/prompt-optimisation.yaml?raw';
+  import promptOptYaml from './fixtures/patterns/optimisation/prompt-optimisation.pattern.yaml?raw';
 
-  import cognitionYaml from './fixtures/patterns/social/cognition.yaml?raw';
-  import memoryHygieneYaml from './fixtures/patterns/social/memory-hygiene.yaml?raw';
+  import cognitionYaml from './fixtures/patterns/social/cognition.pattern.yaml?raw';
+  import memoryHygieneYaml from './fixtures/patterns/social/memory-hygiene.pattern.yaml?raw';
 
-  import playbookYaml from './fixtures/patterns/playbook/sequence.yaml?raw';
+  import playbookYaml from './fixtures/patterns/playbook/sequence.pattern.yaml?raw';
 
-  import viewerPatternYaml from './fixtures/viewer/debate-compact.yaml?raw';
-  import supervisorViewerYaml from './fixtures/viewer/supervisor-compact.yaml?raw';
-  import choreographyViewerYaml from './fixtures/viewer/choreography-compact.yaml?raw';
-  import sagaViewerYaml from './fixtures/viewer/saga-compact.yaml?raw';
-  import decompositionViewerYaml from './fixtures/viewer/decomposition-compact.yaml?raw';
+  import viewerPatternYaml from './fixtures/viewer/debate-compact.viewer.yaml?raw';
+  import supervisorViewerYaml from './fixtures/viewer/supervisor-compact.viewer.yaml?raw';
+  import choreographyViewerYaml from './fixtures/viewer/choreography-compact.viewer.yaml?raw';
+  import sagaViewerYaml from './fixtures/viewer/saga-compact.viewer.yaml?raw';
+  import decompositionViewerYaml from './fixtures/viewer/decomposition-compact.viewer.yaml?raw';
 
-  import coordinationYaml from './fixtures/pipelines/kyc-verification.yaml?raw';
+  import coordinationYaml from './fixtures/pipelines/kyc-verification.pipeline.yaml?raw';
 
   // ── Syntax highlighting for YAML source ──
   function highlightYaml(text) {
@@ -887,8 +887,8 @@
 <script type="module">
 import './src/coordination-diff-view.js';
 import { parse } from 'yaml';
-import diffBeforeYaml from './fixtures/pipelines/kyc-diff-before.yaml?raw';
-import diffAfterYaml from './fixtures/pipelines/kyc-diff-after.yaml?raw';
+import diffBeforeYaml from './fixtures/pipelines/kyc-diff-before.pipeline.yaml?raw';
+import diffAfterYaml from './fixtures/pipelines/kyc-diff-after.pipeline.yaml?raw';
 
 const diffOld = parse(diffBeforeYaml);
 const diffNew = parse(diffAfterYaml);

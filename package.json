@@ -40,6 +40,7 @@
     "test": "yarn workspaces foreach -A run test",
     "clean": "yarn workspaces foreach -A run clean",
     "aria-check": "node scripts/aria-check.mjs",
+    "yaml-naming-check": "node scripts/yaml-naming-check.mjs",
     "examples": "yarn --cwd examples dev"
   },
   "dependencies": {
