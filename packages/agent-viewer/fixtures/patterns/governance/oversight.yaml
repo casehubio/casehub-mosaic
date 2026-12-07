@@ -1,0 +1,15 @@
+# Source: curated (no agency YAML fixture for oversight)
+# Domain: deployment readiness gate
+category: governance
+type: oversight
+name: deployment-gate
+description: "Reviews deployment readiness before production release"
+agents:
+  - type: worker
+    name: compliance-checker
+    description: "Verifies compliance rules and regulatory frameworks"
+    capabilities: [compliance-checking, regulatory-review]
+  - type: human
+    name: release-manager
+    description: "Final human approval for production deployments"
+    capabilities: [deployment-approval]

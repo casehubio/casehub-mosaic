@@ -1,0 +1,31 @@
+# Source: agency/agentic-yaml/src/test/resources/patterns/debate.yaml
+# Added: category field (mosaic concept, deterministic from type)
+category: deliberation
+type: debate
+name: adversarial-review
+description: "Structured adversarial debate between proponent and opponent with arbiter judgment"
+task: deliberation
+maxRounds: 7
+judge:
+  type: worker
+  name: arbiter
+  description: "Evaluates arguments from both sides and renders a final verdict"
+  capabilities: [argument-evaluation, verdict-rendering]
+  model: claude-opus-5
+termination:
+  - type: all-agreed
+    resolvedStatuses: [RESOLVED, ACCEPTED]
+  - type: max-iterations
+    iterations: 14
+failurePolicy:
+  onRoutingFailure: FAIL
+  onDeadlock: ESCALATE
+agents:
+  - type: worker
+    name: proponent
+    description: "Argues in favour of the proposed position with supporting evidence"
+    capabilities: [argumentation, evidence-gathering]
+  - type: worker
+    name: opponent
+    description: "Challenges the proposed position and identifies weaknesses"
+    capabilities: [critical-analysis, counter-argumentation]

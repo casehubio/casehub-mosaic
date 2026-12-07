@@ -1,0 +1,26 @@
+# Source: curated (no complete agency YAML fixture for negotiation)
+# Domain: contract terms negotiation
+category: deliberation
+type: negotiation
+name: contract-terms
+description: "Agents negotiate contract terms through proposals and counter-proposals"
+maxRounds: 5
+aggregation:
+  type: majority-vote
+termination:
+  - type: all-agreed
+  - type: max-iterations
+failurePolicy:
+  onRoutingFailure: FAIL
+  onDeadlock: ESCALATE
+agents:
+  - type: worker
+    name: buyer-agent
+    description: "Represents buyer interests and budget constraints"
+    capabilities: [negotiation, cost-analysis]
+    model: claude-opus-5
+  - type: worker
+    name: seller-agent
+    description: "Represents seller interests and margin targets"
+    capabilities: [negotiation, pricing]
+    model: claude-opus-5
