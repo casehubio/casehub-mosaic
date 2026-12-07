@@ -378,8 +378,8 @@ export class AgentRelationshipEditor extends LitElement {
       </div>
 
       ${this._viewTab === 'diagram' ? html`
-        <div role="tabpanel" id="panel-diagram" aria-labelledby="tab-diagram">
-          <agency-org-diagram readonly .yaml=${this._effectiveYaml} .agents=${this.agents} .selectionTopic=${'relationship-editor:diagram:agent-selected'}></agency-org-diagram>
+        <div role="tabpanel" id="panel-diagram" aria-labelledby="tab-diagram" style="height:500px;">
+          <agency-org-diagram readonly style="width:100%;height:100%;" .yaml=${this._effectiveYaml} .agents=${this.agents} .selectionTopic=${'relationship-editor:diagram:agent-selected'}></agency-org-diagram>
         </div>
       ` : html`
         <div role="tabpanel" id="panel-table" aria-labelledby="tab-table">
