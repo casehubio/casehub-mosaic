@@ -55,9 +55,18 @@ export type AvatarMessage =
   | { type: 'start'; sampleRate: number; llmModel?: string; ttsModel?: string }
   | { type: 'stop' }
   | { type: 'text'; text: string; llmModel?: string; ttsModel?: string }
+  | { type: 'delta'; text: string }
   | { type: 'partial'; text: string }
   | { type: 'transcript'; text: string }
   | { type: 'response'; text: string }
   | { type: 'phonemes'; data: VisemeFrame[] }
+  | { type: 'timing'; cleanupMs: number; llmMs: number; ttsMs: number; totalMs: number }
+  | { type: 'error'; message: string };
+
+export type AvatarEventPayload =
+  | { type: 'delta'; text: string }
+  | { type: 'partial'; text: string }
+  | { type: 'transcript'; text: string }
+  | { type: 'response'; text: string }
   | { type: 'timing'; cleanupMs: number; llmMs: number; ttsMs: number; totalMs: number }
   | { type: 'error'; message: string };

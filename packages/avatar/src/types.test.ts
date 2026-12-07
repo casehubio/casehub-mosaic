@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { VisemeFrame, ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn, AvatarMessage } from './types.js';
+import type { VisemeFrame, ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn, AvatarMessage, AvatarEventPayload } from './types.js';
 
 describe('Avatar types', () => {
   it('VisemeFrame has required fields', () => {
@@ -84,6 +84,29 @@ describe('Avatar types', () => {
     const msg: AvatarMessage = { type: 'partial', text: 'hello' };
     if (msg.type === 'partial') {
       expect(msg.text).toBe('hello');
+    }
+  });
+
+  it('AvatarMessage accepts delta type', () => {
+    const msg: AvatarMessage = { type: 'delta', text: 'Hello' };
+    expect(msg.type).toBe('delta');
+    expect(msg.text).toBe('Hello');
+  });
+
+  it('AvatarEventPayload discriminates on type field', () => {
+    const payload: AvatarEventPayload = { type: 'delta', text: 'token' };
+    if (payload.type === 'delta') {
+      expect(payload.text).toBe('token');
+    }
+
+    const timing: AvatarEventPayload = { type: 'timing', cleanupMs: 10, llmMs: 200, ttsMs: 100, totalMs: 310 };
+    if (timing.type === 'timing') {
+      expect(timing.llmMs).toBe(200);
+    }
+
+    const error: AvatarEventPayload = { type: 'error', message: 'timeout' };
+    if (error.type === 'error') {
+      expect(error.message).toBe('timeout');
     }
   });
 });
