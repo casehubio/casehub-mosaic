@@ -47,6 +47,7 @@ export class AvatarStreamController implements ReactiveController {
     configUrl?: string;
     reconnectMs?: number;
   }) {
+    if (!cfg.sessionId) throw new Error('AvatarStreamController requires a non-empty sessionId');
     this._host = host;
     this._eventUrl = cfg.eventUrl;
     this._commandUrl = cfg.commandUrl;
@@ -203,6 +204,10 @@ export class AvatarStreamController implements ReactiveController {
     }
   }
 
+  private _syncConnectionState(): void {
+    this._host.connectionState = this.connectionState;
+  }
+
   private _connectEventStream(): void {
     const topics = [
       `avatar:${this._sessionId}:text`,
@@ -212,11 +217,16 @@ export class AvatarStreamController implements ReactiveController {
       batchEvents: true,
       maxBuffer: 500,
       onChange: () => {
+        this._syncConnectionState();
         const latest = this._eventStream?.latest;
         if (latest) {
           this._processEvent(latest);
-          this._host.requestUpdate();
         }
+        this._host.requestUpdate();
+      },
+      onReconnect: () => {
+        this._syncConnectionState();
+        this._host.requestUpdate();
       },
     });
     this._eventStream.connect();
@@ -231,7 +241,7 @@ export class AvatarStreamController implements ReactiveController {
     this._audioWs = new WebSocket(url);
 
     this._audioWs.onopen = () => {
-      this._host.connectionState = this.connectionState;
+      this._syncConnectionState();
       this._host.requestUpdate();
     };
 
@@ -247,7 +257,7 @@ export class AvatarStreamController implements ReactiveController {
     };
 
     this._audioWs.onclose = () => {
-      this._host.connectionState = this.connectionState;
+      this._syncConnectionState();
       this._host.requestUpdate();
       if (this._shouldReconnect) {
         setTimeout(() => this._connectAudioWs(), this._reconnectMs);
@@ -255,7 +265,7 @@ export class AvatarStreamController implements ReactiveController {
     };
 
     this._audioWs.onerror = () => {
-      this._host.connectionState = this.connectionState;
+      this._syncConnectionState();
       this._host.requestUpdate();
     };
   }

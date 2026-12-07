@@ -98,7 +98,7 @@ export class CasehubAvatarPanel extends LitElement {
   protected override render() {
     return html`
       ${this.showAvatar ? html`
-        <casehub-avatar-controls .controller=${this._controller}></casehub-avatar-controls>
+        <casehub-avatar-controls .controller=${this._controller} .config=${this._controller?.config ?? null}></casehub-avatar-controls>
         <casehub-avatar
           avatar-url=${this.avatarUrl}
           body=${this.body}
@@ -110,7 +110,7 @@ export class CasehubAvatarPanel extends LitElement {
       ${this.showAvatar ? html`<div class="timing">${this._timingText}</div>` : nothing}
       <casehub-transcript .turns=${this.turns}></casehub-transcript>
       <div class="input-bar">
-        ${this.showAvatar ? html`<casehub-speech .controller=${this._controller}></casehub-speech>` : nothing}
+        ${this.showAvatar ? html`<casehub-speech .controller=${this._controller} ?disabled=${!this._connected}></casehub-speech>` : nothing}
         <input id="msg" type="text" placeholder="Type a message..."
           autocomplete="off" ?disabled=${!this._connected}
           @keydown=${this._onInputKeydown}>

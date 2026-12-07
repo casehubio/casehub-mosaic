@@ -53,9 +53,6 @@ export class CasehubSpeech extends LitElement {
   }
 
   protected override updated(changed: Map<string, unknown>) {
-    if (changed.has('controller') && this.controller) {
-      this.disabled = this.controller.connectionState !== 'connected';
-    }
     if (changed.has('disabled') && this.disabled && this._recording && !this._finishing) {
       this._stopRecording();
     }
