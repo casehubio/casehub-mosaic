@@ -1,0 +1,20 @@
+# Source: curated (compact variant of saga.yaml for agent-viewer composition)
+category: orchestration
+type: saga
+name: order-fulfilment
+description: "Forward execution with compensating rollback"
+routing:
+  type: sequential
+agents:
+  - type: worker
+    name: reserve-inventory
+    description: "Reserves inventory"
+    capabilities: [inventory]
+  - type: worker
+    name: charge-payment
+    description: "Charges payment"
+    capabilities: [payment]
+  - type: worker
+    name: ship-order
+    description: "Initiates shipping"
+    capabilities: [logistics]

@@ -1,0 +1,18 @@
+# Source: curated (compact variant of decomposition.yaml for agent-viewer composition)
+category: orchestration
+type: decomposition
+name: research-planner
+description: "Decomposes complex tasks into sub-tasks"
+decomposition:
+  type: llm
+routing:
+  type: llm-selected
+agents:
+  - type: worker
+    name: literature-reviewer
+    description: "Reviews literature"
+    capabilities: [literature-review]
+  - type: worker
+    name: data-analyst
+    description: "Analyses datasets"
+    capabilities: [data-analysis]

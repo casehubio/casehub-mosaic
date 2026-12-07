@@ -1,0 +1,31 @@
+# Source: curated (coordination diff — before state)
+name: KYC Pipeline
+phases:
+  - type: step
+    action: agent-delegate
+    target: doc-classifier
+    model: sonnet-5
+  - type: signal
+    name: docs-classified
+    description: fan-out to extractors
+  - type: parallel
+    lanes:
+      identity:
+        - action: agent-delegate
+          target: id-extract
+      financial:
+        - action: agent-delegate
+          target: fin-extract
+      address:
+        - action: agent-delegate
+          target: addr-extract
+  - type: quorum
+    name: extraction-complete
+    required: 2
+    of: 3
+  - type: step
+    action: agent-delegate
+    target: risk-assessor
+    model: opus-5
+    params:
+      descriptor: kyc-risk-decision
