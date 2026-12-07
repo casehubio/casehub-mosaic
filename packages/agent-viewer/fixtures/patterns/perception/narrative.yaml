@@ -1,0 +1,21 @@
+# Source: curated (no standalone agency YAML fixture for narrative)
+# Domain: risk assessment decision pipeline
+category: perception
+type: narrative
+name: risk-narrative
+description: "Signals to step summaries to decision narratives for risk assessment"
+pipeline:
+  source: step.decision.completed
+  levels:
+    - grouping: windowed
+      summariser:
+        type: signal-collector
+      emit: signals.l0
+    - grouping: keyed
+      summariser:
+        type: step-summariser
+      emit: summary.l1
+    - grouping: keyed
+      summariser:
+        type: narrative-generator
+      emit: narrative.l2

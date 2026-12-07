@@ -1,0 +1,12 @@
+# Source: curated (no standalone agency YAML fixture for memory-hygiene)
+# Domain: confidence-weighted memory eviction
+category: social
+type: memory-hygiene
+name: memory-cleanup
+description: "Confidence-weighted memory eviction with balanced scoring"
+retention:
+  retentionThreshold: 0.5
+  confidenceWeight: 0.3
+  recencyWeight: 0.3
+  scopeWeight: 0.2
+  trustWeight: 0.2

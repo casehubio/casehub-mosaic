@@ -1,0 +1,52 @@
+# Source: agency/agentic-yaml/src/test/resources/cognition/full.yaml
+# Added: category field (mosaic concept, deterministic from type)
+category: social
+type: cognition
+name: autonomous-agent-cognition
+description: "Full cognitive configuration for an autonomous agent with learning and self-regulation"
+cognition:
+  drive:
+    axisWeights:
+      curiosity: 0.8
+      affiliation: 0.6
+      autonomy: 0.7
+    changeThreshold: 0.1
+    moodPleasureModulation: 0.3
+    moodArousalModulation: 0.2
+    maxIntensity: 1.0
+    minIntensity: 0.0
+    affiliationDecayThreshold: 0.3
+    affiliationStaleDuration: PT72H
+    autonomyConfidenceFloor: 0.4
+  mood:
+    baseline:
+      pleasure: 0.0
+      arousal: 0.0
+      dominance: 0.0
+    decayTimeConstant: PT4H
+    maxDisplacement: 1.0
+    moodInfluence: 0.5
+    staleStateTimeout: PT24H
+  retention:
+    retentionThreshold: 0.6
+    confidenceWeight: 0.4
+    recencyWeight: 0.25
+    scopeWeight: 0.2
+    trustWeight: 0.15
+  mentalModel:
+    beliefHalfLife: PT48H
+    desireHalfLife: PT24H
+    intentionHalfLife: PT12H
+    confidenceFloor: 0.3
+    projectionFloor: 0.2
+    minSignalsForInference: 3
+    inferenceCooldown: PT5M
+    maxSignalsInPrompt: 10
+  narrative:
+    synthesisGate:
+      minNewReflections: 3
+      noveltyThreshold: 0.4
+      quietPeriodBypass: PT1H
+    maxEpisodes: 20
+    maxThemes: 5
+    themeSalienceFloor: 0.3

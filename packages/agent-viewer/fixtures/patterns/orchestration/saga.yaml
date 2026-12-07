@@ -1,0 +1,30 @@
+# Source: curated (no agency YAML fixture for saga)
+# Domain: order fulfilment with compensation
+category: orchestration
+type: saga
+name: order-fulfilment
+description: "Forward execution with compensating rollback on failure"
+routing:
+  type: sequential
+termination:
+  - type: terminal-outcome
+failurePolicy:
+  onRoutingFailure: FAIL
+  onDeadlock: FAIL
+  agentRetry:
+    maxRetries: 2
+    backoffStrategy: EXPONENTIAL
+    onExhausted: ESCALATE
+agents:
+  - type: worker
+    name: reserve-inventory
+    description: "Reserves inventory for the order"
+    capabilities: [inventory-management]
+  - type: worker
+    name: charge-payment
+    description: "Charges the customer payment method"
+    capabilities: [payment-processing]
+  - type: worker
+    name: ship-order
+    description: "Initiates shipping and tracking"
+    capabilities: [logistics, shipping]

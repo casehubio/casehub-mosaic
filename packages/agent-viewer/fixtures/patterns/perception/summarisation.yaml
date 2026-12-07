@@ -1,0 +1,25 @@
+# Source: agency/summarisation-yaml/src/test/resources/
+# Added: category field (mosaic concept, deterministic from type)
+category: perception
+type: summarisation
+name: document-summariser
+description: "Multi-level document summarisation pipeline for case evidence"
+pipeline:
+  source: case.document.updated
+  levels:
+    - grouping: windowed
+      summariser:
+        type: extractive
+        config:
+          maxSentences: 5
+      emit: summary.l1
+    - grouping: keyed
+      summariser:
+        type: llm
+        config:
+          model: claude-sonnet-5
+      emit: summary.l2
+    - grouping: keyed
+      summariser:
+        type: abstractive
+      emit: summary.l3
