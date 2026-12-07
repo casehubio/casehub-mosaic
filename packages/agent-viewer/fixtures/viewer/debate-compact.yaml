@@ -1,0 +1,23 @@
+# Source: curated (compact variant of debate.yaml for agent-viewer composition)
+category: deliberation
+type: debate
+name: adversarial-review
+description: "Structured adversarial debate"
+maxRounds: 7
+judge:
+  type: worker
+  name: arbiter
+  description: "Evaluates arguments"
+  capabilities: [argument-evaluation]
+termination:
+  - type: all-agreed
+    resolvedStatuses: [RESOLVED, ACCEPTED]
+agents:
+  - type: worker
+    name: proponent
+    description: "Argues in favour"
+    capabilities: [argumentation]
+  - type: worker
+    name: opponent
+    description: "Challenges the position"
+    capabilities: [critical-analysis]

@@ -1,0 +1,18 @@
+# Source: curated (compact variant of supervisor.yaml for agent-viewer composition)
+category: orchestration
+type: supervisor
+name: kyc-supervisor
+description: "Central supervisor routes verification tasks"
+routing:
+  type: llm-selected
+aggregation:
+  type: collect-all
+agents:
+  - type: worker
+    name: identity-verifier
+    description: "Verifies identity documents"
+    capabilities: [identity-verification]
+  - type: worker
+    name: financial-checker
+    description: "Checks financial records"
+    capabilities: [financial-analysis]

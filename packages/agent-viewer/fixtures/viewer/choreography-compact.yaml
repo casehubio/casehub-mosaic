@@ -1,0 +1,16 @@
+# Source: curated (compact variant of choreography.yaml for agent-viewer composition)
+category: orchestration
+type: choreography
+name: incident-blackboard
+description: "Agents react to shared blackboard state"
+activation:
+  type: on-dispatch
+agents:
+  - type: worker
+    name: threat-detector
+    description: "Monitors for security threats"
+    capabilities: [threat-detection]
+  - type: worker
+    name: impact-assessor
+    description: "Assesses blast radius"
+    capabilities: [impact-analysis]

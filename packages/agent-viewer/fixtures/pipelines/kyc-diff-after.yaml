@@ -1,0 +1,35 @@
+# Source: curated (coordination diff — after state: PEP lane added, quorum tightened)
+name: KYC Pipeline
+phases:
+  - type: step
+    action: agent-delegate
+    target: doc-classifier
+    model: sonnet-5
+  - type: signal
+    name: docs-classified
+    description: fan-out to extractors
+  - type: parallel
+    lanes:
+      identity:
+        - action: agent-delegate
+          target: id-extract
+      financial:
+        - action: agent-delegate
+          target: fin-extract
+      address:
+        - action: agent-delegate
+          target: addr-extract
+      pep-screener:
+        - action: agent-delegate
+          target: pep-screen
+  - type: quorum
+    name: extraction-complete
+    required: 3
+    of: 4
+  - type: step
+    action: agent-delegate
+    target: risk-assessor
+    model: opus-5
+    params:
+      descriptor: kyc-risk-decision
+      params.pepResult: "${pep-screener.result}"
