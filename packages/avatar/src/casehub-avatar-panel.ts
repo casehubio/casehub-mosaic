@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { AvatarSession } from './avatar-session.js';
+import { AvatarStreamController } from './avatar-stream-controller.js';
+import type { ConversationTurn, PlaybackItem } from './types.js';
 import './casehub-avatar.js';
 import './casehub-transcript.js';
 import './casehub-speech.js';
@@ -8,31 +9,36 @@ import './casehub-avatar-controls.js';
 
 @customElement('casehub-avatar-panel')
 export class CasehubAvatarPanel extends LitElement {
-  @property({ type: String, attribute: 'ws-url' }) wsUrl = '/ws/avatar';
+  @property({ type: String, attribute: 'event-url' }) eventUrl = '/ws/push';
+  @property({ type: String, attribute: 'command-url' }) commandUrl = '/api/avatar/session';
+  @property({ type: String, attribute: 'session-id' }) sessionId = '';
+  @property({ type: String, attribute: 'audio-ws-url' }) audioWsUrl = '/ws/avatar/audio';
   @property({ type: String, attribute: 'avatar-url' }) avatarUrl = '';
   @property({ type: String }) body: 'M' | 'F' = 'F';
   @property({ type: String }) mood = 'neutral';
   @property({ type: Boolean, attribute: 'show-avatar' }) showAvatar = true;
-  @property({ attribute: false }) session: AvatarSession | null = null;
 
-  @state() private _statusText = 'Connecting...';
+  @state() turns: ConversationTurn[] = [];
+  @state() avatarAudioQueue: PlaybackItem[] = [];
+  @state() connectionState: 'connecting' | 'connected' | 'disconnected' = 'disconnected';
   @state() private _timingText = '';
-  @state() private _connected = false;
 
-  private _ownedSession: AvatarSession | null = null;
-
-  private _statusHandler = ((e: CustomEvent) => {
-    const s = e.detail.state;
-    this._connected = s === 'connected';
-    this._statusText = s === 'connected' ? 'Connected'
-      : s === 'connecting' ? 'Connecting...'
-      : 'Disconnected — reconnecting...';
-  }) as EventListener;
+  private _controller: AvatarStreamController | null = null;
 
   private _timingHandler = ((e: CustomEvent) => {
     const t = e.detail;
     this._timingText = `Cleanup: ${t.cleanupMs}ms | LLM: ${t.llmMs}ms | TTS: ${t.ttsMs}ms | Total: ${t.totalMs}ms`;
   }) as EventListener;
+
+  private get _connected() { return this.connectionState === 'connected'; }
+
+  private get _statusText() {
+    switch (this.connectionState) {
+      case 'connected': return 'Connected';
+      case 'connecting': return 'Connecting...';
+      case 'disconnected': return 'Disconnected — reconnecting...';
+    }
+  }
 
   static override readonly styles = css`
     :host { display: flex; flex-direction: column; height: 100%; background: var(--pages-background); color: var(--pages-on-background); font-family: system-ui, sans-serif; }
@@ -49,30 +55,25 @@ export class CasehubAvatarPanel extends LitElement {
     .input-bar button:disabled { opacity: 0.5; cursor: default; }
   `;
 
-  private get _session(): AvatarSession | null {
-    return this.session ?? this._ownedSession;
-  }
-
   override connectedCallback() {
     super.connectedCallback();
     this.setAttribute('role', 'region');
     this.setAttribute('aria-label', this.showAvatar ? 'Avatar conversation' : 'Text conversation');
-    if (!this.session) {
-      this._ownedSession = new AvatarSession({ wsUrl: this.wsUrl });
-      this._ownedSession.connect();
-    }
-    this._session?.addEventListener('avatar:status', this._statusHandler);
-    this._session?.addEventListener('avatar:timing', this._timingHandler);
+    const cfg: { eventUrl: string; commandUrl: string; sessionId: string; audioWsUrl?: string; configUrl: string } = {
+      eventUrl: this.eventUrl,
+      commandUrl: this.commandUrl,
+      sessionId: this.sessionId,
+      configUrl: '/api/avatar/config',
+    };
+    if (this.showAvatar) cfg.audioWsUrl = this.audioWsUrl;
+    this._controller = new AvatarStreamController(this, cfg);
+    this.addEventListener('avatar:timing', this._timingHandler);
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this._session?.removeEventListener('avatar:status', this._statusHandler);
-    this._session?.removeEventListener('avatar:timing', this._timingHandler);
-    if (this._ownedSession) {
-      this._ownedSession.disconnect();
-      this._ownedSession = null;
-    }
+    this.removeEventListener('avatar:timing', this._timingHandler);
+    this._controller = null;
   }
 
   protected override updated(changed: Map<string, unknown>) {
@@ -86,9 +87,8 @@ export class CasehubAvatarPanel extends LitElement {
     if (!input) return;
     const text = input.value.trim();
     if (!text) return;
-    this._session?.sendText(text);
+    this._controller?.sendText(text);
     input.value = '';
-    this._statusText = 'Processing...';
   }
 
   private _onInputKeydown(e: KeyboardEvent) {
@@ -96,22 +96,21 @@ export class CasehubAvatarPanel extends LitElement {
   }
 
   protected override render() {
-    const s = this._session;
     return html`
       ${this.showAvatar ? html`
-        <casehub-avatar-controls .session=${s}></casehub-avatar-controls>
+        <casehub-avatar-controls .controller=${this._controller}></casehub-avatar-controls>
         <casehub-avatar
           avatar-url=${this.avatarUrl}
           body=${this.body}
           mood=${this.mood}
-          .session=${s}>
+          .audioQueue=${this.avatarAudioQueue}>
         </casehub-avatar>
       ` : nothing}
       <div class="status">${this._statusText}</div>
       ${this.showAvatar ? html`<div class="timing">${this._timingText}</div>` : nothing}
-      <casehub-transcript .session=${s}></casehub-transcript>
+      <casehub-transcript .turns=${this.turns}></casehub-transcript>
       <div class="input-bar">
-        ${this.showAvatar ? html`<casehub-speech .session=${s}></casehub-speech>` : nothing}
+        ${this.showAvatar ? html`<casehub-speech .controller=${this._controller}></casehub-speech>` : nothing}
         <input id="msg" type="text" placeholder="Type a message..."
           autocomplete="off" ?disabled=${!this._connected}
           @keydown=${this._onInputKeydown}>

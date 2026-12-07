@@ -54,6 +54,9 @@ afterEach(() => {
 async function createElement(avatarUrl = './test.glb') {
   const el = document.createElement('casehub-avatar-panel') as any;
   el.avatarUrl = avatarUrl;
+  el.sessionId = 'test-1';
+  el.eventUrl = 'ws://localhost:8080/ws/push';
+  el.audioWsUrl = 'ws://localhost:8080/ws/avatar/audio';
   document.body.appendChild(el);
   await el.updateComplete;
   await new Promise(r => setTimeout(r, 10));
@@ -92,21 +95,19 @@ describe('CasehubAvatarPanel', () => {
     expect(avatar.getAttribute('avatar-url')).toBe('./custom.glb');
   });
 
-  it('passes session to child components', async () => {
+  it('passes controller to command components and data to presentational', async () => {
     const el = await createElement();
-    const avatar = el.shadowRoot!.querySelector('casehub-avatar') as any;
-    const transcript = el.shadowRoot!.querySelector('casehub-transcript') as any;
     const speech = el.shadowRoot!.querySelector('casehub-speech') as any;
     const controls = el.shadowRoot!.querySelector('casehub-avatar-controls') as any;
-    expect(avatar.session).toBeTruthy();
-    expect(transcript.session).toBeTruthy();
-    expect(speech.session).toBeTruthy();
-    expect(controls.session).toBeTruthy();
+    const transcript = el.shadowRoot!.querySelector('casehub-transcript') as any;
+    expect(speech.controller).toBeTruthy();
+    expect(controls.controller).toBeTruthy();
+    expect(transcript.turns).toBeDefined();
   });
 
-  it('creates own session when none provided', async () => {
+  it('creates controller on connect', async () => {
     const el = await createElement();
-    expect(el._ownedSession).toBeTruthy();
+    expect(el._controller).toBeTruthy();
   });
 
   it('defaults showAvatar to true', async () => {
@@ -117,6 +118,8 @@ describe('CasehubAvatarPanel', () => {
   it('hides avatar and controls when showAvatar is false', async () => {
     const el = document.createElement('casehub-avatar-panel') as any;
     el.avatarUrl = './test.glb';
+    el.sessionId = 'test-1';
+    el.eventUrl = 'ws://localhost:8080/ws/push';
     el.showAvatar = false;
     document.body.appendChild(el);
     await el.updateComplete;
@@ -131,6 +134,8 @@ describe('CasehubAvatarPanel', () => {
   it('still shows transcript and input when showAvatar is false', async () => {
     const el = document.createElement('casehub-avatar-panel') as any;
     el.avatarUrl = './test.glb';
+    el.sessionId = 'test-1';
+    el.eventUrl = 'ws://localhost:8080/ws/push';
     el.showAvatar = false;
     document.body.appendChild(el);
     await el.updateComplete;
@@ -146,6 +151,8 @@ describe('CasehubAvatarPanel', () => {
     const el = document.createElement('casehub-avatar-panel') as any;
     el.showAvatar = false;
     el.avatarUrl = './test.glb';
+    el.sessionId = 'test-1';
+    el.eventUrl = 'ws://localhost:8080/ws/push';
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.showAvatar).toBe(false);
@@ -155,6 +162,8 @@ describe('CasehubAvatarPanel', () => {
   it('updates aria-label for text-only mode', async () => {
     const el = document.createElement('casehub-avatar-panel') as any;
     el.showAvatar = false;
+    el.sessionId = 'test-1';
+    el.eventUrl = 'ws://localhost:8080/ws/push';
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.getAttribute('aria-label')).toBe('Text conversation');
@@ -166,5 +175,12 @@ describe('CasehubAvatarPanel', () => {
     el.showAvatar = false;
     await el.updateComplete;
     expect(el.getAttribute('aria-label')).toBe('Text conversation');
+  });
+
+  it('implements AvatarStreamHost with turns, avatarAudioQueue, connectionState', async () => {
+    const el = await createElement();
+    expect(el.turns).toEqual([]);
+    expect(el.avatarAudioQueue).toEqual([]);
+    expect(el.connectionState).toBe('disconnected');
   });
 });
