@@ -6,40 +6,48 @@
 
 ## Summary
 
-Replace the avatar's raw WebSocket communication with a split transport architecture: EventStream (pages-data) for downstream JSON events (token deltas, responses, timing, errors) and an optional raw WebSocket for bidirectional audio (mic frames, TTS audio, phonemes) and session commands. This enables token-by-token streaming (typing-effect UX) and aligns the avatar with the platform's established push patterns. Text-only mode (#306) omits the audio WebSocket entirely.
+Replace the avatar's raw WebSocket communication with a split transport architecture: EventStream (pages-data) for downstream JSON events (token deltas, responses, timing, errors), a REST endpoint for upstream text commands, and an optional raw WebSocket for bidirectional audio (mic frames, TTS audio, phonemes). This enables token-by-token streaming (typing-effect UX) and aligns the avatar with the platform's established push patterns. Text-only mode (#306) omits the audio WebSocket entirely while retaining full text conversation via REST + EventStream.
 
 ## Architecture
 
 ### Split Transport
 
-The avatar uses two transports, composed inside a single `AvatarStreamController`:
+The avatar uses up to three transports, composed inside a single `AvatarStreamController`:
 
-1. **EventStream** (via EventStreamPool) — downstream JSON events. Single multi-topic subscription to `avatar:{sessionId}:text` and `avatar:{sessionId}:meta`. Connection pooling shared with other push-driven components on the page.
+1. **EventStream** (via EventStreamPool) — downstream JSON events. Single multi-topic subscription to `avatar:{sessionId}:text` and `avatar:{sessionId}:meta`. Connection pooling shared with other push-driven components on the page. Always present.
 
-2. **Raw WebSocket** (optional — omitted in text-only mode) — bidirectional audio stream. Upstream: mic ArrayBuffer frames, session commands (start/stop/text as JSON text frames). Downstream: phoneme frames (JSON text), TTS audio (binary). Preserves WebSocket message ordering for phoneme→audio lipsync pairing.
+2. **REST command endpoint** — upstream text commands. `sendText` sends a POST to `/api/avatar/session/{sessionId}/text`. Always present — this is the upstream path for text input in both full and text-only modes.
+
+3. **Raw WebSocket** (optional — omitted in text-only mode) — bidirectional audio stream. Upstream: mic ArrayBuffer frames, audio session commands (start/stop as JSON text frames). Downstream: phoneme frames (JSON text), TTS audio (binary). Connects to `/ws/avatar/audio/{sessionId}`. Preserves WebSocket message ordering for phoneme→audio lipsync pairing.
 
 This follows the Pattern B (domain event notifications) architecture from issue-153. Pattern A (dataset mutations via PushSource) does not apply — avatar events are domain notifications, not dataset CRUD.
 
 ### Component Diagram
 
 ```
-┌──────────────────────────────────────────────────────┐
-│                 AvatarStreamController                │
-│                (Lit ReactiveController)                │
-│                                                        │
-│  ┌────────────────────────┐  ┌──────────────────────┐ │
-│  │ EventStream             │  │ Raw WebSocket        │ │
-│  │ (via EventStreamPool)   │  │ (optional — audio/   │ │
-│  │                         │  │  phonemes/commands)  │ │
-│  │ Topics:                 │  │                      │ │
-│  │  avatar:{id}:text       │  │  ↑ mic ArrayBuffer   │ │
-│  │  avatar:{id}:meta       │  │  ↑ start/stop/text   │ │
-│  │                         │  │  ↓ phonemes (JSON)   │ │
-│  │  ↓ delta tokens         │  │  ↓ audio (binary)    │ │
-│  │  ↓ final response       │  └──────────────────────┘ │
-│  │  ↓ timing/errors        │                           │
-│  └────────────────────────┘                            │
-└──────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────┐
+│                    AvatarStreamController                      │
+│                   (Lit ReactiveController)                      │
+│                                                                 │
+│  ┌────────────────────────┐  ┌──────────────────────┐          │
+│  │ EventStream             │  │ Raw WebSocket        │          │
+│  │ (via EventStreamPool)   │  │ (optional — audio    │          │
+│  │                         │  │  mode only)          │          │
+│  │ Topics:                 │  │                      │          │
+│  │  avatar:{id}:text       │  │  ↑ mic ArrayBuffer   │          │
+│  │  avatar:{id}:meta       │  │  ↑ start/stop        │          │
+│  │                         │  │  ↓ phonemes (JSON)   │          │
+│  │  ↓ delta tokens         │  │  ↓ audio (binary)    │          │
+│  │  ↓ final response       │  └──────────────────────┘          │
+│  │  ↓ timing/errors        │                                    │
+│  └────────────────────────┘  ┌──────────────────────┐          │
+│                               │ REST Command         │          │
+│                               │ POST /api/avatar/    │          │
+│                               │   session/{id}/text  │          │
+│                               │                      │          │
+│                               │  ↑ sendText          │          │
+│                               └──────────────────────┘          │
+└───────────────────────────────────────────────────────────────┘
 ```
 
 ### Why Split Transport
@@ -90,12 +98,27 @@ Events use the EventConnection wire format (`{op, topic, seq, payload}`):
  "payload": {"type": "error", "message": "LLM timeout"}}
 ```
 
-### Raw WebSocket Path (bidirectional, unchanged format)
+### REST Command Path (upstream text commands)
 
 ```
-// Upstream: session commands (JSON text frames)
+// sendText — always uses REST, regardless of audio mode
+POST /api/avatar/session/{sessionId}/text
+Content-Type: application/json
+
+{"text": "Hello", "llmModel": "...", "ttsModel": "..."}
+
+→ 200 OK (accepted for processing — response arrives via EventStream)
+```
+
+The backend receives the text command, processes it, and publishes response events (deltas, response) to the EventStream topics `avatar:{sessionId}:text` and `avatar:{sessionId}:meta`. The REST endpoint is fire-and-forget from the client's perspective — the downstream response flow is always via EventStream.
+
+### Raw WebSocket Path (audio mode only)
+
+URL: `/ws/avatar/audio/{sessionId}` — sessionId in the URL path associates the audio WebSocket with the EventStream session. The backend uses this to publish phoneme timing and audio events to the correct session, and to correlate audio frames with the active request.
+
+```
+// Upstream: audio session commands (JSON text frames)
 → {"type": "start", "sampleRate": 16000, "llmModel": "...", "ttsModel": "..."}
-→ {"type": "text", "text": "Hello", "llmModel": "...", "ttsModel": "..."}
 → {"type": "stop"}
 
 // Upstream: mic audio (binary frames)
@@ -107,6 +130,8 @@ Events use the EventConnection wire format (`{op, topic, seq, payload}`):
 // Downstream: TTS audio (binary frame)
 ← [ArrayBuffer — decoded to AudioBuffer by controller]
 ```
+
+Note: `sendText` is NOT sent via the audio WebSocket — it always uses the REST command path. The audio WebSocket carries only audio-related commands (`start`, `stop`), mic frames, and downstream audio/phoneme data.
 
 ## Type Changes
 
@@ -160,8 +185,9 @@ export interface AvatarStreamHost extends ReactiveControllerHost {
 export class AvatarStreamController implements ReactiveController {
   constructor(host: AvatarStreamHost, config: {
     eventUrl: string;      // EventStreamPool URL (e.g. '/ws/push')
-    audioWsUrl?: string;   // Raw WebSocket URL (e.g. '/ws/avatar/audio') — omit for text-only mode
-    sessionId: string;     // Builds topics: 'avatar:{sessionId}:text', 'avatar:{sessionId}:meta'
+    commandUrl: string;    // REST command base URL (e.g. '/api/avatar/session')
+    sessionId: string;     // Used in: EventStream topics, REST URL, audio WebSocket URL
+    audioWsUrl?: string;   // Raw WebSocket base URL (e.g. '/ws/avatar/audio') — omit for text-only mode
     configUrl?: string;    // REST config endpoint (default: '/api/avatar/config')
     reconnectMs?: number;
   });
@@ -173,10 +199,12 @@ export class AvatarStreamController implements ReactiveController {
   // Connection state — see §Connection State Logic
   get connectionState(): 'connecting' | 'connected' | 'disconnected';
 
-  // Commands (sent via raw WebSocket)
+  // Text command (sent via REST POST — works in both full and text-only modes)
   // If opts.llmModel or opts.ttsModel is omitted, the controller uses
   // this.currentLlm / this.currentVoice as defaults (matches AvatarSession behaviour).
   sendText(text: string, opts?: { llmModel?: string; ttsModel?: string }): void;
+
+  // Audio commands (sent via raw WebSocket — only available when audioWsUrl is configured)
   sendStart(opts: { sampleRate: number; llmModel?: string; ttsModel?: string }): void;
   sendStop(): void;
   sendAudio(buffer: ArrayBuffer): void;
@@ -195,7 +223,8 @@ export class AvatarStreamController implements ReactiveController {
 ### Internal Composition
 
 - `_eventStream`: `EventStream<AvatarEventPayload>` subscribed to `['avatar:{sessionId}:text', 'avatar:{sessionId}:meta']` — a single multi-topic stream via EventStreamPool. `maxBuffer: 500` provides ~10–15 seconds of headroom at streaming rates. Configured with `batchEvents: true` for rendering efficiency (RAF coalescing).
-- `_audioWs`: raw WebSocket to `audioWsUrl` (if provided), with reconnection logic (same as current `AvatarWsController._connect`). Null when `audioWsUrl` is omitted (text-only mode per #306).
+- `_commandUrl`: REST command endpoint built from `commandUrl` and `sessionId` — e.g. `/api/avatar/session/{sessionId}/text`. Used by `sendText` via `fetch()` POST. Always present.
+- `_audioWs`: raw WebSocket to `{audioWsUrl}/{sessionId}` (if `audioWsUrl` is provided), with reconnection logic (same as current `AvatarWsController._connect`). Null when `audioWsUrl` is omitted (text-only mode per #306). The `sessionId` in the URL path associates the audio WebSocket with the EventStream session on the backend.
 
 AvatarStreamController uses `EventStream` directly rather than `EventStreamController`. This is deliberate:
 - EventStreamController requires a `ReactiveControllerHost` and calls `host.addController(this)`. AvatarStreamController is itself a `ReactiveController`, not a host — it cannot own child controllers.
@@ -227,13 +256,15 @@ With `batchEvents: true`, EventConnection queues events and dispatches them sync
 
 The `_processEvent` method applies turn accumulation rules:
 
-- **`delta`**: if last turn is `{role: 'avatar', status: 'partial'}`, append text to it. Otherwise push a new partial avatar turn.
-- **`response`**: if last turn is `{role: 'avatar', status: 'partial'}`, replace with final text. Otherwise push a new final avatar turn.
-- **`partial`**: if last turn is `{role: 'user', status: 'partial'}`, replace text. Otherwise push new partial user turn.
-- **`transcript`**: if last turn is `{role: 'user', status: 'partial'}`, replace with final text. Otherwise push new final user turn.
+- **`delta`**: scan backward from end of `turns` for the nearest `{role: 'avatar', status: 'partial'}` turn (skipping user turns, stopping at any `{role: 'avatar', status: 'final'}`). If found, append text to it. Otherwise push a new partial avatar turn.
+- **`response`**: scan backward (same boundary as delta) for the nearest `{role: 'avatar', status: 'partial'}` turn. If found, replace its text with the response's full text and set `status: 'final'`. Otherwise push a new final avatar turn.
+- **`partial`**: if last turn is `{role: 'avatar', status: 'partial'}`, finalize it first (set `status: 'final'` with its accumulated text — interruption boundary). Then: if last turn is `{role: 'user', status: 'partial'}`, replace text. Otherwise push new partial user turn.
+- **`transcript`**: if last turn is `{role: 'avatar', status: 'partial'}`, finalize it first (same interruption boundary). Then: if last turn is `{role: 'user', status: 'partial'}`, replace with final text. Otherwise push new final user turn.
 - **`timing`**, **`error`**: dispatched to host via property updates (timing text, error state).
 
-The `role` field disambiguates replacement semantics (user partial: speech recognition replaces entire text) from append semantics (avatar partial: text grows with each delta).
+**Interruption semantics:** When a user event (`partial` or `transcript`) arrives while the avatar is streaming, the current avatar partial is finalized (promoted to `status: 'final'` with its accumulated text). This creates a clean turn boundary at the interruption point. Subsequent avatar deltas from the race window (backend hasn't received `stop` yet) use the backward scan to find the now-finalized avatar turn and push a new partial — but the `response` event (which carries full text) uses the same backward scan and correctly targets any remaining avatar partial, regardless of interleaved user turns.
+
+The `role` field disambiguates replacement semantics (user partial: speech recognition replaces entire text) from append semantics (avatar partial: text grows with each delta). The backward scan ensures interleaved user turns don't disrupt avatar delta accumulation within a single response cycle.
 
 Rendering frequency at 30-50 tokens/second is managed by `batchEvents: true` (RAF coalescing) plus Lit's standard update batching — the host re-renders at most once per animation frame, even though `_processEvent` may have accumulated multiple deltas.
 
@@ -325,11 +356,15 @@ The `avatar-ws-controller` files in `dist/` are build artifacts from a prior ver
 
 ## Server-Side Contract
 
-The backend must speak two protocols on two endpoints:
+The backend must speak three protocols on three endpoints:
 
 1. **EventBroadcaster** on the push WebSocket (e.g. `/ws/push`) — publishes text/meta events in EventConnection wire format (`{op: "event", topic, seq, payload}`). Same pattern as issue-153.
 
-2. **Raw WebSocket** on the audio endpoint (e.g. `/ws/avatar/audio`) — same protocol as today for commands, mic audio, phonemes, and TTS audio.
+2. **REST command endpoint** at `/api/avatar/session/{sessionId}/text` — accepts POST with `{text, llmModel?, ttsModel?}`. The backend processes the text and publishes response events (deltas, response, timing) to EventStream topics `avatar:{sessionId}:text` and `avatar:{sessionId}:meta`. Returns 200 OK on acceptance. This endpoint is the upstream path for text input in both full and text-only modes.
+
+3. **Raw WebSocket** on the audio endpoint at `/ws/avatar/audio/{sessionId}` — audio-only: `start`/`stop` commands, mic frames, phonemes, and TTS audio. The `{sessionId}` in the URL path associates the audio WebSocket with the EventStream session. The backend correlates audio frames with the session's active request and publishes phoneme/audio events back on the same connection.
+
+**Session association:** The `sessionId` is client-generated and appears in three places: EventStream topic subscriptions (`avatar:{sessionId}:*`), REST command URL path, and audio WebSocket URL path. The backend uses it to route upstream commands to the correct processing pipeline and downstream events to the correct topics.
 
 This is the same EventBroadcaster pattern issue-153 established. Backend PRs land first (cross-repo dependency).
 
@@ -345,12 +380,17 @@ Issue #307's description includes "Support both SSE and WebSocket as interchange
 
 - Delta accumulation: `delta` → `delta` → `response` produces correct turn sequence
 - Batched delta accumulation: N events in one RAF frame all accumulate correctly (no token loss)
+- sendText via REST: sends POST to `{commandUrl}/{sessionId}/text` with merged voice/LLM defaults
+- sendText in text-only mode: works without audioWsUrl configured
+- sendStart/sendStop via WebSocket: sent on audio WebSocket, no-op when audioWsUrl absent
 - Connection state: combined state logic across both transports
 - Connection state (text-only): state depends solely on EventStream when audioWsUrl omitted
 - Reconnection: raw WebSocket reconnects independently of EventStream
 - Phoneme→audio pairing: visemes captured synchronously before binary message decode
 - Config fetch: config loaded in hostConnected, defaults initialised, host updated
-- Config defaults: sendText/sendStart include currentVoice/currentLlm when opts omitted
+- Interruption: user `partial` during avatar streaming finalizes avatar partial turn
+- Interruption race: avatar deltas after user partial create new avatar turn (backward scan)
+- Interruption response: `response` after interleaved user turn finds correct avatar partial via backward scan
 
 ### Component unit tests
 
