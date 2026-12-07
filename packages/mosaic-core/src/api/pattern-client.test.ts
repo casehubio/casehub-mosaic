@@ -9,11 +9,13 @@ describe('PatternClient', () => {
     agents: [{ type: 'worker' as const, name: 'verifier' }],
   };
 
+  const STATUS_TEXT: Record<number, string> = { 200: 'OK', 404: 'Not Found', 500: 'Internal Server Error' };
+
   function mockFetch(body: unknown, status = 200): typeof globalThis.fetch {
     return vi.fn().mockResolvedValue({
       ok: status >= 200 && status < 300,
       status,
-      statusText: status === 200 ? 'OK' : 'Not Found',
+      statusText: STATUS_TEXT[status] ?? `Status ${status}`,
       json: () => Promise.resolve(body),
     });
   }
@@ -68,11 +70,19 @@ describe('PatternClient', () => {
     );
   });
 
-  it('throws on non-ok response', async () => {
+  it('throws on non-ok response from fetchPattern', async () => {
     const fetch = mockFetch(null, 404);
     const client = new PatternClient({ baseUrl: 'http://localhost:8080', fetch });
 
     await expect(client.fetchPattern('case-1', 'missing'))
       .rejects.toThrow('PatternClient: 404 Not Found');
+  });
+
+  it('throws on non-ok response from fetchPatterns', async () => {
+    const fetch = mockFetch(null, 500);
+    const client = new PatternClient({ baseUrl: 'http://localhost:8080', fetch });
+
+    await expect(client.fetchPatterns('case-1'))
+      .rejects.toThrow('PatternClient: 500 Internal Server Error');
   });
 });

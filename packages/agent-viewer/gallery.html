@@ -407,6 +407,10 @@
   const apiUrlInput = document.getElementById('api-url');
   const sourceWarning = document.getElementById('source-warning');
 
+  function reRenderPatternSections() {
+    for (const reRender of patternReRenderers) reRender();
+  }
+
   btnFixtures.addEventListener('click', () => {
     patternSource = new MockPatternClient(fixtureMap);
     btnFixtures.classList.add('active');
@@ -416,6 +420,7 @@
     connectionDot.style.display = 'none';
     apiUrlInput.style.display = 'none';
     sourceWarning.style.display = 'none';
+    reRenderPatternSections();
   });
 
   btnLive.addEventListener('click', async () => {
@@ -439,6 +444,7 @@
       sourceWarning.textContent = 'Server not reachable — components will show errors. Start engine or switch to Fixtures.';
       sourceWarning.style.display = 'inline';
     }
+    reRenderPatternSections();
   });
 
   // ── Syntax highlighting for YAML source ──
@@ -453,7 +459,9 @@
 
   // ── Tab Panel Builder ──
   let panelId = 0;
-  function renderComponentSection(containerId, yamlText, createEl) {
+  const patternReRenderers = [];
+
+  function renderComponentSection(containerId, yamlText, createEl, patternName) {
     const id = panelId++;
     const container = document.getElementById(containerId);
     const panel = document.createElement('div');
@@ -477,8 +485,23 @@
         document.getElementById(btn.dataset.tab).classList.add('active');
       });
     });
-    const el = createEl(parse(yamlText));
-    document.getElementById(`rendered-${id}`).appendChild(el);
+
+    const renderedContainer = document.getElementById(`rendered-${id}`);
+    const fallbackData = parse(yamlText);
+
+    async function renderContent() {
+      renderedContainer.innerHTML = '';
+      let data = fallbackData;
+      if (patternName) {
+        try {
+          data = await patternSource.fetchPattern('gallery', patternName);
+        } catch { /* fall back to parsed YAML */ }
+      }
+      renderedContainer.appendChild(createEl(data));
+    }
+
+    renderContent();
+    if (patternName) patternReRenderers.push(renderContent);
   }
 
   // ═══════════════════════════════════════════════
@@ -499,7 +522,7 @@
     const el = document.createElement('agency-deliberation-voting-view');
     el.spec = data;
     return el;
-  });
+  }, 'voting-convergence');
 
   // ═══════════════════════════════════════════════
   // 3. Debate — Turn-Based Deliberation
@@ -509,7 +532,7 @@
     const el = document.createElement('agency-deliberation-debate-view');
     el.spec = data;
     return el;
-  });
+  }, 'debate-review');
 
   // ═══════════════════════════════════════════════
   // 5. Base Pattern View — Thin Capability Types
@@ -519,7 +542,7 @@
     const el = document.createElement('agency-base-pattern-view');
     el.spec = data;
     return el;
-  });
+  }, 'oversight-governance');
 
   // ═══════════════════════════════════════════════
   // 6. Playbook Spec View — Step Orchestration
@@ -529,7 +552,7 @@
     const el = document.createElement('agency-playbook-spec-view');
     el.spec = data;
     return el;
-  });
+  }, 'sequence-playbook');
 
   // ═══════════════════════════════════════════════
   // 3e. Negotiation — Proposal Exchange
@@ -539,7 +562,7 @@
     const el = document.createElement('agency-deliberation-negotiation-view');
     el.spec = data;
     return el;
-  });
+  }, 'negotiation-exchange');
 
   // ═══════════════════════════════════════════════
   // 3f. Coalition — Capability Coverage
@@ -549,7 +572,7 @@
     const el = document.createElement('agency-deliberation-coalition-view');
     el.spec = data;
     return el;
-  });
+  }, 'coalition-coverage');
 
   // ═══════════════════════════════════════════════
   // 3g. Normative — Rule Arbitration
@@ -559,7 +582,7 @@
     const el = document.createElement('agency-deliberation-normative-view');
     el.spec = data;
     return el;
-  });
+  }, 'normative-arbitration');
 
   // ═══════════════════════════════════════════════
   // 3h. Judgment — Governance Gate
@@ -569,7 +592,7 @@
     const el = document.createElement('agency-governance-judgment-view');
     el.spec = data;
     return el;
-  });
+  }, 'judgment-gate');
 
   // ═══════════════════════════════════════════════
   // 4. Orchestration Pattern Views
@@ -579,25 +602,25 @@
     const el = document.createElement('agency-orchestration-supervisor-view');
     el.spec = data;
     return el;
-  });
+  }, 'kyc-supervisor');
 
   renderComponentSection('choreography-section', choreographyYaml, (data) => {
     const el = document.createElement('agency-orchestration-choreography-view');
     el.spec = data;
     return el;
-  });
+  }, 'choreography-verification');
 
   renderComponentSection('saga-section', sagaYaml, (data) => {
     const el = document.createElement('agency-orchestration-saga-view');
     el.spec = data;
     return el;
-  });
+  }, 'saga-claims');
 
   renderComponentSection('decomposition-section', decompositionYaml, (data) => {
     const el = document.createElement('agency-orchestration-decomposition-view');
     el.spec = data;
     return el;
-  });
+  }, 'decomposition-triage');
 
   // ═══════════════════════════════════════════════
   // 4e. Routing Strategy — Agent Selection
@@ -653,7 +676,7 @@
     const el = document.createElement('agency-perception-summarisation-view');
     el.spec = data;
     return el;
-  });
+  }, 'summarisation-perception');
 
   // 5b. Observation
 
@@ -661,7 +684,7 @@
     const el = document.createElement('agency-perception-observation-view');
     el.spec = data;
     return el;
-  });
+  }, 'observation-perception');
 
   // 5c. Narrative
 
@@ -669,7 +692,7 @@
     const el = document.createElement('agency-perception-narrative-view');
     el.spec = data;
     return el;
-  });
+  }, 'narrative-perception');
 
   // 5d. Prompt Optimisation
 
@@ -677,7 +700,7 @@
     const el = document.createElement('agency-optimisation-prompt-view');
     el.spec = data;
     return el;
-  });
+  }, 'prompt-optimisation');
 
   // 5e. Cognition
 
@@ -685,7 +708,7 @@
     const el = document.createElement('agency-social-cognition-view');
     el.spec = data;
     return el;
-  });
+  }, 'cognition-social');
 
   // 5f. Memory Hygiene
 
@@ -693,7 +716,7 @@
     const el = document.createElement('agency-social-memory-hygiene-view');
     el.spec = data;
     return el;
-  });
+  }, 'memory-hygiene-social');
 
   // ═══════════════════════════════════════════════
   // Agent Viewer — Drill-Down with Tabs
