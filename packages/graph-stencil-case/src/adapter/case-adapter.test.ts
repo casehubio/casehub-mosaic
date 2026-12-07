@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { toGraph } from './case-adapter.js';
 
-const EXAMPLE_PATH = resolve(import.meta.dirname, '../test-fixtures/document-processing.yaml');
+const EXAMPLE_PATH = resolve(import.meta.dirname, '../test-fixtures/document-processing.case.yaml');
 const EXAMPLE_YAML = readFileSync(EXAMPLE_PATH, 'utf-8');
 
 describe('toGraph', () => {

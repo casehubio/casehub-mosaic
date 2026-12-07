@@ -6,7 +6,7 @@ import type { CaseHub } from './generated/case-definition.js';
 
 const EXAMPLE_PATH = resolve(
   import.meta.dirname,
-  '../test-fixtures/document-processing.yaml',
+  '../test-fixtures/document-processing.case.yaml',
 );
 
 function loadExample(): CaseHub {
@@ -14,7 +14,7 @@ function loadExample(): CaseHub {
 }
 
 describe('CaseDefinition generated types', () => {
-  it('parses document-processing.yaml root fields', () => {
+  it('parses document-processing.case.yaml root fields', () => {
     const def = loadExample();
     expect(def.dsl).toBe('1.0.0');
     expect(def.namespace).toBe('casehub-examples');

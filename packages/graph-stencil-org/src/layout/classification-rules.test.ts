@@ -12,7 +12,7 @@ const ARCHETYPES_DIR = resolve(
 );
 
 function classifyFile(name: string): { archetype: ArchetypeName; strategy: OrgLayoutStrategy; confidence: string } {
-  const yaml = readFileSync(resolve(ARCHETYPES_DIR, `${name}.yaml`), 'utf-8');
+  const yaml = readFileSync(resolve(ARCHETYPES_DIR, `${name}.org.yaml`), 'utf-8');
   return classifyYaml(yaml);
 }
 
@@ -158,7 +158,7 @@ describe('classification rules — archetype detection', () => {
 
 describe('classification rules — structural facts', () => {
   it('asserts escalation-count for tiered-escalation', () => {
-    const yaml = readFileSync(resolve(ARCHETYPES_DIR, 'tiered-escalation.yaml'), 'utf-8');
+    const yaml = readFileSync(resolve(ARCHETYPES_DIR, 'tiered-escalation.org.yaml'), 'utf-8');
     const { model } = toOrgGraph(yaml);
     const engine = new OrgLayoutEngine();
     for (const rule of orgClassificationRules()) engine.register(rule);
@@ -203,7 +203,7 @@ describe('classification rules — structural facts', () => {
   });
 
   it('asserts has-nested-units for holarchy', () => {
-    const yaml = readFileSync(resolve(ARCHETYPES_DIR, 'divisional-holarchy.yaml'), 'utf-8');
+    const yaml = readFileSync(resolve(ARCHETYPES_DIR, 'divisional-holarchy.org.yaml'), 'utf-8');
     const { model } = toOrgGraph(yaml);
     const engine = new OrgLayoutEngine();
     for (const rule of orgClassificationRules()) engine.register(rule);

@@ -15,7 +15,7 @@ function loadFixture(name: string): string {
 
 describe('SDK buildFlatGraph ID contract', () => {
   it('produces path-based IDs for simple workflow', () => {
-    const yaml = loadFixture('simple-workflow.yaml');
+    const yaml = loadFixture('simple-workflow.swf.yaml');
     const workflow = parseYaml(yaml) as Specification.Workflow;
     const graph = buildFlatGraph(workflow, true);
 
@@ -29,7 +29,7 @@ describe('SDK buildFlatGraph ID contract', () => {
   });
 
   it('produces deterministic IDs across repeated calls', () => {
-    const yaml = loadFixture('simple-workflow.yaml');
+    const yaml = loadFixture('simple-workflow.swf.yaml');
     const workflow = parseYaml(yaml) as Specification.Workflow;
     const graph1 = buildFlatGraph(workflow, true);
     const graph2 = buildFlatGraph(workflow, true);
@@ -37,7 +37,7 @@ describe('SDK buildFlatGraph ID contract', () => {
   });
 
   it('produces path-based IDs for nested structures', () => {
-    const yaml = loadFixture('nested-workflow.yaml');
+    const yaml = loadFixture('nested-workflow.swf.yaml');
     const workflow = parseYaml(yaml) as Specification.Workflow;
     const graph = buildFlatGraph(workflow, true);
 
@@ -50,7 +50,7 @@ describe('SDK buildFlatGraph ID contract', () => {
 
 describe('toSwfGraph', () => {
   it('converts simple SWF YAML to GraphModel with prefixed types', () => {
-    const yaml = loadFixture('simple-workflow.yaml');
+    const yaml = loadFixture('simple-workflow.swf.yaml');
     const result = toSwfGraph(yaml);
 
     expect(result.model.nodes.length).toBeGreaterThan(0);
@@ -76,7 +76,7 @@ describe('toSwfGraph', () => {
   });
 
   it('maps SDK edge sourceId/targetId to casehub source/target', () => {
-    const yaml = loadFixture('simple-workflow.yaml');
+    const yaml = loadFixture('simple-workflow.swf.yaml');
     const result = toSwfGraph(yaml);
 
     expect(result.model.edges.length).toBeGreaterThan(0);
@@ -87,7 +87,7 @@ describe('toSwfGraph', () => {
   });
 
   it('builds yamlPaths for all task nodes without degradation', () => {
-    const yaml = loadFixture('simple-workflow.yaml');
+    const yaml = loadFixture('simple-workflow.swf.yaml');
     const result = toSwfGraph(yaml);
 
     expect(result.degraded).toBeUndefined();
@@ -99,7 +99,7 @@ describe('toSwfGraph', () => {
   });
 
   it('handles nested try/catch structures', () => {
-    const yaml = loadFixture('nested-workflow.yaml');
+    const yaml = loadFixture('nested-workflow.swf.yaml');
     const result = toSwfGraph(yaml);
 
     expect(result.model.nodes.length).toBeGreaterThan(0);
@@ -120,7 +120,7 @@ describe('toSwfGraph', () => {
   });
 
   it('derives switch-case edge type for switch node outbound edges', () => {
-    const yaml = loadFixture('simple-workflow.yaml');
+    const yaml = loadFixture('simple-workflow.swf.yaml');
     const result = toSwfGraph(yaml);
 
     const switchNode = result.model.nodes.find(n => n.type === 'swf-switch');

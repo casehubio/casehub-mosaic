@@ -345,7 +345,7 @@ const ARCHETYPES_DIR = resolve(
 );
 
 function loadArchetypeYaml(name: string): string {
-  return readFileSync(resolve(ARCHETYPES_DIR, `${name}.yaml`), 'utf-8');
+  return readFileSync(resolve(ARCHETYPES_DIR, `${name}.org.yaml`), 'utf-8');
 }
 
 function runFullPipeline(yaml: string) {

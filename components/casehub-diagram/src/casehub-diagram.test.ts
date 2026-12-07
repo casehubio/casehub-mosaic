@@ -5,7 +5,7 @@ import { InMemoryBackend } from '@casehubio/graph-core';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const EXAMPLE_PATH = resolve(import.meta.dirname, '../../../packages/graph-stencil-case/src/test-fixtures/document-processing.yaml');
+const EXAMPLE_PATH = resolve(import.meta.dirname, '../../../packages/graph-stencil-case/src/test-fixtures/document-processing.case.yaml');
 const EXAMPLE_YAML = readFileSync(EXAMPLE_PATH, 'utf-8');
 
 describe('casehub-diagram integration', () => {

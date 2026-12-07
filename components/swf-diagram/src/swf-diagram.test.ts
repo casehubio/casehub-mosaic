@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const SIMPLE_YAML = readFileSync(
-  resolve(import.meta.dirname, '../../../packages/graph-stencil-swf/src/test-fixtures/simple-workflow.yaml'),
+  resolve(import.meta.dirname, '../../../packages/graph-stencil-swf/src/test-fixtures/simple-workflow.swf.yaml'),
   'utf-8',
 );
 

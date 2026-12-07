@@ -4,7 +4,6 @@ document:
   name: simple
   version: "1.0.0"
 do:
-  - 
   - fetchData:
       call: http
       with:

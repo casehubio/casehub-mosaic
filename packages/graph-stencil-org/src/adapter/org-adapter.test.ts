@@ -9,7 +9,7 @@ const ARCHETYPES_DIR = resolve(
 );
 
 function loadArchetype(name: string): string {
-  return readFileSync(resolve(ARCHETYPES_DIR, `${name}.yaml`), 'utf-8');
+  return readFileSync(resolve(ARCHETYPES_DIR, `${name}.org.yaml`), 'utf-8');
 }
 
 describe('toOrgGraph', () => {
