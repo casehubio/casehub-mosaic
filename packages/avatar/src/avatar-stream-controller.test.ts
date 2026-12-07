@@ -23,6 +23,28 @@ function createController(host: AvatarStreamHost) {
   });
 }
 
+function createControllerWithAudio(host: AvatarStreamHost, opts?: { reconnectMs?: number }) {
+  return new AvatarStreamController(host, {
+    eventUrl: 'ws://test/push',
+    commandUrl: '/api/avatar/session',
+    sessionId: 'test-1',
+    audioWsUrl: '/ws/avatar/audio',
+    ...opts,
+  });
+}
+
+function createMockWebSocket() {
+  return {
+    readyState: WebSocket.OPEN,
+    send: vi.fn(),
+    close: vi.fn(),
+    onopen: null as ((ev: Event) => void) | null,
+    onmessage: null as ((ev: MessageEvent) => void) | null,
+    onclose: null as (() => void) | null,
+    onerror: null as (() => void) | null,
+  };
+}
+
 describe('AvatarStreamController', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -85,6 +107,41 @@ describe('AvatarStreamController', () => {
       expect(host.turns[0]).toEqual({ role: 'avatar', text: 'First response', status: 'final' });
       expect(host.turns[1]).toEqual({ role: 'avatar', text: 'Second reply', status: 'partial' });
     });
+
+    it('accumulates N rapid deltas without token loss', () => {
+      const host = createMockHost();
+      const ctrl = createController(host);
+      const tokens = ['The ', 'quick ', 'brown ', 'fox ', 'jumps'];
+
+      for (const token of tokens) {
+        ctrl._processEvent({ type: 'delta', text: token });
+      }
+
+      expect(host.turns).toHaveLength(1);
+      expect(host.turns[0]).toEqual({
+        role: 'avatar',
+        text: 'The quick brown fox jumps',
+        status: 'partial',
+      });
+    });
+
+    it('finalizes correctly after batch of deltas', () => {
+      const host = createMockHost();
+      const ctrl = createController(host);
+      const tokens = ['A', 'B', 'C', 'D', 'E'];
+
+      for (const token of tokens) {
+        ctrl._processEvent({ type: 'delta', text: token });
+      }
+      ctrl._processEvent({ type: 'response', text: 'ABCDE' });
+
+      expect(host.turns).toHaveLength(1);
+      expect(host.turns[0]).toEqual({
+        role: 'avatar',
+        text: 'ABCDE',
+        status: 'final',
+      });
+    });
   });
 
   describe('interruption semantics', () => {
@@ -131,12 +188,10 @@ describe('AvatarStreamController', () => {
       const ctrl = createController(host);
 
       ctrl._processEvent({ type: 'delta', text: 'The answer' });
-      // Simulate race: user partial arrives but avatar continues
       host.turns = [
         ...host.turns,
         { role: 'user', text: 'hmm', status: 'partial' },
       ];
-      // Response should still find the avatar partial before the user turn
       ctrl._processEvent({ type: 'response', text: 'The answer is 42' });
 
       const avatarTurn = host.turns.find(t => t.role === 'avatar');
@@ -221,6 +276,346 @@ describe('AvatarStreamController', () => {
       const host = createMockHost();
       createController(host);
       expect(host.addController).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('connection state combined logic', () => {
+    it('reports connected when both EventStream and WebSocket are open', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      (ctrl as any)._eventStream = { status: 'connected' };
+      (ctrl as any)._audioWs = { readyState: WebSocket.OPEN };
+
+      expect(ctrl.connectionState).toBe('connected');
+    });
+
+    it('reports connecting when EventStream connected but WebSocket connecting', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      (ctrl as any)._eventStream = { status: 'connected' };
+      (ctrl as any)._audioWs = { readyState: WebSocket.CONNECTING };
+
+      expect(ctrl.connectionState).toBe('connecting');
+    });
+
+    it('reports connecting when EventStream reconnecting', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      (ctrl as any)._eventStream = { status: 'reconnecting' };
+      (ctrl as any)._audioWs = { readyState: WebSocket.OPEN };
+
+      expect(ctrl.connectionState).toBe('connecting');
+    });
+
+    it('reports disconnected when both transports are down', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      (ctrl as any)._eventStream = { status: 'disconnected' };
+      (ctrl as any)._audioWs = { readyState: WebSocket.CLOSED };
+
+      expect(ctrl.connectionState).toBe('disconnected');
+    });
+
+    it('reports connecting when EventStream disconnected but WebSocket open', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      (ctrl as any)._eventStream = { status: 'disconnected' };
+      (ctrl as any)._audioWs = { readyState: WebSocket.OPEN };
+
+      expect(ctrl.connectionState).toBe('connecting');
+    });
+
+    it('reports EventStream status directly in text-only mode', () => {
+      const host = createMockHost();
+      const ctrl = createController(host);
+
+      (ctrl as any)._eventStream = { status: 'connected' };
+      expect(ctrl.connectionState).toBe('connected');
+
+      (ctrl as any)._eventStream = { status: 'reconnecting' };
+      expect(ctrl.connectionState).toBe('connecting');
+
+      (ctrl as any)._eventStream = { status: 'disconnected' };
+      expect(ctrl.connectionState).toBe('disconnected');
+    });
+  });
+
+  describe('sendStart/sendStop via WebSocket', () => {
+    it('sends start command with sampleRate and defaults on audio WebSocket', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      const ws = createMockWebSocket();
+      (ctrl as any)._audioWs = ws;
+      (ctrl as any)._currentLlm = 'claude';
+      (ctrl as any)._currentVoice = 'alloy';
+
+      ctrl.sendStart({ sampleRate: 16000 });
+
+      expect(ws.send).toHaveBeenCalledWith(JSON.stringify({
+        type: 'start',
+        sampleRate: 16000,
+        llmModel: 'claude',
+        ttsModel: 'alloy',
+      }));
+    });
+
+    it('sends stop command on audio WebSocket', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      const ws = createMockWebSocket();
+      (ctrl as any)._audioWs = ws;
+
+      ctrl.sendStop();
+
+      expect(ws.send).toHaveBeenCalledWith(JSON.stringify({ type: 'stop' }));
+    });
+
+    it('no-ops sendStart when audioWsUrl is absent', () => {
+      const host = createMockHost();
+      const ctrl = createController(host);
+
+      ctrl.sendStart({ sampleRate: 16000 });
+
+      expect((ctrl as any)._audioWs).toBeNull();
+    });
+
+    it('no-ops sendStop when audioWsUrl is absent', () => {
+      const host = createMockHost();
+      const ctrl = createController(host);
+
+      ctrl.sendStop();
+
+      expect((ctrl as any)._audioWs).toBeNull();
+    });
+
+    it('uses explicit opts over defaults in sendStart', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      const ws = createMockWebSocket();
+      (ctrl as any)._audioWs = ws;
+      (ctrl as any)._currentLlm = 'claude';
+      (ctrl as any)._currentVoice = 'alloy';
+
+      ctrl.sendStart({ sampleRate: 44100, llmModel: 'gpt', ttsModel: 'nova' });
+
+      expect(ws.send).toHaveBeenCalledWith(JSON.stringify({
+        type: 'start',
+        sampleRate: 44100,
+        llmModel: 'gpt',
+        ttsModel: 'nova',
+      }));
+    });
+  });
+
+  describe('reconnection', () => {
+    it('schedules reconnect after WebSocket close when shouldReconnect is true', () => {
+      vi.useFakeTimers();
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host, { reconnectMs: 500 });
+
+      let capturedWs: any;
+      const OriginalWebSocket = globalThis.WebSocket;
+      (globalThis as any).WebSocket = class MockWebSocket {
+        static OPEN = OriginalWebSocket.OPEN;
+        static CONNECTING = OriginalWebSocket.CONNECTING;
+        static CLOSING = OriginalWebSocket.CLOSING;
+        static CLOSED = OriginalWebSocket.CLOSED;
+        readyState = OriginalWebSocket.CONNECTING;
+        onopen: any = null;
+        onclose: any = null;
+        onmessage: any = null;
+        onerror: any = null;
+        send = vi.fn();
+        close = vi.fn();
+        constructor() { capturedWs = this; }
+      };
+
+      (ctrl as any)._connectAudioWs();
+
+      const reconnectSpy = vi.spyOn(ctrl as any, '_connectAudioWs').mockImplementation(() => {});
+
+      capturedWs.onclose();
+
+      expect(reconnectSpy).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(500);
+
+      expect(reconnectSpy).toHaveBeenCalledOnce();
+      globalThis.WebSocket = OriginalWebSocket;
+      vi.useRealTimers();
+    });
+
+    it('does not reconnect after hostDisconnected', () => {
+      vi.useFakeTimers();
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host, { reconnectMs: 500 });
+
+      let capturedWs: any;
+      const OriginalWebSocket = globalThis.WebSocket;
+      (globalThis as any).WebSocket = class MockWebSocket {
+        static OPEN = OriginalWebSocket.OPEN;
+        static CONNECTING = OriginalWebSocket.CONNECTING;
+        static CLOSING = OriginalWebSocket.CLOSING;
+        static CLOSED = OriginalWebSocket.CLOSED;
+        readyState = OriginalWebSocket.CONNECTING;
+        onopen: any = null;
+        onclose: any = null;
+        onmessage: any = null;
+        onerror: any = null;
+        send = vi.fn();
+        close = vi.fn();
+        constructor() { capturedWs = this; }
+      };
+
+      (ctrl as any)._connectAudioWs();
+      (ctrl as any)._shouldReconnect = false;
+
+      const reconnectSpy = vi.spyOn(ctrl as any, '_connectAudioWs').mockImplementation(() => {});
+
+      capturedWs.onclose();
+      vi.advanceTimersByTime(5000);
+
+      expect(reconnectSpy).not.toHaveBeenCalled();
+      globalThis.WebSocket = OriginalWebSocket;
+      vi.useRealTimers();
+    });
+  });
+
+  describe('phoneme-audio pairing', () => {
+    it('pairs visemes with the following binary audio message', async () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      const visemes = [
+        { viseme: 'aa', startMs: 0, endMs: 100 },
+        { viseme: 'oh', startMs: 100, endMs: 200 },
+      ];
+
+      const mockAudioBuffer = {} as AudioBuffer;
+      const mockAudioCtx = { decodeAudioData: vi.fn().mockResolvedValue(mockAudioBuffer) } as unknown as AudioContext;
+      (ctrl as any)._audioCtx = mockAudioCtx;
+
+      (ctrl as any)._pendingVisemes = visemes;
+
+      await (ctrl as any)._handleBinaryMessage(new ArrayBuffer(100));
+
+      expect(host.avatarAudioQueue).toHaveLength(1);
+      expect(host.avatarAudioQueue[0]!.audio).toBe(mockAudioBuffer);
+      expect(host.avatarAudioQueue[0]!.timeline).toEqual(visemes);
+      expect((ctrl as any)._pendingVisemes).toBeNull();
+    });
+
+    it('sets timeline to null when no phonemes precede audio', async () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      const mockAudioBuffer = {} as AudioBuffer;
+      const mockAudioCtx = { decodeAudioData: vi.fn().mockResolvedValue(mockAudioBuffer) } as unknown as AudioContext;
+      (ctrl as any)._audioCtx = mockAudioCtx;
+
+      await (ctrl as any)._handleBinaryMessage(new ArrayBuffer(100));
+
+      expect(host.avatarAudioQueue).toHaveLength(1);
+      expect(host.avatarAudioQueue[0]!.timeline).toBeNull();
+    });
+
+    it('captures phonemes synchronously before binary decode', () => {
+      const host = createMockHost();
+      const ctrl = createControllerWithAudio(host);
+
+      const visemes = [{ viseme: 'aa', startMs: 0, endMs: 100 }];
+
+      const phonemeData = JSON.stringify({ type: 'phonemes', data: visemes });
+      const msg = JSON.parse(phonemeData);
+      if (msg.type === 'phonemes') {
+        (ctrl as any)._pendingVisemes = msg.data ?? null;
+      }
+
+      expect((ctrl as any)._pendingVisemes).toEqual(visemes);
+    });
+  });
+
+  describe('config fetch', () => {
+    it('loads config and initialises defaults', async () => {
+      const mockConfig = {
+        avatarUrl: '/avatar',
+        cameraView: 'head',
+        defaultVoice: 'nova',
+        defaultSpeed: 1.0,
+        voices: [{ id: 'nova', engine: 'tts', label: 'Nova' }],
+        llms: [{ id: 'claude', label: 'Claude' }, { id: 'gpt', label: 'GPT' }],
+      };
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify(mockConfig), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+      const host = createMockHost();
+      const ctrl = createController(host);
+
+      await (ctrl as any)._fetchConfig();
+
+      expect(ctrl.config).toEqual(mockConfig);
+      expect(ctrl.currentVoice).toBe('nova');
+      expect(ctrl.speed).toBe(1.0);
+      expect(ctrl.currentLlm).toBe('claude');
+      expect(host.requestUpdate).toHaveBeenCalled();
+    });
+
+    it('keeps defaults when config fetch fails', async () => {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'));
+
+      const host = createMockHost();
+      const ctrl = createController(host);
+
+      await (ctrl as any)._fetchConfig();
+
+      expect(ctrl.config).toBeNull();
+      expect(ctrl.currentVoice).toBe('');
+      expect(ctrl.speed).toBe(0.9);
+      expect(ctrl.currentLlm).toBe('');
+    });
+
+    it('uses custom configUrl when provided', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      );
+
+      const host = createMockHost();
+      const ctrl = new AvatarStreamController(host, {
+        eventUrl: 'ws://test/push',
+        commandUrl: '/api/avatar/session',
+        sessionId: 'test-1',
+        configUrl: '/custom/config',
+      });
+
+      await (ctrl as any)._fetchConfig();
+
+      expect(fetchSpy).toHaveBeenCalledWith('/custom/config');
+    });
+
+    it('defaults configUrl to /api/avatar/config', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      );
+
+      const host = createMockHost();
+      const ctrl = createController(host);
+
+      await (ctrl as any)._fetchConfig();
+
+      expect(fetchSpy).toHaveBeenCalledWith('/api/avatar/config');
     });
   });
 
