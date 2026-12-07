@@ -212,7 +212,7 @@ one connected, one not  → 'connecting'
 - Creates `AvatarStreamController` in `connectedCallback` (or receives one via property)
 - Implements `AvatarStreamHost` — owns `turns`, `avatarAudioQueue`, `connectionState`
 - Removes `AvatarSession` construction and all event listeners
-- Config fetch remains a separate REST call to `/api/avatar/config`
+- Config fetch remains a separate REST call to `/api/avatar/config`, triggered by the controller in `hostConnected`
 - Passes controller to speech and controls; passes data properties to transcript and avatar
 
 ### casehub-transcript (presentational)
