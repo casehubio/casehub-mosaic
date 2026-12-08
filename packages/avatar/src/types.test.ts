@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { VisemeFrame, ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn, AvatarMessage, AvatarEventPayload } from './types.js';
+import type { VisemeFrame, ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn, ActionCardTurn, AvatarMessage, AvatarEventPayload } from './types.js';
+import { KNOWN_CARD_TYPES } from './types.js';
 
 describe('Avatar types', () => {
   it('VisemeFrame has required fields', () => {
@@ -108,5 +109,54 @@ describe('Avatar types', () => {
     if (error.type === 'error') {
       expect(error.message).toBe('timeout');
     }
+  });
+
+  it('ActionCardTurn requires cardType and cardData', () => {
+    const turn: ActionCardTurn = {
+      role: 'avatar', text: 'Created work item', status: 'final',
+      type: 'action-card', cardType: 'work-item',
+      cardData: { id: '42', title: 'Review report' },
+    };
+    expect(turn.type).toBe('action-card');
+    expect(turn.cardType).toBe('work-item');
+    expect(turn.cardData).toEqual({ id: '42', title: 'Review report' });
+    expect(turn.sourceToolCall).toBeUndefined();
+  });
+
+  it('ActionCardTurn supports sourceToolCall provenance', () => {
+    const turn: ActionCardTurn = {
+      role: 'avatar', text: 'Created work item', status: 'final',
+      type: 'action-card', cardType: 'work-item',
+      cardData: { id: '42' },
+      sourceToolCall: { toolName: 'life/tasks/create', toolArgs: { title: 'Buy milk' } },
+    };
+    expect(turn.sourceToolCall!.toolName).toBe('life/tasks/create');
+    expect(turn.sourceToolCall!.toolArgs).toEqual({ title: 'Buy milk' });
+  });
+
+  it('ActionCardTurn accepts custom string cardType', () => {
+    const turn: ActionCardTurn = {
+      role: 'avatar', text: 'Custom card', status: 'final',
+      type: 'action-card', cardType: 'my-app-custom',
+      cardData: { foo: 'bar' },
+    };
+    expect(turn.cardType).toBe('my-app-custom');
+  });
+
+  it('KNOWN_CARD_TYPES contains the four built-in types', () => {
+    expect(KNOWN_CARD_TYPES).toContain('work-item');
+    expect(KNOWN_CARD_TYPES).toContain('approval-gate');
+    expect(KNOWN_CARD_TYPES).toContain('commitment');
+    expect(KNOWN_CARD_TYPES).toContain('gdpr-erasure');
+    expect(KNOWN_CARD_TYPES.length).toBe(4);
+  });
+
+  it('ConversationTurn union includes action-card', () => {
+    const turns: ConversationTurn[] = [
+      { role: 'user', text: 'Hi', status: 'final' },
+      { role: 'avatar', text: 'Created', status: 'final', type: 'action-card', cardType: 'work-item', cardData: {} },
+    ];
+    expect(turns.length).toBe(2);
+    expect(turns[1].type).toBe('action-card');
   });
 });
