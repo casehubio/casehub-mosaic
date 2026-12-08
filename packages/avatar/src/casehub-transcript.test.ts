@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
 import { html } from 'lit';
 import type { ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn, ActionCardTurn } from './types.js';
-import { registerActionCard, _resetRegistryForTest } from './action-card-registry.js';
+import { registerActionCard, _resetRegistryForTest, _restoreRegistryForTest } from './action-card-registry.js';
 import './casehub-transcript.js';
 
 function makeMessage(overrides: Partial<MessageTurn> = {}): MessageTurn {
@@ -331,6 +331,7 @@ describe('CasehubTranscript', () => {
     }
 
     beforeEach(() => { _resetRegistryForTest(); });
+    afterEach(() => { _restoreRegistryForTest(); });
 
     it('renders action-card-container for action-card turns', async () => {
       const el = await createElement([makeActionCard()]);
