@@ -318,7 +318,7 @@ registerActionCard('my-custom-card', (ctx) => html`
 `);
 ```
 
-**Lifecycle:** Cards use IntersectionObserver-based lifecycle management with a configurable concurrent cap (`maxActiveCards`, default 10):
+**Lifecycle:** An IntersectionObserver tracks card viewport visibility. The `maxActiveCards` property (default 10) is reserved for future suspend/resume behaviour in long conversations:
 
 ```html
 <casehub-transcript .turns=${turns} .maxActiveCards=${5}></casehub-transcript>
