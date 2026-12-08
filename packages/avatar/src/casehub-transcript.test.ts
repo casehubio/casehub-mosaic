@@ -16,6 +16,14 @@ function makeConfirmation(overrides: Partial<ConfirmationTurn> & Pick<Confirmati
   return { role: 'avatar', text: 'Confirm', status: 'final', type: 'confirmation', confirmationStatus: 'pending', ...overrides };
 }
 
+function makeActionCard(overrides: Partial<ActionCardTurn> = {}): ActionCardTurn {
+  return {
+    role: 'avatar', text: 'Action card', status: 'final',
+    type: 'action-card', cardType: 'test', cardData: { id: '1' },
+    ...overrides,
+  };
+}
+
 async function createElement(turns: ConversationTurn[] = []) {
   const el = document.createElement('casehub-transcript') as any;
   el.turns = turns;
@@ -322,14 +330,6 @@ describe('CasehubTranscript', () => {
   });
 
   describe('action cards', () => {
-    function makeActionCard(overrides: Partial<ActionCardTurn> = {}): ActionCardTurn {
-      return {
-        role: 'avatar', text: 'Action card', status: 'final',
-        type: 'action-card', cardType: 'test', cardData: { id: '1' },
-        ...overrides,
-      };
-    }
-
     beforeEach(() => { _resetRegistryForTest(); });
     afterEach(() => { _restoreRegistryForTest(); });
 
@@ -365,6 +365,37 @@ describe('CasehubTranscript', () => {
       expect(el.shadowRoot!.querySelector('.turn.user')).toBeTruthy();
       expect(el.shadowRoot!.querySelector('action-card-container')).toBeTruthy();
       expect(el.shadowRoot!.querySelector('.turn.tool-call')).toBeTruthy();
+    });
+  });
+
+  describe('lifecycle management', () => {
+    it('exposes maxActiveCards property with default of 10', async () => {
+      const el = await createElement([]);
+      expect(el.maxActiveCards).toBe(10);
+    });
+
+    it('accepts custom maxActiveCards value', async () => {
+      const el = document.createElement('casehub-transcript') as any;
+      el.maxActiveCards = 5;
+      el.turns = [];
+      document.body.appendChild(el);
+      await el.updateComplete;
+      expect(el.maxActiveCards).toBe(5);
+    });
+
+    it('creates IntersectionObserver on connect when available', async () => {
+      const mockObserve = vi.fn();
+      const MockIO = class { observe = mockObserve; unobserve = vi.fn(); disconnect = vi.fn(); };
+      vi.stubGlobal('IntersectionObserver', MockIO);
+      const el = await createElement([makeActionCard({ cardType: 'test' })]);
+      expect(el._observer).toBeDefined();
+      expect(mockObserve).toHaveBeenCalled();
+      vi.unstubAllGlobals();
+    });
+
+    it('handles missing IntersectionObserver gracefully', async () => {
+      const el = await createElement([makeActionCard({ cardType: 'test' })]);
+      expect(el._observer).toBeNull();
     });
   });
 });

@@ -7,8 +7,11 @@ import './action-card-container.js';
 @customElement('casehub-transcript')
 export class CasehubTranscript extends LitElement {
   @property({ type: Array }) turns: ConversationTurn[] = [];
+  @property({ type: Number }) maxActiveCards = 10;
 
   private _expiryTimer: ReturnType<typeof setInterval> | null = null;
+  private _observer: IntersectionObserver | null = null;
+  private _activeCards = new Set<Element>();
 
   static override readonly styles = css`
     :host {
@@ -138,15 +141,41 @@ export class CasehubTranscript extends LitElement {
     this.setAttribute('aria-live', 'polite');
     this.setAttribute('aria-label', 'Conversation transcript');
     this._startExpiryTimer();
+    if (typeof IntersectionObserver !== 'undefined') {
+      this._observer = new IntersectionObserver(
+        (entries) => this._onIntersection(entries),
+        { root: this, rootMargin: '100px' },
+      );
+    }
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     this._stopExpiryTimer();
+    this._observer?.disconnect();
+    this._observer = null;
+    this._activeCards.clear();
   }
 
   protected override updated(_changed: Map<string, unknown>) {
     this.scrollTop = this.scrollHeight;
+    this.shadowRoot?.querySelectorAll('action-card-container').forEach((el) => {
+      this._observer?.observe(el);
+    });
+  }
+
+  private _onIntersection(entries: IntersectionObserverEntry[]) {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        this._activeCards.add(entry.target);
+        if (this._activeCards.size > this.maxActiveCards) {
+          const oldest = this._activeCards.values().next().value!;
+          this._activeCards.delete(oldest);
+        }
+      } else {
+        this._activeCards.delete(entry.target);
+      }
+    }
   }
 
   private _startExpiryTimer() {
