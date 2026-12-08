@@ -16,9 +16,13 @@ import os
 import sys
 import time
 
+import anthropic
+
 from llm_client import create_client, model_id
 from coverage import load_registry, check_enrichment_coverage, format_report
 from pipeline_state import atomic_write
+from pipeline_safety import safe_list, safe_dict, retry, NoneResponseError, RetryExhausted
+from pipeline_events import PipelineEventEmitter
 
 CHECKLIST_PROMPT = """You are a cognitive psychologist analysing biographical text through the lens of the neocortex cognitive model. You will be given a passage and the memories/entities already extracted from it.
 
@@ -105,7 +109,7 @@ Respond with JSON: {"enrichments": [{"memory_index": 0, "pad": {...}, "pad_justi
 
 
 def enrich_single_memory(client, passage_text, memory):
-    """Apply cognitive checklist to one memory."""
+    """Apply cognitive checklist to one memory. Raises on failure for retry."""
     mem_type = memory.get('event_type', memory.get('domain', 'experience'))
     user_prompt = f"""Context:
 
@@ -119,21 +123,21 @@ Memory to enrich ({mem_type}):
 Apply the cognitive enrichment checklist to this memory.
 Respond with a single JSON object (not wrapped in "enrichments")."""
 
-    try:
-        response = client.messages.create(
-            model=model_id(),
-            max_tokens=4096,
-            system=CHECKLIST_PROMPT,
-            messages=[{'role': 'user', 'content': user_prompt}],
-        )
-        text = response.content[0].text
-        start = text.find('{')
-        end = text.rfind('}') + 1
-        if start >= 0 and end > start:
-            return json.loads(text[start:end])
-    except Exception as e:
-        print(f"    Warning: enrichment failed: {e}", file=sys.stderr)
-    return None
+    response = client.messages.create(
+        model=model_id(),
+        max_tokens=4096,
+        system=CHECKLIST_PROMPT,
+        messages=[{'role': 'user', 'content': user_prompt}],
+    )
+    text = response.content[0].text
+    start = text.find('{')
+    end = text.rfind('}') + 1
+    if start < 0 or end <= start:
+        raise NoneResponseError("LLM returned unparseable response")
+    result = json.loads(text[start:end])
+    if result is None:
+        raise NoneResponseError("LLM response parsed to None")
+    return result
 
 
 def validate_enrichment(enrichment):
@@ -146,20 +150,18 @@ def validate_enrichment(enrichment):
         if not (lo <= val <= hi):
             errors.append(f"{label} out of range: {val}")
 
-    pad = enrichment.get('pad', {})
-    if isinstance(pad, dict):
-        for dim in ('pleasure', 'arousal', 'dominance'):
-            check_range(pad.get(dim), -1.0, 1.0, f"PAD {dim}")
+    pad = safe_dict(enrichment, 'pad')
+    for dim in ('pleasure', 'arousal', 'dominance'):
+        check_range(pad.get(dim), -1.0, 1.0, f"PAD {dim}")
 
-    for emo in enrichment.get('occ_emotions', []):
+    for emo in safe_list(enrichment, 'occ_emotions'):
         if isinstance(emo, dict):
             check_range(emo.get('intensity'), 0.0, 1.0, "OCC intensity")
 
-    sec = enrichment.get('sec', {})
-    if isinstance(sec, dict):
-        for dim in ('relevance', 'novelty', 'urgency', 'controllability', 'adjustability', 'internal_standards', 'external_standards'):
-            check_range(sec.get(dim), 0.0, 1.0, f"SEC {dim}")
-        check_range(sec.get('conduciveness'), -1.0, 1.0, "SEC conduciveness")
+    sec = safe_dict(enrichment, 'sec')
+    for dim in ('relevance', 'novelty', 'urgency', 'controllability', 'adjustability', 'internal_standards', 'external_standards'):
+        check_range(sec.get(dim), 0.0, 1.0, f"SEC {dim}")
+    check_range(sec.get('conduciveness'), -1.0, 1.0, "SEC conduciveness")
 
     return len(errors) == 0, errors
 
@@ -177,20 +179,21 @@ def apply_enrichment(memory, enrichment):
                       'goal_impacts', 'relationship', 'gut_feeling', 'temporal_period'):
         if extra_key in enrichment:
             memory[extra_key] = enrichment[extra_key]
-    pad = enrichment.get('pad', {})
-    if isinstance(pad, dict) and 'pad_justification' in pad and 'pad_justification' not in memory:
+    pad = safe_dict(enrichment, 'pad')
+    if 'pad_justification' in pad and 'pad_justification' not in memory:
         memory['pad_justification'] = pad['pad_justification']
-    drive = enrichment.get('drive_impact', {})
-    if isinstance(drive, dict) and 'drive_justification' in drive and 'drive_justification' not in memory:
+    drive = safe_dict(enrichment, 'drive_impact')
+    if 'drive_justification' in drive and 'drive_justification' not in memory:
         memory['drive_justification'] = drive['drive_justification']
-    conf = enrichment.get('confidence', {})
-    if isinstance(conf, dict) and 'confidence_justification' in conf and 'confidence_justification' not in memory:
+    conf = safe_dict(enrichment, 'confidence')
+    if 'confidence_justification' in conf and 'confidence_justification' not in memory:
         memory['confidence_justification'] = conf['confidence_justification']
 
 
 def run_normal(args):
     """Normal mode: enrich passage-level memories using original passages as context."""
     client = create_client()
+    emitter = PipelineEventEmitter(args.events_dir) if getattr(args, 'events_dir', None) else None
 
     with open(args.passages, 'r') as f:
         passages_data = json.load(f)
@@ -199,16 +202,22 @@ def run_normal(args):
 
     passages_by_id = {p['id']: p for p in passages_data['passages']}
     memories_by_passage = {}
-    for i, mem in enumerate(structure.get('memories', [])):
+    for i, mem in enumerate(safe_list(structure, 'memories')):
         pid = mem.get('source_passage')
         if pid:
             memories_by_passage.setdefault(pid, []).append((i, mem))
 
-    enriched_memories = list(structure.get('memories', []))
+    enriched_memories = list(safe_list(structure, 'memories'))
     enrichment_count = 0
+    skipped_items = []
 
     total_memories = sum(len(pairs) for pairs in memories_by_passage.values())
     processed = 0
+
+    if emitter:
+        emitter.step_start('enrich_cognitive', items_total=total_memories)
+
+    step_start = time.monotonic()
 
     for pid, mem_pairs in memories_by_passage.items():
         passage = passages_by_id.get(pid)
@@ -217,25 +226,57 @@ def run_normal(args):
 
         for global_idx, mem in mem_pairs:
             processed += 1
+            mem_id = pid
             print(f"  [{processed}/{total_memories}] {pid}: {mem['text'][:50]}...")
-            enrichment = enrich_single_memory(client, passage['text'], mem)
-            if enrichment:
+
+            if emitter:
+                emitter.item_start(processed, total_memories, mem_id, mem['text'][:80])
+
+            t0 = time.monotonic()
+            try:
+                enrichment = retry(
+                    lambda p=passage, m=mem: enrich_single_memory(client, p['text'], m),
+                    max_attempts=3,
+                    backoff=(2, 5, 10),
+                    retryable=(NoneResponseError, anthropic.APIError, anthropic.APITimeoutError),
+                )
                 valid, errors = validate_enrichment(enrichment)
                 if valid:
                     apply_enrichment(enriched_memories[global_idx], enrichment)
                     enrichment_count += 1
-                    output = {
-                        'stats': {
-                            'total_memories': len(enriched_memories),
-                            'enriched': enrichment_count,
-                            'coverage_pct': round(enrichment_count / max(len(enriched_memories), 1) * 100, 1),
-                        },
-                        'subject': structure.get('subject') or passages_data.get('subject', ''),
-                        'entities': structure.get('entities', []),
-                        'edges': structure.get('edges', []),
-                        'memories': enriched_memories,
-                    }
-                    atomic_write(args.output, output)
+                    duration = int((time.monotonic() - t0) * 1000)
+                    if emitter:
+                        emitter.item_complete(processed, total_memories, mem_id, duration_ms=duration)
+                else:
+                    if emitter:
+                        emitter.item_error(processed, total_memories, mem_id,
+                                           'ValidationError', '; '.join(errors), retryable=False)
+            except RetryExhausted as e:
+                print(f"    SKIPPED (retry exhausted): {e}", file=sys.stderr)
+                skipped_items.append({'item_id': mem_id, 'error': str(e)})
+                if emitter:
+                    emitter.item_error(processed, total_memories, mem_id,
+                                       type(e.last_error).__name__, str(e.last_error), retryable=False)
+                continue
+            except Exception as e:
+                print(f"    Warning: enrichment failed: {e}", file=sys.stderr)
+                if emitter:
+                    emitter.item_error(processed, total_memories, mem_id,
+                                       type(e).__name__, str(e), retryable=False)
+                continue
+
+            output = {
+                'stats': {
+                    'total_memories': len(enriched_memories),
+                    'enriched': enrichment_count,
+                    'coverage_pct': round(enrichment_count / max(len(enriched_memories), 1) * 100, 1),
+                },
+                'subject': structure.get('subject') or passages_data.get('subject', ''),
+                'entities': safe_list(structure, 'entities'),
+                'edges': safe_list(structure, 'edges'),
+                'memories': enriched_memories,
+            }
+            atomic_write(args.output, output)
             time.sleep(0.2)
 
     output = {
@@ -245,26 +286,42 @@ def run_normal(args):
             'coverage_pct': round(enrichment_count / max(len(enriched_memories), 1) * 100, 1),
         },
         'subject': structure.get('subject') or passages_data.get('subject', ''),
-        'entities': structure.get('entities', []),
-        'edges': structure.get('edges', []),
+        'entities': safe_list(structure, 'entities'),
+        'edges': safe_list(structure, 'edges'),
         'memories': enriched_memories,
     }
     atomic_write(args.output, output)
 
+    step_duration = int((time.monotonic() - step_start) * 1000)
+    if emitter:
+        emitter.step_complete('enrich_cognitive', total=total_memories,
+                              successes=enrichment_count, skips=len(skipped_items),
+                              errors=total_memories - enrichment_count - len(skipped_items),
+                              duration_ms=step_duration)
+
+    if skipped_items:
+        print(f"\n  SKIPPED ITEMS ({len(skipped_items)}):")
+        for s in skipped_items:
+            print(f"    {s['item_id']}: {s['error']}")
+
     print_coverage(enriched_memories, enrichment_count, args.output)
+
+    if emitter:
+        emitter.close()
 
 
 def run_backfill(args):
     """Backfill mode: enrich memories that are missing cognitive data (e.g., Phase 2b outputs)."""
     client = create_client()
+    emitter = PipelineEventEmitter(args.events_dir) if getattr(args, 'events_dir', None) else None
 
     with open(args.backfill, 'r') as f:
         enriched = json.load(f)
 
-    memories = enriched.get('memories', [])
+    memories = safe_list(enriched, 'memories')
 
-    phase2b_reflections = enriched.get('phase2b_reflections', [])
-    phase2b_moods = enriched.get('phase2b_mood_snapshots', [])
+    phase2b_reflections = safe_list(enriched, 'phase2b_reflections')
+    phase2b_moods = safe_list(enriched, 'phase2b_mood_snapshots')
 
     unenriched = []
     for i, mem in enumerate(memories):
@@ -281,6 +338,7 @@ def run_backfill(args):
 
     print(f"Backfill: {len(unenriched)} unenriched memories to process")
     enrichment_count = 0
+    skipped_items = []
 
     for idx, (i, mem, source) in enumerate(unenriched):
         print(f"  [{idx+1}/{len(unenriched)}] {source}[{i}]: {mem['text'][:50]}...")
@@ -290,8 +348,13 @@ def run_backfill(args):
         if mem.get('period'):
             context = f"Period: {mem['period']}\n{context}"
 
-        enrichment = enrich_single_memory(client, context, mem)
-        if enrichment:
+        try:
+            enrichment = retry(
+                lambda c=context, m=mem: enrich_single_memory(client, c, m),
+                max_attempts=3,
+                backoff=(2, 5, 10),
+                retryable=(NoneResponseError, anthropic.APIError, anthropic.APITimeoutError),
+            )
             valid, errors = validate_enrichment(enrichment)
             if valid:
                 apply_enrichment(mem, enrichment)
@@ -301,12 +364,27 @@ def run_backfill(args):
                     mem['enrichment_source'] = 'phase-2a-backfill'
                 enrichment_count += 1
                 atomic_write(args.backfill, enriched)
+        except RetryExhausted as e:
+            print(f"    SKIPPED (retry exhausted): {e}", file=sys.stderr)
+            skipped_items.append({'item_id': f'{source}[{i}]', 'error': str(e)})
+            continue
+        except Exception as e:
+            print(f"    Warning: enrichment failed: {e}", file=sys.stderr)
+            continue
         time.sleep(0.2)
 
     atomic_write(args.backfill, enriched)
 
+    if skipped_items:
+        print(f"\n  SKIPPED ITEMS ({len(skipped_items)}):")
+        for s in skipped_items:
+            print(f"    {s['item_id']}: {s['error']}")
+
     all_mems = memories + [m for m in phase2b_reflections if isinstance(m, dict)] + [m for m in phase2b_moods if isinstance(m, dict)]
     print_coverage(all_mems, enrichment_count, args.backfill)
+
+    if emitter:
+        emitter.close()
 
 
 def print_coverage(memories, enrichment_count, output_path):
@@ -327,6 +405,7 @@ def main():
     parser.add_argument('--output', '-o', default='enriched.json', help='Output JSON file (normal mode)')
     parser.add_argument('--backfill', help='Path to enriched.json — enrich unenriched memories in-place')
     parser.add_argument('--pass-num', type=int, default=1, help='Convergence pass number (for provenance)')
+    parser.add_argument('--events-dir', help='Directory for progress.jsonl event log')
     args = parser.parse_args()
 
     if args.backfill:
