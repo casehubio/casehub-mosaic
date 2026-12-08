@@ -12,6 +12,13 @@ export type {
 
 export { KNOWN_CARD_TYPES } from './types.js';
 
+export {
+  registerActionCard,
+  replaceActionCard,
+  lookupActionCard,
+} from './action-card-registry.js';
+export type { ActionCardRendererFn, ActionCardContext } from './action-card-registry.js';
+
 export { CasehubTranscript } from './casehub-transcript.js';
 export { CasehubSpeech } from './casehub-speech.js';
 export { CasehubAvatar } from './casehub-avatar.js';
