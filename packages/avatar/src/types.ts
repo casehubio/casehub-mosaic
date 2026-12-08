@@ -37,7 +37,23 @@ export interface ConfirmationTurn extends TurnBase {
   expiresAt?: string;
 }
 
-export type ConversationTurn = MessageTurn | ToolCallTurn | ConfirmationTurn;
+export const KNOWN_CARD_TYPES = [
+  'work-item', 'approval-gate', 'commitment', 'gdpr-erasure',
+] as const;
+export type KnownCardType = typeof KNOWN_CARD_TYPES[number];
+export type CardType = KnownCardType | (string & {});
+
+export interface ActionCardTurn extends TurnBase {
+  type: 'action-card';
+  cardType: CardType;
+  cardData: Record<string, unknown>;
+  sourceToolCall?: {
+    toolName: string;
+    toolArgs?: Record<string, unknown>;
+  };
+}
+
+export type ConversationTurn = MessageTurn | ToolCallTurn | ConfirmationTurn | ActionCardTurn;
 
 export interface AvatarComponentConfig {
   wsUrl?: string;

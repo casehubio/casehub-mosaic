@@ -2,10 +2,15 @@ export type {
   VisemeFrame,
   PlaybackItem,
   ConversationTurn,
+  ActionCardTurn,
+  CardType,
+  KnownCardType,
   AvatarComponentConfig,
   AvatarMessage,
   AvatarEventPayload,
 } from './types.js';
+
+export { KNOWN_CARD_TYPES } from './types.js';
 
 export { CasehubTranscript } from './casehub-transcript.js';
 export { CasehubSpeech } from './casehub-speech.js';
