@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
-import type { ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn } from './types.js';
+import { html } from 'lit';
+import type { ConversationTurn, MessageTurn, ToolCallTurn, ConfirmationTurn, ActionCardTurn } from './types.js';
+import { registerActionCard, _resetRegistryForTest } from './action-card-registry.js';
 import './casehub-transcript.js';
 
 function makeMessage(overrides: Partial<MessageTurn> = {}): MessageTurn {
@@ -316,6 +318,52 @@ describe('CasehubTranscript', () => {
       el.remove();
       await vi.advanceTimersByTimeAsync(2000);
       expect(el.turns[0].confirmationStatus).toBe('pending');
+    });
+  });
+
+  describe('action cards', () => {
+    function makeActionCard(overrides: Partial<ActionCardTurn> = {}): ActionCardTurn {
+      return {
+        role: 'avatar', text: 'Action card', status: 'final',
+        type: 'action-card', cardType: 'test', cardData: { id: '1' },
+        ...overrides,
+      };
+    }
+
+    beforeEach(() => { _resetRegistryForTest(); });
+
+    it('renders action-card-container for action-card turns', async () => {
+      const el = await createElement([makeActionCard()]);
+      const container = el.shadowRoot!.querySelector('action-card-container');
+      expect(container).toBeTruthy();
+    });
+
+    it('passes turn and renderer to action-card-container', async () => {
+      const renderer = (ctx: any) => html`<div>custom</div>`;
+      registerActionCard('test-renderer', renderer);
+      const turn = makeActionCard({ cardType: 'test-renderer' });
+      const el = await createElement([turn]);
+      const container = el.shadowRoot!.querySelector('action-card-container') as any;
+      expect(container.turn).toBe(turn);
+      expect(container.renderer).toBe(renderer);
+    });
+
+    it('passes undefined renderer for unregistered cardType', async () => {
+      const el = await createElement([makeActionCard({ cardType: 'unknown' })]);
+      const container = el.shadowRoot!.querySelector('action-card-container') as any;
+      expect(container.renderer).toBeUndefined();
+    });
+
+    it('renders action cards alongside other turn types', async () => {
+      const turns: ConversationTurn[] = [
+        makeMessage({ text: 'Hello' }),
+        makeActionCard(),
+        makeToolCall({ toolName: 'ping', toolResult: 'pong' }),
+      ];
+      const el = await createElement(turns);
+      expect(el.shadowRoot!.querySelector('.turn.user')).toBeTruthy();
+      expect(el.shadowRoot!.querySelector('action-card-container')).toBeTruthy();
+      expect(el.shadowRoot!.querySelector('.turn.tool-call')).toBeTruthy();
     });
   });
 });
