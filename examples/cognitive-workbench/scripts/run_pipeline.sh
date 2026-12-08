@@ -18,6 +18,8 @@ VENV="${SCRIPT_DIR}/.venv/bin/python3"
 MODE="fixed-point"
 MAX_PASSES=5
 LIMIT=0
+RESTART_FROM=""
+RETRY_FAILED=false
 
 shift 2 2>/dev/null || shift $# 2>/dev/null
 while [[ $# -gt 0 ]]; do
@@ -25,6 +27,8 @@ while [[ $# -gt 0 ]]; do
         --mode) MODE="$2"; shift 2;;
         --max-passes) MAX_PASSES="$2"; shift 2;;
         --limit) LIMIT="$2"; shift 2;;
+        --restart-from) RESTART_FROM="$2"; shift 2;;
+        --retry-failed) RETRY_FAILED=true; shift;;
         *) shift;;
     esac
 done
@@ -50,6 +54,55 @@ echo "Mode: $MODE"
 echo "Max passes: $MAX_PASSES"
 if [ "$LIMIT" -gt 0 ]; then echo "Passage limit: $LIMIT"; fi
 echo ""
+
+# --- Emit pipeline_start event ---
+$VENV -c "
+import sys; sys.path.insert(0, '$SCRIPT_DIR')
+from pipeline_events import PipelineEventEmitter
+e = PipelineEventEmitter('$OUTDIR')
+e.pipeline_start('$SOURCE', '$OUTDIR', '$MODE', $MAX_PASSES)
+e.close()
+"
+
+# --- Handle --restart-from ---
+if [ -n "$RESTART_FROM" ] && [ -f "$MANIFEST" ]; then
+    echo "Restarting from step: $RESTART_FROM"
+    $VENV -c "
+import sys; sys.path.insert(0, '$SCRIPT_DIR')
+from pipeline_state import PipelineManifest
+m = PipelineManifest('$MANIFEST')
+p = m.data['passes'][-1]
+steps = p.get('steps_complete', [])
+if '$RESTART_FROM' in steps:
+    idx = steps.index('$RESTART_FROM')
+    p['steps_complete'] = steps[:idx]
+    p['status'] = 'in_progress'
+    p['current_step'] = None
+    m.save()
+    print('Cleared steps from $RESTART_FROM onward. Keeping: ' + str(steps[:idx]))
+else:
+    print('Step $RESTART_FROM not found in completed steps: ' + str(steps))
+    sys.exit(1)
+"
+    if [ $? -ne 0 ]; then exit 1; fi
+    echo ""
+fi
+
+# --- Handle --retry-failed ---
+if [ "$RETRY_FAILED" = true ] && [ -f "$MANIFEST" ]; then
+    echo "Retrying failed items from previous run..."
+    $VENV -c "
+import sys, json; sys.path.insert(0, '$SCRIPT_DIR')
+from pipeline_state import PipelineManifest
+m = PipelineManifest('$MANIFEST')
+errors = m.get_error_items()
+skipped = m.get_skipped_items()
+print('Failed items to retry: ' + str(len(errors)) + ' errors, ' + str(len(skipped)) + ' skipped')
+for item in errors + skipped:
+    print('  ' + item['step'] + ': ' + item['item_id'])
+"
+    echo ""
+fi
 
 # --- Helper: check if a step is complete in the manifest ---
 step_done() {
@@ -138,21 +191,21 @@ if [ "$PASS" = "1" ]; then
 
     if ! step_done "extract_structure"; then
         echo "--- Step 4: Structural Extraction ---"
-        $VENV "$SCRIPT_DIR/extract_structure.py" "$OUTDIR/passages.json" "$OUTDIR/nlp-baseline.json" --gaps "$OUTDIR/gap-sweep.json" -o "$OUTDIR/structure.json" $LIMIT_FLAG
+        $VENV "$SCRIPT_DIR/extract_structure.py" "$OUTDIR/passages.json" "$OUTDIR/nlp-baseline.json" --gaps "$OUTDIR/gap-sweep.json" -o "$OUTDIR/structure.json" --events-dir "$OUTDIR" $LIMIT_FLAG
         $VENV -c "import sys; sys.path.insert(0, '$SCRIPT_DIR'); from pipeline_state import PipelineManifest; m = PipelineManifest('$MANIFEST'); m.complete_step('extract_structure')"
         echo ""
     fi
 
     if ! step_done "enrich_cognitive"; then
         echo "--- Step 5a: Passage-Level Enrichment ---"
-        $VENV "$SCRIPT_DIR/enrich_cognitive.py" "$OUTDIR/passages.json" "$OUTDIR/structure.json" -o "$OUTDIR/enriched.json" --pass-num 1
+        $VENV "$SCRIPT_DIR/enrich_cognitive.py" "$OUTDIR/passages.json" "$OUTDIR/structure.json" -o "$OUTDIR/enriched.json" --pass-num 1 --events-dir "$OUTDIR"
         $VENV -c "import sys; sys.path.insert(0, '$SCRIPT_DIR'); from pipeline_state import PipelineManifest; m = PipelineManifest('$MANIFEST'); m.complete_step('enrich_cognitive')"
         echo ""
     fi
 
     if ! step_done "enrich_entity"; then
         echo "--- Step 5b: Entity-Level Synthesis ---"
-        $VENV "$SCRIPT_DIR/enrich_entity.py" "$OUTDIR/enriched.json" "$OUTDIR/structure.json" --pass-num 1 --mode "$MODE" 2>&1 | tee /tmp/enrich_entity_output.txt
+        $VENV "$SCRIPT_DIR/enrich_entity.py" "$OUTDIR/enriched.json" "$OUTDIR/structure.json" --pass-num 1 --mode "$MODE" 2>&1 | tee /tmp/enrich_entity_output.txt; test ${PIPESTATUS[0]} -eq 0
         $VENV -c "import sys; sys.path.insert(0, '$SCRIPT_DIR'); from pipeline_state import PipelineManifest; m = PipelineManifest('$MANIFEST'); m.complete_step('enrich_entity')"
         echo ""
     fi
@@ -218,7 +271,7 @@ while [ "$PASS" -le "$MAX_PASSES" ]; do
 
     if ! step_done "incremental_entity"; then
         echo "--- Incremental Entity Synthesis ---"
-        $VENV "$SCRIPT_DIR/enrich_entity.py" "$OUTDIR/enriched.json" "$OUTDIR/structure.json" --incremental --pass-num "$PASS" --mode "$MODE" 2>&1 | tee /tmp/enrich_entity_output.txt
+        $VENV "$SCRIPT_DIR/enrich_entity.py" "$OUTDIR/enriched.json" "$OUTDIR/structure.json" --incremental --pass-num "$PASS" --mode "$MODE" 2>&1 | tee /tmp/enrich_entity_output.txt; test ${PIPESTATUS[0]} -eq 0
         $VENV -c "import sys; sys.path.insert(0, '$SCRIPT_DIR'); from pipeline_state import PipelineManifest; m = PipelineManifest('$MANIFEST'); m.complete_step('incremental_entity')"
         echo ""
     fi
@@ -268,6 +321,17 @@ $VENV "$SCRIPT_DIR/assemble_corpus.py" "$OUTDIR/enriched.json" "$OUTDIR/nlp-base
 echo ""
 
 # Print convergence summary
+# --- Emit pipeline_complete event ---
+$VENV -c "
+import sys, json; sys.path.insert(0, '$SCRIPT_DIR')
+from pipeline_events import PipelineEventEmitter
+e = PipelineEventEmitter('$OUTDIR')
+m = json.load(open('$MANIFEST'))
+total_passes = len(m['passes'])
+e.pipeline_complete(total_duration_ms=0, summary={'total_passes': total_passes, 'converged': m['converged']})
+e.close()
+"
+
 echo "=== Pipeline Complete ==="
 $VENV -c "
 import json
@@ -286,4 +350,5 @@ echo "  $OUTDIR/structure.json       — extracted graph structure"
 echo "  $OUTDIR/enriched.json        — cognitively enriched data"
 echo "  $OUTDIR/corpus.json          — importable corpus"
 echo "  $OUTDIR/manifest.json        — convergence state"
+echo "  $OUTDIR/progress.jsonl      — structured event log"
 echo "  $OUTDIR/coverage-report.json — coverage audit"
