@@ -18,6 +18,7 @@ export {
   lookupActionCard,
 } from './action-card-registry.js';
 export type { ActionCardRendererFn, ActionCardContext } from './action-card-registry.js';
+export { ActionCardContainer } from './action-card-container.js';
 
 export { CasehubTranscript } from './casehub-transcript.js';
 export { CasehubSpeech } from './casehub-speech.js';

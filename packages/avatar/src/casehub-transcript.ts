@@ -1,6 +1,8 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { ConversationTurn, ConfirmationTurn, ToolCallTurn } from './types.js';
+import type { ConversationTurn, ConfirmationTurn, ToolCallTurn, ActionCardTurn } from './types.js';
+import { lookupActionCard } from './action-card-registry.js';
+import './action-card-container.js';
 
 @customElement('casehub-transcript')
 export class CasehubTranscript extends LitElement {
@@ -228,18 +230,30 @@ export class CasehubTranscript extends LitElement {
     `;
   }
 
+  private _renderActionCard(turn: ActionCardTurn) {
+    const renderer = lookupActionCard(turn.cardType);
+    return html`
+      <action-card-container
+        .turn=${turn}
+        .renderer=${renderer}>
+      </action-card-container>
+    `;
+  }
+
   protected override render() {
     return html`${this.turns.map((turn) =>
-      turn.type === 'confirmation'
-        ? this._renderConfirmation(turn)
-        : turn.type === 'tool-call'
-          ? this._renderToolCall(turn)
-          : html`
-            <div class="turn ${turn.role} ${turn.status === 'partial' ? 'partial' : ''}"
-                 aria-label="${turn.role === 'user' ? 'You said' : 'Avatar said'}: ${turn.text}">
-              ${turn.text}
-            </div>
-          `
+      turn.type === 'action-card'
+        ? this._renderActionCard(turn)
+        : turn.type === 'confirmation'
+          ? this._renderConfirmation(turn)
+          : turn.type === 'tool-call'
+            ? this._renderToolCall(turn)
+            : html`
+              <div class="turn ${turn.role} ${turn.status === 'partial' ? 'partial' : ''}"
+                   aria-label="${turn.role === 'user' ? 'You said' : 'Avatar said'}: ${turn.text}">
+                ${turn.text}
+              </div>
+            `
     )}`;
   }
 }
