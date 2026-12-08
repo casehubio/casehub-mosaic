@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 
 import yaml
 
+from pipeline_safety import safe_list, safe_dict
+
 
 # --- Noise detection ---
 
@@ -124,7 +126,7 @@ def jaro_winkler(s1: str, s2: str) -> float:
 def build_coverage_report(entities: list[dict], nlp_baseline: dict) -> dict:
     """Diff LLM entities against NLP baseline with gap classification."""
     llm_names = {e['name'].lower() for e in entities}
-    nlp_entities = nlp_baseline.get('entities', {})
+    nlp_entities = safe_dict(nlp_baseline, 'entities')
 
     covered = []
     fuzzy_matched = []
@@ -250,42 +252,40 @@ def audit_model_coverage(memories: list[dict]) -> dict:
     enriched_count = 0
 
     for mem in memories:
-        cog = mem.get('cognitive', {})
+        cog = safe_dict(mem, 'cognitive')
         if not cog:
             continue
         enriched_count += 1
 
-        pad = cog.get('pad', {})
-        if isinstance(pad, dict) and pad.get('pleasure') is not None:
+        pad = safe_dict(cog, 'pad')
+        if pad.get('pleasure') is not None:
             pad_count += 1
 
-        for emo in cog.get('occ_emotions', []):
+        for emo in safe_list(cog, 'occ_emotions'):
             name = emo.get('type', emo.get('emotion', '')) if isinstance(emo, dict) else str(emo)
             occ_found[name.lower()] += 1
 
-        at = cog.get('action_tendencies', [])
+        at = safe_list(cog, 'action_tendencies')
         for t in flatten_tendencies(at):
             name = t if isinstance(t, str) else t.get('type', '')
             if name:
                 tendencies_found[name.lower()] += 1
 
-        drives = cog.get('drive_impact', {})
-        if isinstance(drives, dict):
-            for axis in ALL_DRIVE_AXES:
-                if drives.get(axis) is not None:
-                    drives_found[axis] += 1
+        drives = safe_dict(cog, 'drive_impact')
+        for axis in ALL_DRIVE_AXES:
+            if drives.get(axis) is not None:
+                drives_found[axis] += 1
 
-        sec = cog.get('sec', {})
-        if isinstance(sec, dict):
-            for dim in ALL_SEC_DIMS:
-                if sec.get(dim) is not None:
-                    sec_found[dim] += 1
+        sec = safe_dict(cog, 'sec')
+        for dim in ALL_SEC_DIMS:
+            if sec.get(dim) is not None:
+                sec_found[dim] += 1
 
-        for st in cog.get('sub_thoughts', []):
+        for st in safe_list(cog, 'sub_thoughts'):
             name = st.get('type', st) if isinstance(st, dict) else str(st)
             sub_thoughts_found[name.lower()] += 1
 
-        for d in cog.get('cognitive_distortions', []):
+        for d in safe_list(cog, 'cognitive_distortions'):
             if isinstance(d, dict):
                 name = d.get('type', '')
             elif isinstance(d, str):
@@ -426,8 +426,8 @@ def dedup_goals(nodes: list[dict], jw_threshold: float = 0.90,
                 cluster.append(b['name'])
                 merged_into[idx_b] = idx_a
                 a.setdefault('merged_from', []).append(b['name'])
-                for pid in b.get('source_passages', []):
-                    if pid not in a.get('source_passages', []):
+                for pid in safe_list(b, 'source_passages'):
+                    if pid not in safe_list(a, 'source_passages'):
                         a.setdefault('source_passages', []).append(pid)
             elif jw >= 0.75 or jac >= 0.6:
                 near_misses.append({
@@ -458,12 +458,12 @@ def dedup_goals(nodes: list[dict], jw_threshold: float = 0.90,
 def assemble(enriched: dict) -> dict:
     """Assemble the final corpus structure with all prescribed fields."""
     nodes = []
-    for ent in enriched.get('entities', []):
+    for ent in safe_list(enriched, 'entities'):
         node = {
             'name': ent['name'],
             'subgraph_type': ent.get('type', ent.get('subgraph_type', 'concept')),
-            'properties': dict(ent.get('properties', {})),
-            'source_passages': ent.get('source_passages', []),
+            'properties': dict(safe_dict(ent, 'properties')),
+            'source_passages': safe_list(ent, 'source_passages'),
         }
         for key in ('traits', 'trait_properties', 'confidence', 'valid_from', 'valid_until',
                      'node_ref', 'pad',
@@ -471,7 +471,7 @@ def assemble(enriched: dict) -> dict:
                      'goal_need_tier', 'goal_priority', 'goal_feasibility', 'goal_target_date'):
             if key in ent:
                 node[key] = ent[key]
-        for event in ent.get('lifecycle', []):
+        for event in safe_list(ent, 'lifecycle'):
             lc_key = f"lifecycle.{event['event']}"
             lc_value = event['date']
             if event.get('context'):
@@ -483,7 +483,7 @@ def assemble(enriched: dict) -> dict:
         nodes.append(node)
 
     edges = []
-    for edge in enriched.get('edges', []):
+    for edge in safe_list(enriched, 'edges'):
         e = {
             'source': edge['source'],
             'target': edge['target'],
@@ -497,7 +497,7 @@ def assemble(enriched: dict) -> dict:
         edges.append(e)
 
     memories = []
-    for mem in enriched.get('memories', []):
+    for mem in safe_list(enriched, 'memories'):
         domain = mem.get('domain', 'experience')
         if domain == 'formative-experience':
             domain = 'experience'
@@ -507,8 +507,8 @@ def assemble(enriched: dict) -> dict:
             'event_type': mem.get('event_type', 'observation'),
             'subject': mem.get('subject', ''),
             'period': mem.get('period'),
-            'related_entities': mem.get('related_entities', []),
-            'mentioned_entities': mem.get('related_entities', []),
+            'related_entities': safe_list(mem, 'related_entities'),
+            'mentioned_entities': safe_list(mem, 'related_entities'),
             'source_passage': mem.get('source_passage'),
             'source_start': mem.get('source_start'),
             'source_end': mem.get('source_end'),

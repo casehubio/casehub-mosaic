@@ -18,6 +18,7 @@ import sys
 import time
 
 from llm_client import create_client, model_id
+from pipeline_safety import safe_list, safe_dict
 
 SYSTEM_PROMPT = """You are an entity extraction specialist. You will be given a passage of biographical text and a list of entities already identified by NLP tools.
 
@@ -65,7 +66,7 @@ What entities are mentioned in this passage that are NOT in the list above?"""
         end = text.rfind('}') + 1
         if start >= 0 and end > start:
             result = json.loads(text[start:end])
-            return result.get('new_entities', [])
+            return safe_list(result, 'new_entities')
     except Exception as e:
         print(f"  Warning: failed on {passage['id']}: {e}", file=sys.stderr)
     return []
@@ -87,8 +88,8 @@ def main():
 
     passages = passages_data['passages']
     entities_by_passage = {}
-    for key, ent in baseline.get('entities', {}).items():
-        for pid in ent.get('passages', []):
+    for key, ent in safe_dict(baseline, 'entities').items():
+        for pid in safe_list(ent, 'passages'):
             entities_by_passage.setdefault(pid, []).append(ent['canonical'])
 
     all_new = []
