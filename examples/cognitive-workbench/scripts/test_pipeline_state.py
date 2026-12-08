@@ -134,3 +134,104 @@ class TestPipelineManifest:
                              mode='selective', max_passes=3)
         assert m.data['mode'] == 'selective'
         assert m.data['max_passes'] == 3
+
+
+class TestSubStepTracking:
+    def test_start_step_sets_current_step(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=127)
+        p = m.data['passes'][-1]
+        assert p['current_step']['name'] == 'enrich_cognitive'
+        assert p['current_step']['items_total'] == 127
+        assert p['current_step']['items_done'] == 0
+        assert 'started_at' in p['current_step']
+
+    def test_update_item_increments_progress(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=127)
+        m.update_item('enrich_cognitive', items_done=85, last_item_id='p-012')
+        p = m.data['passes'][-1]
+        assert p['current_step']['items_done'] == 85
+        assert p['current_step']['last_item_id'] == 'p-012'
+
+    def test_record_item_error(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=10)
+        m.record_item_error('p-003', 'NoneResponseError: LLM returned None')
+        p = m.data['passes'][-1]
+        assert len(p['current_step']['errors']) == 1
+        assert p['current_step']['errors'][0]['item_id'] == 'p-003'
+        assert p['current_step']['items_errored'] == 1
+
+    def test_record_item_skip(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=10)
+        m.record_item_skip('p-005', 'retry exhausted')
+        p = m.data['passes'][-1]
+        assert len(p['current_step']['skipped']) == 1
+        assert p['current_step']['skipped'][0]['item_id'] == 'p-005'
+
+    def test_complete_step_clears_current_step(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=10)
+        m.update_item('enrich_cognitive', items_done=10, last_item_id='p-010')
+        m.complete_step('enrich_cognitive')
+        p = m.data['passes'][-1]
+        assert p['current_step'] is None
+        assert 'enrich_cognitive' in p['steps_complete']
+
+    def test_get_items_done_returns_progress(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=127)
+        m.update_item('enrich_cognitive', items_done=85, last_item_id='p-012')
+        assert m.get_items_done('enrich_cognitive') == 85
+
+    def test_get_items_done_zero_for_unknown_step(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        assert m.get_items_done('nonexistent') == 0
+
+    def test_get_skipped_items_across_steps(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=10)
+        m.record_item_skip('p-003', 'retry exhausted')
+        m.complete_step('enrich_cognitive')
+        m.start_step('extract_structure', items_total=10)
+        m.record_item_skip('p-007', 'parse error')
+        skipped = m.get_skipped_items()
+        assert len(skipped) == 2
+
+    def test_get_error_items(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=10)
+        m.record_item_error('p-003', 'NoneResponseError')
+        errors = m.get_error_items()
+        assert len(errors) == 1
+        assert errors[0]['item_id'] == 'p-003'
+
+    def test_resume_reads_persisted_state(self, tmp_path):
+        path = str(tmp_path / 'manifest.json')
+        m = PipelineManifest(path)
+        m.start_pass(1)
+        m.start_step('enrich_cognitive', items_total=127)
+        m.update_item('enrich_cognitive', items_done=85, last_item_id='p-012')
+
+        m2 = PipelineManifest(path)
+        assert m2.get_items_done('enrich_cognitive') == 85
