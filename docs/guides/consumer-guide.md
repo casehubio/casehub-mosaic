@@ -122,6 +122,7 @@ Domain-aware but app-agnostic — components know about trust scores, case timel
 | `channel-activity` | Qhorus channel activity — message feed with sender grouping and threading, channel nav, member panel, speech-act badges | Beta |
 | `commitment-viz` | Commitment lifecycle visualization — state pills, transition badges, range bars (compact/detailed modes) | Beta |
 | `conversation-viewer` | Conversation protocol viewer — convergence indicator, common ground panel, point list, point detail, conversation workbench | Beta |
+| `action-card-container` | Action card container — wraps domain components inline in conversation transcript, ARIA article role, fallback renderer for unregistered types | Beta |
 
 **Audit & events:**
 
@@ -283,6 +284,45 @@ Five components:
 - `<agency-conversation-workbench>` — convenience split-workbench wrapper composing all panels. Left: convergence indicator + point list. Right: point detail (when selected) or common ground panel (when not). KeyboardShortcutMixin (Escape deselects), LiveRegionMixin for accessibility, stale selection guard, `configure()` for hostPanel integration.
 
 Data delivery is property-based (`conversationState: ConversationState`) — host app owns fetching. Extension points via render callbacks (`renderPoint`, `renderEntry`, `renderFact`) per PP-20260713-8ea1af.
+
+### Action cards in conversation transcript
+
+Action cards embed existing mosaic domain components inline in the avatar conversation transcript. When an agent creates a task, triggers an approval gate, or performs a domain action, the result renders as a rich interactive card — not raw JSON.
+
+**Usage:** Add `ActionCardTurn` entries to the transcript's `turns` array:
+
+```typescript
+import type { ActionCardTurn } from '@casehubio/mosaic-avatar';
+
+const turn: ActionCardTurn = {
+  role: 'avatar',
+  text: 'Created work item: Review Q4 compliance report',
+  status: 'final',
+  type: 'action-card',
+  cardType: 'work-item',
+  cardData: { id: '42', title: 'Review Q4 compliance report', status: 'ASSIGNED' },
+  sourceToolCall: { toolName: 'life/tasks/create' },
+};
+```
+
+**Built-in card types:** `work-item` (`agency-work-item-detail`), `approval-gate` (`agency-approval-gate`), `commitment` (`commitment-range-bar`), `gdpr-erasure` (`agency-gdpr-erasure-action`).
+
+**Custom card types:** Register at app bootstrap:
+
+```typescript
+import { registerActionCard } from '@casehubio/mosaic-avatar';
+import { html } from 'lit';
+
+registerActionCard('my-custom-card', (ctx) => html`
+  <my-custom-component .data=${ctx.cardData}></my-custom-component>
+`);
+```
+
+**Lifecycle:** Cards use IntersectionObserver-based lifecycle management with a configurable concurrent cap (`maxActiveCards`, default 10):
+
+```html
+<casehub-transcript .turns=${turns} .maxActiveCards=${5}></casehub-transcript>
+```
 
 ### agent-viewer pattern views
 
