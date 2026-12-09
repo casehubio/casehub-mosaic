@@ -47,7 +47,7 @@ export class ActionCardContainer extends LitElement {
     const ctx: ActionCardContext = {
       cardType: this.turn.cardType,
       cardData: this.turn.cardData,
-      sourceToolCall: this.turn.sourceToolCall,
+      ...(this.turn.sourceToolCall ? { sourceToolCall: this.turn.sourceToolCall } : {}),
     };
     return html`
       ${this.turn.sourceToolCall ? html`
