@@ -147,8 +147,6 @@ const NAV: NavCategory[] = [
       nav('session-workbench', 'Session Workbench', 'sessions', 'agency-example-session-workbench'),
       nav('preferences-editor', 'Preferences Editor', 'sessions', 'agency-example-preferences-editor'),
       nav('session-detail', 'Session Detail', 'sessions', 'agency-example-session-detail'),
-      nav('login-page', 'Login Page', 'sessions', 'agency-example-login-page'),
-      nav('connection-manager', 'Connection Manager', 'sessions', 'agency-example-connection-manager'),
     ],
   },
   {

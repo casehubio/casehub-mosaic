@@ -161,10 +161,8 @@ Domain-aware but app-agnostic — components know about trust scores, case timel
 
 **Connection & identity:**
 
-| Component | Purpose | Maturity |
-|-----------|---------|----------|
-| `connection-manager` | Connection & identity primitives — `mosaic-provider-status-row`, `mosaic-connect-button`, `mosaic-scope-list`, `mosaic-passkey-row`, `mosaic-passkey-register`, `mosaic-passkey-authenticate`, `OAuthFlowController`, `ProviderBrandRegistry`. Pre-configured `mosaic-connection-management` page composes all primitives. | Alpha |
-| `login-page` | Authentication page — social login buttons (`mosaic-connect-button` in signin mode) + passkey sign-in (`mosaic-passkey-authenticate`). Pre-configured `mosaic-login-page`. | Alpha |
+Auth UI components (OAuth, passkeys, login, provider registry) have moved to `@casehubio/pages-auth`.
+See the [pages-auth package](https://github.com/casehubio/casehub-pages/tree/main/packages/pages-auth).
 
 **Document review:**
 
