@@ -82,8 +82,6 @@ const PAGE_MODULES = [
   './pages/event-trail-page.js',
   './pages/narrative-timeline-page.js',
   './pages/session-detail-page.js',
-  './pages/login-page-page.js',
-  './pages/connection-manager-page.js',
 ];
 
 async function bootstrap() {
