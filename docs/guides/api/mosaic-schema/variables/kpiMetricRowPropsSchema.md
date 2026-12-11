@@ -1,0 +1,11 @@
+[**@casehubio/mosaic-schema**](../README.md)
+
+***
+
+[@casehubio/mosaic-schema](../README.md) / kpiMetricRowPropsSchema
+
+# Variable: kpiMetricRowPropsSchema
+
+> `const` **kpiMetricRowPropsSchema**: `ZodObject`\<\{ `columns`: `ZodUnion`\<\[`ZodNull`, `ZodNumber`\]\>; `density`: `ZodEnum`\<\[`"comfortable"`, `"compact"`, `"dense"`\]\>; `endpoint`: `ZodUnion`\<\[`ZodNull`, `ZodString`\]\>; `metrics`: `ZodArray`\<`ZodObject`\<\{ `key`: `ZodString`; `label`: `ZodString`; `sparkline`: `ZodOptional`\<`ZodArray`\<`ZodNumber`, `"many"`\>\>; `status`: `ZodOptional`\<`ZodEnum`\<\[`"normal"`, `"warning"`, `"critical"`\]\>\>; `trend`: `ZodOptional`\<`ZodObject`\<\{ `delta`: `ZodString`; `direction`: `ZodEnum`\<\[`"up"`, `"down"`, `"stable"`\]\>; \}, `"strip"`, `ZodTypeAny`, \{ `delta`: `string`; `direction`: `"up"` \| `"down"` \| `"stable"`; \}, \{ `delta`: `string`; `direction`: `"up"` \| `"down"` \| `"stable"`; \}\>\>; `unit`: `ZodOptional`\<`ZodString`\>; `value`: `ZodUnion`\<\[`ZodString`, `ZodNumber`\]\>; \}, `"strip"`, `ZodTypeAny`, \{ `key`: `string`; `label`: `string`; `sparkline?`: `number`[]; `status?`: `"normal"` \| `"warning"` \| `"critical"`; `trend?`: \{ `delta`: `string`; `direction`: `"up"` \| `"down"` \| `"stable"`; \}; `unit?`: `string`; `value`: `string` \| `number`; \}, \{ `key`: `string`; `label`: `string`; `sparkline?`: `number`[]; `status?`: `"normal"` \| `"warning"` \| `"critical"`; `trend?`: \{ `delta`: `string`; `direction`: `"up"` \| `"down"` \| `"stable"`; \}; `unit?`: `string`; `value`: `string` \| `number`; \}\>, `"many"`\>; `refreshInterval`: `ZodUnion`\<\[`ZodNull`, `ZodNumber`\]\>; \}, `"strip"`, `ZodTypeAny`, \{ `columns`: `number` \| `null`; `density`: `"compact"` \| `"comfortable"` \| `"dense"`; `endpoint`: `string` \| `null`; `metrics`: `object`[]; `refreshInterval`: `number` \| `null`; \}, \{ `columns`: `number` \| `null`; `density`: `"compact"` \| `"comfortable"` \| `"dense"`; `endpoint`: `string` \| `null`; `metrics`: `object`[]; `refreshInterval`: `number` \| `null`; \}\>
+
+Defined in: [component-schemas.generated.ts:69](https://github.com/casehubio/casehub-mosaic/blob/1648e8165aa79f23ab18f59a7e6dc28d9fb67c8a/packages/mosaic-schema/src/component-schemas.generated.ts#L69)
