@@ -259,8 +259,8 @@ public class SpeechProducers {
     /** The demo configures text cleanup via {@link CleanupConfig}; no YAML-defined filter pipeline. */
     @Produces
     @jakarta.inject.Singleton
-    io.casehub.agency.core.yaml.compiler.CompiledSpeechPipeline speechPipeline() {
-        return io.casehub.agency.core.yaml.compiler.CompiledSpeechPipeline.EMPTY;
+    io.casehub.agency.agentic.yaml.compiler.CompiledSpeechPipeline speechPipeline() {
+        return io.casehub.agency.agentic.yaml.compiler.CompiledSpeechPipeline.EMPTY;
     }
 
     @Produces
