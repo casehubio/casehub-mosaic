@@ -63,6 +63,22 @@ check for an active issue. If none, run issue-workflow Phase 1 first.
 
 ---
 
+## Documentation Index
+
+| Topic | Document | Section |
+|-------|----------|---------|
+| Internal architecture & design philosophy | `docs/guides/contributor-guide.md` | §Internal Architecture |
+| Data architecture (reactive stores, immutable collections) | `docs/guides/contributor-guide.md` | §Data Architecture |
+| Full module details (packages + components) | `docs/guides/contributor-guide.md` | §Full Module Details |
+| Module structure overview | `docs/guides/consumer-guide.md` | §Module Structure |
+| Key components for app builders | `docs/guides/consumer-guide.md` | §Key Components for App Builders |
+| split-workbench, list-pane, detail-pane | `docs/guides/consumer-guide.md` | §split-workbench + list-pane + detail-pane |
+| Agency visualization (DAG, timeline, decomposition) | `docs/guides/consumer-guide.md` | §agency-timeline |
+| Document workbench & session workbench | `docs/guides/consumer-guide.md` | §document-workbench |
+| Conversation viewer & action cards | `docs/guides/consumer-guide.md` | §conversation-viewer |
+
+---
+
 ## Build & Test
 
 ```bash

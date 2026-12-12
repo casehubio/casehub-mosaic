@@ -45,5 +45,33 @@ repo_sections:
     **Build validation:** `yarn aria-check` — CI fails if any component lacks ARIA.
 
     '
+documentation_index:
+- topic: Internal architecture & design philosophy
+  document: docs/guides/contributor-guide.md
+  section: §Internal Architecture
+- topic: Data architecture (reactive stores, immutable collections)
+  document: docs/guides/contributor-guide.md
+  section: §Data Architecture
+- topic: Full module details (packages + components)
+  document: docs/guides/contributor-guide.md
+  section: §Full Module Details
+- topic: Module structure overview
+  document: docs/guides/consumer-guide.md
+  section: §Module Structure
+- topic: Key components for app builders
+  document: docs/guides/consumer-guide.md
+  section: §Key Components for App Builders
+- topic: split-workbench, list-pane, detail-pane
+  document: docs/guides/consumer-guide.md
+  section: §split-workbench + list-pane + detail-pane
+- topic: Agency visualization (DAG, timeline, decomposition)
+  document: docs/guides/consumer-guide.md
+  section: §agency-timeline
+- topic: Document workbench & session workbench
+  document: docs/guides/consumer-guide.md
+  section: §document-workbench
+- topic: Conversation viewer & action cards
+  document: docs/guides/consumer-guide.md
+  section: §conversation-viewer
 repo_key: mosaic
 project_type: typescript
