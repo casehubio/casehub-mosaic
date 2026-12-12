@@ -18,8 +18,7 @@ repo_sections:
 
     knows nothing about a specific app''s domain model.
 
-
-    ---'
+    '
 - title: Frontend Dependencies
   content: 'Consumes casehub-pages via Maven SNAPSHOT artifacts and publishes mosaic components
 
@@ -33,8 +32,7 @@ repo_sections:
 
     Do not use npm `file:` references — they break in CI.
 
-
-    ---'
+    '
 - title: ARIA Requirements
   content: 'Every component must have ARIA attributes — ARIA is the unified interaction model.
 
@@ -46,7 +44,6 @@ repo_sections:
 
     **Build validation:** `yarn aria-check` — CI fails if any component lacks ARIA.
 
-
-    ---'
+    '
 repo_key: mosaic
 project_type: typescript

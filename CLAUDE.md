@@ -82,7 +82,6 @@ Shared UI components for CaseHub applications — the UI parallel to casehub-age
 TypeScript project references. Each component consumes casehub-pages APIs and
 knows nothing about a specific app's domain model.
 
----
 
 ---
 
@@ -96,7 +95,6 @@ After changing mosaic, run the same here so downstream apps pick up changes.
 
 Do not use npm `file:` references — they break in CI.
 
----
 
 ---
 
@@ -109,7 +107,6 @@ attributes reflecting component state. Every component test must include ARIA as
 
 **Build validation:** `yarn aria-check` — CI fails if any component lacks ARIA.
 
----
 
 ---
 
