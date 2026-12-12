@@ -1,0 +1,52 @@
+name: casehub-mosaic
+github: casehubio/casehub-mosaic
+work_tracking: true
+build:
+  commands:
+  - yarn install
+  - yarn build
+  - yarn test
+  - yarn typecheck
+  notes: []
+repo_sections:
+- title: What This Project Is
+  content: 'Shared UI components for CaseHub applications — the UI parallel to casehub-agency
+
+    (shared Java coordination patterns). TypeScript/Yarn workspace monorepo with
+
+    TypeScript project references. Each component consumes casehub-pages APIs and
+
+    knows nothing about a specific app''s domain model.
+
+
+    ---'
+- title: Frontend Dependencies
+  content: 'Consumes casehub-pages via Maven SNAPSHOT artifacts and publishes mosaic components
+
+    as Maven SNAPSHOT artifacts for downstream CaseHub apps.
+
+
+    **Local dev:** after changing pages, run `yarn build && mvn install` in casehub-pages.
+
+    After changing mosaic, run the same here so downstream apps pick up changes.
+
+
+    Do not use npm `file:` references — they break in CI.
+
+
+    ---'
+- title: ARIA Requirements
+  content: 'Every component must have ARIA attributes — ARIA is the unified interaction model.
+
+
+    **Mandatory:** `aria-label` on host/primary container, appropriate `role`, state
+
+    attributes reflecting component state. Every component test must include ARIA assertions.
+
+
+    **Build validation:** `yarn aria-check` — CI fails if any component lacks ARIA.
+
+
+    ---'
+repo_key: mosaic
+project_type: typescript
